@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 8,
+  "revision": 9,
   "launcher": {
     "version": "1.0.1",
     "asset": {
@@ -14,17 +14,17 @@
     {
       "id": "ironworks-xl2",
       "name": "Ironworks XL 2",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "category": "SIEBANLAGE",
-      "description": "Mobile Siebanlage mit kompaktem Trichter, breitem Raupenfahrwerk und zwei klappbaren Förderbändern. Gelb fördert Eisenerz, Türkis das restliche Material.",
-      "notes": "Neues Doppelsieb, feste Bandflächen, größere Stützplatten und neue Sounds. Nur im Cockpit bedienen. Zum Rangieren mit O die Bänder stoppen, mit J die Stützen einziehen und die Bremse lösen. Spielstand sichern, alle Mitspieler aktualisieren und eine neue XL 2 platzieren. Praxistest unter Last und im Multiplayer steht aus.",
+      "description": "Mobile Siebanlage mit drei Profilwalzen, klappbaren Förderbändern und automatischem Motorstart. Gelb fördert Eisenerz, Türkis das restliche Material.",
+      "notes": "Einsteigen startet den Motor. O schaltet die Bänder, auch beim Anlassen. Beim Aussteigen läuft der Motor mit den Bändern weiter. Fahrerwechsel überarbeitet, Trichterstreben versetzt und Walzen erneuert. Spielstand sichern, alle Mitspieler aktualisieren und eine neue XL 2 testen. Multiplayer bisher simuliert.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_Ironworks_XL2_Setup_0.4.0.exe",
-        "bytes": 1923072,
-        "sha256": "de0cfcf478a31eb6471c3b6e931b11d6518b397e757913aa334b6a630d850cc5",
-        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/ironworks-xl2-v0.4.0/Starkins_Ironworks_XL2_Setup_0.4.0.exe"
+        "file": "Starkins_Ironworks_XL2_Setup_0.4.1.exe",
+        "bytes": 1952768,
+        "sha256": "89aad8fdbdc988a973506d6094dced22835a61005dcfaefec9f664eee50002ff",
+        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/ironworks-xl2-v0.4.1/Starkins_Ironworks_XL2_Setup_0.4.1.exe"
       },
       "checks": [
         {
@@ -50,7 +50,7 @@
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks.toml",
-          "sha256": "745dcee76a83632dd5ef9bc53be683bb853f6f3b3124c4b0387d117fd8f44b64"
+          "sha256": "996cff2227af1aae40b62e5525ff17349f6b26c1517098b6d3327f1b735797f9"
         },
         {
           "scope": "profile",
@@ -60,17 +60,17 @@
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks.mesh",
-          "sha256": "9171a6e622b918b45e7468b343c1b6e10665214844c581b663251183ed066200"
+          "sha256": "032f1830d50b06e5b9cba32a3c9359d5745766a080119890ccf2ba19df2538ba"
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/step.luau",
-          "sha256": "bd8e8355d371dff3950066ff7fcb13df886e3541610c9321798a172264c208b0"
+          "sha256": "82c3b4d92e5412e07fa3c78330d09d8c170ec9277a107d7b248a28d9d5f8959d"
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/render.luau",
-          "sha256": "163c6c00ffbe51fec41c5172adadb3adba662a62fbb1bcdebaf7da033cd8fdf7"
+          "sha256": "9496d04bf90f7ab54a359a65824ba5c83181477f71f596990ef97a22a7400510"
         },
         {
           "scope": "profile",
