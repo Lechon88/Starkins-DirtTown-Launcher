@@ -1,0 +1,40 @@
+name: Publish Ironworks update
+on:
+  push:
+    paths:
+      - "ironworks-release.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify signed-off package hashes
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, base64, hashlib, re
+          entry=json.loads(pathlib.Path("ironworks-release.json").read_text())
+          assert re.fullmatch(r"ironworks-xl2-v\d+\.\d+\.\d+",entry["tag"])
+          out=pathlib.Path("release")
+          out.mkdir()
+          f=entry["asset"]
+          assert re.fullmatch(r"Starkins_Ironworks_XL2_Setup_\d+\.\d+\.\d+\.exe",f["file"])
+          data=base64.b64decode("".join(pathlib.Path(p).read_text().strip() for p in f["parts"]), validate=True)
+          assert len(data)==f["bytes"]
+          assert hashlib.sha256(data).hexdigest()==f["sha256"]
+          (out/f["file"]).write_bytes(data)
+          PY
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(jq -r .tag ironworks-release.json)
+          title=$(jq -r .title ironworks-release.json)
+          notes=$(jq -r .notes ironworks-release.json)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release/*.exe
+          else
+            gh release create "$tag" release/*.exe --title "$title" --notes "$notes" --latest=false
+          fi
