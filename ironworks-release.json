@@ -1,25 +1,23 @@
 {
-  "tag": "ironworks-xl2-v0.4.0",
-  "title": "Starkins Ironworks XL 2 – 0.4.0 (Rework)",
-  "notes": "Die XL 2 bekommt einen kompakteren Trichter, ein breiteres Raupenfahrwerk und größere Stützplatten. Die Förderbänder haben feste Gummiflächen. Zwei gegenläufige Siebgitter, drei Walzen und eine Verteilerklappe zeigen den Weg zum Austrag. Neue Sieb- und Hydraulikgeräusche sowie ein überarbeiteter Dieselsound begleiten den Betrieb.\n\nBedienung nur im Cockpit. I startet den Motor, O schaltet die Bänder, J bedient die Stützen und L klappt die Anlage. K zeigt den Status. Zum Rangieren mit ausgeklappten Bändern das Sieb abschalten, Stützen einziehen und die Feststellbremse lösen.\n\nFür Steam-Build 27535554. Vor dem Update Spiel schließen und Spielstand sichern. Alle Mitspieler aktualisieren und eine neue XL 2 platzieren. Die Sortier-DLL bleibt auf 0.2.1. Steuerung simuliert und Setup getestet. Der Praxistest unter Last und im Multiplayer steht aus.",
+  "tag": "ironworks-xl2-v0.4.1",
+  "title": "Starkins Ironworks XL 2 – 0.4.1 (Motorstart und Walzen)",
+  "notes": "Der Motor startet beim Einsteigen. I entfällt. Mit O schaltet der Fahrer beide Förderbänder, auch schon während des Anlassens. Beim Aussteigen läuft der Motor weiter, solange die Bänder laufen. Für einen Fahrerwechsel übernimmt die Maschine den Schaltzustand, auch wenn ihre Skripte beim Wechsel zurückgesetzt werden. Die Materialsortierung bleibt beim Host.\n\nDrei runde Profilwalzen ersetzen die flachen Schaufeln. Die Siebfelder sind ausgespart und die Halter und Rahmenstreben am Trichter versetzt.\n\nDirt Town schließen, Spielstand sichern und alle Spieler auf die gleiche Version aktualisieren. Für den ersten Test eine neue XL 2 platzieren, anhalten und vollständig ausklappen. K zeigt den Status. Für Steam-Build 27535554. Steuerung und Übergaben simuliert, Setup und Modell geprüft. Der Test in einer echten Mehrspielerpartie steht aus.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.4.0.exe",
-    "bytes": 1923072,
-    "sha256": "de0cfcf478a31eb6471c3b6e931b11d6518b397e757913aa334b6a630d850cc5",
+    "file": "Starkins_Ironworks_XL2_Setup_0.4.1.exe",
+    "bytes": 1952768,
+    "sha256": "89aad8fdbdc988a973506d6094dced22835a61005dcfaefec9f664eee50002ff",
     "parts": [
-      "packages/ironworks-xl2/0.4.0/part-00.b64",
-      "packages/ironworks-xl2/0.4.0/part-01.b64",
-      "packages/ironworks-xl2/0.4.0/part-02.b64",
-      "packages/ironworks-xl2/0.4.0/part-03.b64",
-      "packages/ironworks-xl2/0.4.0/part-04.b64",
-      "packages/ironworks-xl2/0.4.0/part-05.b64",
-      "packages/ironworks-xl2/0.4.0/part-06.b64",
-      "packages/ironworks-xl2/0.4.0/part-07.b64",
-      "packages/ironworks-xl2/0.4.0/part-08.b64",
-      "packages/ironworks-xl2/0.4.0/part-09.b64",
-      "packages/ironworks-xl2/0.4.0/part-10.b64",
-      "packages/ironworks-xl2/0.4.0/part-11.b64",
-      "packages/ironworks-xl2/0.4.0/part-12.b64"
+      "packages/ironworks-xl2/0.4.1/part-00.b64",
+      "packages/ironworks-xl2/0.4.1/part-01.b64",
+      "packages/ironworks-xl2/0.4.1/part-02.b64",
+      "packages/ironworks-xl2/0.4.1/part-03.b64",
+      "packages/ironworks-xl2/0.4.1/part-04.b64",
+      "packages/ironworks-xl2/0.4.1/part-05.b64",
+      "packages/ironworks-xl2/0.4.1/part-06.b64",
+      "packages/ironworks-xl2/0.4.1/part-07.b64",
+      "packages/ironworks-xl2/0.4.1/part-08.b64",
+      "packages/ironworks-xl2/0.4.1/part-09.b64",
+      "packages/ironworks-xl2/0.4.1/part-10.b64"
     ]
   }
 }
