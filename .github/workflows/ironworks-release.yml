@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Reassemble and verify signed-off package hashes
+      - name: Reassemble and verify package hashes
         run: |
           python3 - <<'PY'
           import json, pathlib, base64, hashlib, re
@@ -21,7 +21,24 @@ jobs:
           out.mkdir()
           f=entry["asset"]
           assert re.fullmatch(r"Starkins_Ironworks_XL2_Setup_\d+\.\d+\.\d+\.exe",f["file"])
-          data=base64.b64decode("".join(pathlib.Path(p).read_text().strip() for p in f["parts"]), validate=True)
+          def from_parts(parts):
+              return base64.b64decode("".join(pathlib.Path(p).read_text().strip() for p in parts), validate=True)
+          if "delta" in f:
+              delta=json.loads(pathlib.Path(f["delta"]).read_text())
+              base=from_parts(f["base_parts"])
+              assert len(base)==delta["base_bytes"]
+              assert hashlib.sha256(base).hexdigest()==delta["base_sha256"]
+              result=[]
+              for op in delta["ops"]:
+                  if "copy" in op:
+                      start,length=op["copy"]
+                      assert 0<=start<=start+length<=len(base)
+                      result.append(base[start:start+length])
+                  else:
+                      result.append(base64.b64decode(op["data"],validate=True))
+              data=b"".join(result)
+          else:
+              data=from_parts(f["parts"])
           assert len(data)==f["bytes"]
           assert hashlib.sha256(data).hexdigest()==f["sha256"]
           (out/f["file"]).write_bytes(data)
