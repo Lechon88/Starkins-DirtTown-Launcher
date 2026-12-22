@@ -1,0 +1,59 @@
+name: Publish launcher update
+on:
+  push:
+    paths:
+      - "launcher-release.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the verified embedded setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(jq -r .base.tag launcher-release.json)
+          file=$(jq -r .base.file launcher-release.json)
+          gh release download "$tag" --pattern "$file" --dir base --repo "${GITHUB_REPOSITORY}"
+      - name: Reassemble and verify launcher
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, base64, hashlib, re, zlib
+          entry=json.loads(pathlib.Path("launcher-release.json").read_text())
+          f=entry["asset"]
+          assert re.fullmatch(r"v\d+\.\d+\.\d+",entry["tag"])
+          assert re.fullmatch(r"Starkins_DirtTown_Launcher_v\d+\.\d+\.\d+\.exe",f["file"])
+          base=pathlib.Path("base",entry["base"]["file"]).read_bytes()
+          delta=json.loads(zlib.decompress(base64.b64decode("".join(pathlib.Path(p).read_text().strip() for p in f["parts"]),validate=True)))
+          assert len(base)==delta["base_bytes"]
+          assert hashlib.sha256(base).hexdigest()==delta["base_sha256"]
+          data=[]
+          for op in delta["ops"]:
+              if "copy" in op:
+                  start,length=op["copy"]
+                  assert 0<=start<=start+length<=len(base)
+                  data.append(base[start:start+length])
+              else:
+                  data.append(base64.b64decode(op["data"],validate=True))
+          data=b"".join(data)
+          assert len(data)==f["bytes"]
+          assert hashlib.sha256(data).hexdigest()==f["sha256"]
+          out=pathlib.Path("release")
+          out.mkdir()
+          (out/f["file"]).write_bytes(data)
+          PY
+      - name: Publish update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(jq -r .tag launcher-release.json)
+          title=$(jq -r .title launcher-release.json)
+          notes=$(jq -r .notes launcher-release.json)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release/*.exe
+          else
+            gh release create "$tag" release/*.exe --title "$title" --notes "$notes" --latest
+          fi
