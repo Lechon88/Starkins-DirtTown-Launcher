@@ -1,0 +1,27 @@
+{
+  "tag": "ironworks-xl2-v0.3.0",
+  "title": "Starkins Ironworks XL 2 – 0.3.0 (Testupdate)",
+  "notes": "Neuer XXL-Trichter, detaillierter Unterbau, stabilere Förderbandgelenke, separate EIN/AUS-Schalter, mechanisch gespeicherte Steuerzustände und überarbeiteter Raupenantrieb. Multiplayer-Bedienung und Materialbewegung noch im echten Spiel zu prüfen. Alle Teilnehmer müssen dieselbe Version verwenden. Spielstand sichern, neue Maschine platzieren.",
+  "asset": {
+    "file": "Starkins_Ironworks_XL2_Setup_0.3.0.exe",
+    "bytes": 1329664,
+    "sha256": "98cf9e9c19b021e985be1305dead545bee06834a5b274bf030883b22dd8feb60",
+    "parts": [
+      "packages/ironworks-xl2/0.3.0/part-00.b64",
+      "packages/ironworks-xl2/0.3.0/part-01.b64",
+      "packages/ironworks-xl2/0.3.0/part-02.b64",
+      "packages/ironworks-xl2/0.3.0/part-03.b64",
+      "packages/ironworks-xl2/0.3.0/part-04.b64",
+      "packages/ironworks-xl2/0.3.0/part-05.b64",
+      "packages/ironworks-xl2/0.3.0/part-06.b64",
+      "packages/ironworks-xl2/0.3.0/part-07.b64",
+      "packages/ironworks-xl2/0.3.0/part-08.b64",
+      "packages/ironworks-xl2/0.3.0/part-09.b64",
+      "packages/ironworks-xl2/0.3.0/part-10.b64",
+      "packages/ironworks-xl2/0.3.0/part-11.b64",
+      "packages/ironworks-xl2/0.3.0/part-12.b64",
+      "packages/ironworks-xl2/0.3.0/part-13.b64",
+      "packages/ironworks-xl2/0.3.0/part-14.b64"
+    ]
+  }
+}
