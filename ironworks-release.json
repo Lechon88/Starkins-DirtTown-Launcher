@@ -1,12 +1,12 @@
 {
-  "tag": "ironworks-xl2-v0.4.2",
-  "title": "Starkins Ironworks XL 2 – 0.4.2 (Motorstart über Fahrersitz)",
-  "notes": "Der Fahrersitz startet den Fahrmotor jetzt direkt über Dirt Town. Die Taste I entfällt. Beim Einsteigen erscheint „Motor laeuft“ erst, wenn das Spiel den Motorlauf bestätigt. K zeigt den Status. O schaltet die Bänder und das Sieb. Beim Aussteigen kann der Fahrmotor abschalten, bereits laufende Bänder bleiben im Arbeitsbetrieb.\n\nVor dem Update Dirt Town schließen und den Spielstand sichern. Alle Mitspieler aktualisieren. Für den Test eine neue XL 2 platzieren. Die Installation und die simulierte Steuerung wurden geprüft, der Test im Spiel ist noch offen. Für Steam-Build 27535554.",
+  "tag": "ironworks-xl2-v0.4.3",
+  "title": "Starkins Ironworks XL 2 – 0.4.3 (Motorstart und Steuerung)",
+  "notes": "Beim Einsteigen startet Dirt Town den Motor direkt über den Fahrersitz. Die Meldung „Motor laeuft“ setzt eine Bestätigung durch das Spiel voraus. K prüft Motor und Steuerung und kann bei einem Skriptfehler die betroffene Funktion anzeigen. Sound und Animation werden getrennt verarbeitet. O schaltet die Bänder und das Sieb. Beim Aussteigen darf der Fahrmotor abschalten, bereits laufende Bänder bleiben im Arbeitsbetrieb.\n\nVor dem Update Dirt Town schließen und den Spielstand sichern. Alle Mitspieler aktualisieren. Direktes Update von 0.4.1 möglich. Für den Test eine neue XL 2 platzieren. Die Installation und die simulierte Steuerung wurden geprüft, der Test im Spiel ist noch offen. Für Steam-Build 27535554.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.4.2.exe",
-    "bytes": 1953792,
-    "sha256": "eda9474718a2c8ca8f178215edd53642ca5c38b47d09957fe3f600b05fe7d0a0",
-    "delta": "packages/ironworks-xl2/0.4.2/release-delta.json",
+    "file": "Starkins_Ironworks_XL2_Setup_0.4.3.exe",
+    "bytes": 1954304,
+    "sha256": "8cd5c6176f98e4fd8964d50cbda7839ec21080cd2ac5631621791a597d14a809",
+    "delta": "packages/ironworks-xl2/0.4.3/release-delta.json",
     "base_parts": [
       "packages/ironworks-xl2/0.4.1/part-00.b64",
       "packages/ironworks-xl2/0.4.1/part-01.b64",
