@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "launcher": {
     "version": "1.0.0",
     "asset": {
@@ -14,17 +14,17 @@
     {
       "id": "ironworks-xl2",
       "name": "Ironworks XL 2",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "category": "SIEBANLAGE",
       "description": "Selbstfahrende Siebanlage mit größerem Trichter, detailliertem Fahrgestell und klappbaren, neigbaren Förderbändern.",
-      "notes": "Testupdate: separate EIN/AUS-Schalter, stabilere Bänder, gespeicherte Steuerzustände beim Spielerwechsel und verbesserter Raupenantrieb. Multiplayer-Bedienung und Kornruhe noch im echten Spiel testen. Alle Mitspieler aktualisieren; Spielstand sichern und neue Maschine platzieren.",
+      "notes": "Hotfix: vier Bedienfelder statt acht, alle Funktionen bleiben erhalten. Separate EIN/AUS-Schalter, stabilere Bänder und verbesserter Raupenantrieb. Multiplayer-Bedienung und Kornruhe noch im echten Spiel testen. Alle Mitspieler aktualisieren; Spielstand sichern und neue Maschine platzieren.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_Ironworks_XL2_Setup_0.3.0.exe",
+        "file": "Starkins_Ironworks_XL2_Setup_0.3.1.exe",
         "bytes": 1329664,
-        "sha256": "98cf9e9c19b021e985be1305dead545bee06834a5b274bf030883b22dd8feb60",
-        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/ironworks-xl2-v0.3.0/Starkins_Ironworks_XL2_Setup_0.3.0.exe"
+        "sha256": "5cc4a8ed0d04d4fd3239e3529ffd73bc24b3f82c0507d8409d58a8eaccf962b2",
+        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/ironworks-xl2-v0.3.1/Starkins_Ironworks_XL2_Setup_0.3.1.exe"
       },
       "checks": [
         {
@@ -50,7 +50,7 @@
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks.toml",
-          "sha256": "8d101332e8568a891ca89bdb72e2394a4fb01b66e3220c4716e0030ad4e1e13a"
+          "sha256": "3caf03f4bc4f933c7734c8da8f30064f0c81f26115ac1afbecc83e325f9f9eff"
         },
         {
           "scope": "profile",
