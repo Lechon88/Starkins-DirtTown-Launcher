@@ -1,12 +1,13 @@
 {
-  "tag": "ironworks-xl2-v0.3.1",
-  "title": "Starkins Ironworks XL 2 – 0.3.1 (Panel-Hotfix)",
-  "notes": "Behebt die Ablehnung wegen acht panel-Tabellen. Jetzt vier Bedienfelder mit allen acht Funktionen; separate EIN- und AUS-Funktionen bleiben erhalten. Weiterhin Testupdate für Multiplayer und Kornbewegung.",
+  "tag": "ironworks-xl2-v0.3.2",
+  "title": "Starkins Ironworks XL 2 – 0.3.2 (Cockpit-Hotfix)",
+  "notes": "Entfernt nur den unzulässigen Außen-Bedienprompt der Cockpit-Taste O. Vier Bedienfelder, separate EIN/AUS-Funktionen und alle übrigen Änderungen bleiben erhalten.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.3.1.exe",
-    "bytes": 1329664,
-    "sha256": "5cc4a8ed0d04d4fd3239e3529ffd73bc24b3f82c0507d8409d58a8eaccf962b2",
-    "parts": [
+    "file": "Starkins_Ironworks_XL2_Setup_0.3.2.exe",
+    "bytes": 1330176,
+    "sha256": "149d5833750741b2fd8e432a79155254a066570d4cbf3ab8d0820bb7d180e909",
+    "delta": "packages/ironworks-xl2/0.3.2/release-delta.json",
+    "base_parts": [
       "packages/ironworks-xl2/0.3.1/part-00.b64",
       "packages/ironworks-xl2/0.3.1/part-01.b64",
       "packages/ironworks-xl2/0.3.1/part-02.b64",
