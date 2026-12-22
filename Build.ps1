@@ -19,7 +19,7 @@ try {
  if($LASTEXITCODE -ne 0){throw 'Icon-Build fehlgeschlagen.'}
  & .\MakeIcon.exe
  $exe=Join-Path $build "Starkins_DirtTown_Launcher_v$($catalog.launcher.version).exe"
- & $csc /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Web.Extensions.dll "/win32manifest:$root\src\launcher.manifest" /win32icon:Icon.ico "/resource:$root\catalog.json,catalog" "/resource:$setup,ironworks-setup" "/resource:$root\art\ironworks.png,ironworks-image" "/out:$exe" "$root\src\Catalog.cs" "$root\src\Discover.cs" "$root\src\Main.cs"
+ & $csc /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Web.Extensions.dll "/win32manifest:$root\src\launcher.manifest" /win32icon:Icon.ico "/resource:$root\catalog.json,catalog" "/resource:$setup,ironworks-setup" "/resource:$build\ironworks.png,ironworks-image" "/out:$exe" "$root\src\Catalog.cs" "$root\src\Discover.cs" "$root\src\Main.cs"
  if($LASTEXITCODE -ne 0){throw 'Launcher-Build fehlgeschlagen.'}
  Get-FileHash -LiteralPath $exe
 }finally{Pop-Location}
