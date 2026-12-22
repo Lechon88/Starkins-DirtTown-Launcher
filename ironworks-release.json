@@ -1,12 +1,12 @@
 {
-  "tag": "ironworks-xl2-v0.3.2",
-  "title": "Starkins Ironworks XL 2 – 0.3.2 (Cockpit-Hotfix)",
-  "notes": "Entfernt nur den unzulässigen Außen-Bedienprompt der Cockpit-Taste O. Vier Bedienfelder, separate EIN/AUS-Funktionen und alle übrigen Änderungen bleiben erhalten.",
+  "tag": "ironworks-xl2-v0.3.3",
+  "title": "Starkins Ironworks XL 2 – 0.3.3 (Lenkungs-Hotfix)",
+  "notes": "Korrigiert den außerhalb des Spielbereichs liegenden pivot_speed-Wert. Lenkung 0.95, Kurvengeschwindigkeit 0.66 und Antriebsreaktion 0.36 s. Alle übrigen Änderungen bleiben erhalten.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.3.2.exe",
+    "file": "Starkins_Ironworks_XL2_Setup_0.3.3.exe",
     "bytes": 1330176,
-    "sha256": "149d5833750741b2fd8e432a79155254a066570d4cbf3ab8d0820bb7d180e909",
-    "delta": "packages/ironworks-xl2/0.3.2/release-delta.json",
+    "sha256": "882cbaaaa3ca2e3b922675abfd164943549e341f3cfa3f1f30bf59e0efddffd5",
+    "delta": "packages/ironworks-xl2/0.3.3/release-delta.json",
     "base_parts": [
       "packages/ironworks-xl2/0.3.1/part-00.b64",
       "packages/ironworks-xl2/0.3.1/part-01.b64",
