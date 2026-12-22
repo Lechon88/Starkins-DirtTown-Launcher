@@ -1,24 +1,24 @@
 {
-  "tag": "ironworks-xl2-v0.4.3",
-  "title": "Starkins Ironworks XL 2 – 0.4.3 (Motorstart und Steuerung)",
-  "notes": "Beim Einsteigen startet Dirt Town den Motor direkt über den Fahrersitz. Die Meldung „Motor laeuft“ setzt eine Bestätigung durch das Spiel voraus. K prüft Motor und Steuerung und kann bei einem Skriptfehler die betroffene Funktion anzeigen. Sound und Animation werden getrennt verarbeitet. O schaltet die Bänder und das Sieb. Beim Aussteigen darf der Fahrmotor abschalten, bereits laufende Bänder bleiben im Arbeitsbetrieb.\n\nVor dem Update Dirt Town schließen und den Spielstand sichern. Alle Mitspieler aktualisieren. Direktes Update von 0.4.1 möglich. Für den Test eine neue XL 2 platzieren. Die Installation und die simulierte Steuerung wurden geprüft, der Test im Spiel ist noch offen. Für Steam-Build 27535554.",
+  "tag": "ironworks-xl2-v0.4.4",
+  "title": "Starkins Ironworks XL 2 – 0.4.4 (Förderbänder und Motorsound)",
+  "notes": "Das türkise Band schwenkt beim Einklappen am festen Zulauf vorbei. Die Halterung sitzt unter der Förderfläche. Die Außenspiegel sind an den Kabinenholmen befestigt, das Geländer steht vor den Wartungsklappen. Das Material läuft vom Sieb über kurze Zuläufe und zwei profilierte Walzen zu den Bändern. Mehr Tragrollen, flachere Mitnehmer und etwas weniger Tempo sollen die Körner beruhigen. Beim Einklappen können die Bänder noch rund acht Sekunden leer laufen. Der Motorsound wechselt zwischen Standgas und Fahrt.\n\nDirt Town schließen, Spielstand sichern und bei allen Mitspielern aktualisieren. Zum Test eine neue XL 2 aufstellen. O schaltet die Bänder, L klappt die Anlage ein und aus. Loader 4.0.8, Sortier-DLL 0.2.1 und Motorstart bleiben unverändert. Für Steam-Build 27535554.\n\nInstallation, Modell und simulierte Steuerung wurden geprüft. Materialbewegung, Sound im Spiel und Multiplayer sind noch im Praxistest zu prüfen. Soundbearbeitung aus freesound_community-car-motor-revving-99317.mp3.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.4.3.exe",
-    "bytes": 1954304,
-    "sha256": "8cd5c6176f98e4fd8964d50cbda7839ec21080cd2ac5631621791a597d14a809",
-    "delta": "packages/ironworks-xl2/0.4.3/release-delta.json",
-    "base_parts": [
-      "packages/ironworks-xl2/0.4.1/part-00.b64",
-      "packages/ironworks-xl2/0.4.1/part-01.b64",
-      "packages/ironworks-xl2/0.4.1/part-02.b64",
-      "packages/ironworks-xl2/0.4.1/part-03.b64",
-      "packages/ironworks-xl2/0.4.1/part-04.b64",
-      "packages/ironworks-xl2/0.4.1/part-05.b64",
-      "packages/ironworks-xl2/0.4.1/part-06.b64",
-      "packages/ironworks-xl2/0.4.1/part-07.b64",
-      "packages/ironworks-xl2/0.4.1/part-08.b64",
-      "packages/ironworks-xl2/0.4.1/part-09.b64",
-      "packages/ironworks-xl2/0.4.1/part-10.b64"
+    "file": "Starkins_Ironworks_XL2_Setup_0.4.4.exe",
+    "bytes": 2216960,
+    "sha256": "ebe34c0c4d01436fcfafac47f57021d18e3163ddc76485bc35f6a792f8aece8a",
+    "parts": [
+      "packages/ironworks-xl2/0.4.4/part-00.b64",
+      "packages/ironworks-xl2/0.4.4/part-01.b64",
+      "packages/ironworks-xl2/0.4.4/part-02.b64",
+      "packages/ironworks-xl2/0.4.4/part-03.b64",
+      "packages/ironworks-xl2/0.4.4/part-04.b64",
+      "packages/ironworks-xl2/0.4.4/part-05.b64",
+      "packages/ironworks-xl2/0.4.4/part-06.b64",
+      "packages/ironworks-xl2/0.4.4/part-07.b64",
+      "packages/ironworks-xl2/0.4.4/part-08.b64",
+      "packages/ironworks-xl2/0.4.4/part-09.b64",
+      "packages/ironworks-xl2/0.4.4/part-10.b64",
+      "packages/ironworks-xl2/0.4.4/part-11.b64"
     ]
   }
 }
