@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "revision": 6,
+  "revision": 7,
   "launcher": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "asset": {
-      "file": "Starkins_DirtTown_Launcher_v1.0.0.exe",
-      "bytes": 1216512,
-      "sha256": "a669288e2f398dabf526a76433519ce49f59113a45f13033c86c33f9a35f24a4",
-      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.0.0/Starkins_DirtTown_Launcher_v1.0.0.exe"
+      "file": "Starkins_DirtTown_Launcher_v1.0.1.exe",
+      "bytes": 1560064,
+      "sha256": "7c9bd177f229ca238a76b1da848ca2cc1515baca2d9b3564d81c6982702f120b",
+      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.0.1/Starkins_DirtTown_Launcher_v1.0.1.exe"
     }
   },
   "mods": [
