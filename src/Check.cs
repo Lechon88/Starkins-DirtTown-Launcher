@@ -13,7 +13,14 @@ internal static class Check {
  [STAThread] static void Main(string[] args){
   string tmp=Path.GetFullPath(args[0]);if(!tmp.StartsWith(Path.GetFullPath(Environment.CurrentDirectory)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("test scope");
   var cat=Catalogs.Embedded();var m=cat.mods.Single();
-  Ok(m.version=="0.2.3"&&m.checks.Length==9,"embedded catalog");
+  Ok(m.version=="0.3.3"&&m.checks.Length==9,"embedded catalog");
+  var stale=Catalogs.Embedded();stale.revision-=1;stale.mods[0].version="0.3.2";
+  var newer=Catalogs.Embedded();newer.revision+=1;newer.mods[0].version="0.3.4";
+  byte[] selected;
+  var chosen=Catalogs.Choose(new[]{Encoding.UTF8.GetBytes(Catalogs.Json.Serialize(stale)),new byte[4],Encoding.UTF8.GetBytes(Catalogs.Json.Serialize(newer))},cat,out selected);
+  Ok(chosen.revision==cat.revision+1&&chosen.mods[0].version=="0.3.4","newest valid source chosen despite cached and invalid responses");
+  Reject(()=>{byte[] ignored;Catalogs.Choose(new[]{Encoding.UTF8.GetBytes(Catalogs.Json.Serialize(stale))},cat,out ignored);});
+  Ok(true,"rollback rejected across sources");
   string pkg=Catalogs.Package(tmp,m.asset);
   Ok(Catalogs.HashFile(pkg)==m.asset.sha256&&Catalogs.Package(tmp,m.asset)==pkg,"offline package and cache");
   File.WriteAllText(pkg,"corrupted");Ok(Catalogs.HashFile(Catalogs.Package(tmp,m.asset))==m.asset.sha256,"corrupted cache repaired");
@@ -54,3 +61,4 @@ internal static class Check {
  }
 }
 }
+
