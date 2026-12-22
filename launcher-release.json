@@ -1,20 +1,18 @@
 {
-  "tag": "v1.0.1",
-  "title": "Starkins Dirt Town Launcher v1.0.1 – Update-Hotfix",
-  "notes": "Der Launcher fragt drei öffentliche GitHub-Katalogquellen ab, wählt die höchste gültige Revision und verwirft veraltete/fehlerhafte Antworten. Ironworks XL 2 v0.3.3 ist für Offline-Installation enthalten. Alte Launcher-EXE schließen und die neue starten.",
+  "tag": "v1.1.0",
+  "title": "Starkins Dirt Town Launcher 1.1.0",
+  "notes": "Neues Starkins-Design in Schwarz, Weiß und Lila. Mod-Installation, Updates und Dateiprüfung laufen direkt im Hauptfenster mit Fortschritt und Sicherungen. Ironworks XL 2 0.4.5 ist offline enthalten. Bei Änderungen im geschützten Steam-Ordner kann Windows einmalig eine Administratorbestätigung verlangen. Der Launcher legt sich bei seinem ersten Start an einem festen Pfad im Benutzerprofil ab und erstellt, falls möglich, einen Startmenü-Eintrag. Ab 1.1.0 erfolgen Launcher-Updates über direkten Austausch der EXE und automatischen Neustart. Für die einmalige Umstellung von 1.0.1 den bisherigen Launcher schließen und die neue EXE starten. Installation, Upgrade, Backup, Konfliktschutz, der echte Update-Button in einem Testprofil sowie der verifizierte Dateiaustausch wurden geprüft.",
   "base": {
-    "tag": "ironworks-xl2-v0.3.3",
-    "file": "Starkins_Ironworks_XL2_Setup_0.3.3.exe"
+    "tag": "ironworks-xl2-v0.4.5",
+    "file": "Starkins_Ironworks_XL2_Setup_0.4.5.exe"
   },
   "asset": {
-    "file": "Starkins_DirtTown_Launcher_v1.0.1.exe",
-    "bytes": 1560064,
-    "sha256": "7c9bd177f229ca238a76b1da848ca2cc1515baca2d9b3564d81c6982702f120b",
+    "file": "Starkins_DirtTown_Launcher_v1.1.0.exe",
+    "bytes": 2251264,
+    "sha256": "82038a7bb49cfe8fa9a6ed168295b6d09e17a90ecdc02a74f8fe390e8d60cd2c",
     "parts": [
-      "packages/launcher/1.0.1/part-0.b64",
-      "packages/launcher/1.0.1/part-1.b64",
-      "packages/launcher/1.0.1/part-2.b64",
-      "packages/launcher/1.0.1/part-3.b64"
+      "packages/launcher/1.1.0/part-0.b64",
+      "packages/launcher/1.1.0/part-1.b64"
     ]
   }
 }
