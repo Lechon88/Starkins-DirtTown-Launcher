@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "revision": 12,
+  "revision": 13,
   "launcher": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "asset": {
-      "file": "Starkins_DirtTown_Launcher_v1.0.1.exe",
-      "bytes": 1560064,
-      "sha256": "7c9bd177f229ca238a76b1da848ca2cc1515baca2d9b3564d81c6982702f120b",
-      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.0.1/Starkins_DirtTown_Launcher_v1.0.1.exe"
+      "file": "Starkins_DirtTown_Launcher_v1.1.0.exe",
+      "bytes": 2251264,
+      "sha256": "82038a7bb49cfe8fa9a6ed168295b6d09e17a90ecdc02a74f8fe390e8d60cd2c",
+      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.1.0/Starkins_DirtTown_Launcher_v1.1.0.exe"
     }
   },
   "mods": [
@@ -16,8 +16,8 @@
       "name": "Ironworks XL 2",
       "version": "0.4.5",
       "category": "SIEBANLAGE",
-      "description": "Mobile Siebanlage mit klappbaren Bändern, zwei kurzen Zuläufen, profilierten Übergabewalzen und erweiterten Kollisionen. Gelb fördert Eisenerz, Türkis das restliche Material.",
-      "notes": "Kollisionen an Fahrgestell, Raupen, Trichter, Kabine, Spiegeln, Wartungsstegen, Geländern, Stufen und Bändern ergänzt. Feinere Förderabschnitte (9 statt 28 cm), höhere Materiallage und flachere Mitnehmer sollen den Materiallauf beruhigen. Motor, Sortierung und Steuerung bleiben erhalten. Spielstand sichern, alle Mitspieler aktualisieren und eine neue XL 2 testen. Materialbewegung und Kollisionen sind im Spiel zu prüfen.",
+      "description": "Mobile Siebanlage mit klappbaren B�ndern, zwei kurzen Zul�ufen, profilierten �bergabewalzen und erweiterten Kollisionen. Gelb f�rdert Eisenerz, T�rkis das restliche Material.",
+      "notes": "Kollisionen an Fahrgestell, Raupen, Trichter, Kabine, Spiegeln, Wartungsstegen, Gel�ndern, Stufen und B�ndern erg�nzt. Feinere F�rderabschnitte (9 statt 28 cm), h�here Materiallage und flachere Mitnehmer sollen den Materiallauf beruhigen. Motor, Sortierung und Steuerung bleiben erhalten. Spielstand sichern, alle Mitspieler aktualisieren und eine neue XL 2 testen. Materialbewegung und Kollisionen sind im Spiel zu pr�fen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
@@ -30,67 +30,138 @@
         {
           "scope": "game",
           "path": "version.dll",
-          "sha256": "39f805b1af3a0e703c26a70cf2ab652d8f12632e4ad073a515c26ff90af945e3"
+          "sha256": "39f805b1af3a0e703c26a70cf2ab652d8f12632e4ad073a515c26ff90af945e3",
+          "entry": "game/version.dll",
+          "previous": []
         },
         {
           "scope": "game",
           "path": "mods/starkins_sorter_probe/starkins_sorter_probe.dll",
-          "sha256": "0938149a4b9de3f0187ba18fbee5ab9604e04f23a47de9a219c3ba2cddd58144"
+          "sha256": "0938149a4b9de3f0187ba18fbee5ab9604e04f23a47de9a219c3ba2cddd58144",
+          "entry": "plugin/starkins_sorter_probe.dll",
+          "previous": [
+            "94e4015c5f178263bf32c7ce636b1d557c97b613081ed3788828c487ed1118c8"
+          ]
         },
         {
           "scope": "game",
           "path": "mods/starkins_sorter_probe/mod.toml",
-          "sha256": "68f7edaec7a5579721c71d40c9ce80f704c8175491c33c542328d56634789714"
+          "sha256": "68f7edaec7a5579721c71d40c9ce80f704c8175491c33c542328d56634789714",
+          "entry": "plugin/mod.toml",
+          "previous": [
+            "ab877bed08054e23209c75bef338dfa0c588b722e3e213c2784f16eba66765bf"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/mod.toml",
-          "sha256": "968727bf6572d45faea8728af8b94648af2860c4a1a589826de0a63c2ebd5a57"
+          "sha256": "968727bf6572d45faea8728af8b94648af2860c4a1a589826de0a63c2ebd5a57",
+          "entry": "machine/mod.toml",
+          "previous": []
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks.toml",
-          "sha256": "8ceeedf9f925e549562cc3ff21e4fe4eef2f4fbcc5ddf6bd8cb02663880ee3d1"
+          "sha256": "8ceeedf9f925e549562cc3ff21e4fe4eef2f4fbcc5ddf6bd8cb02663880ee3d1",
+          "entry": "machine/ironworks.toml",
+          "previous": [
+            "00516aac8b8e6739933d427084a1b819dced5cf99968ed29efc4903f125ad509",
+            "28836f85073b12264bb8be072e7783f762f18c7ecb906d812a42f1b7720af37e",
+            "33525d3608e9d36256f8b6222fe35521b24bbb63744d602f4efb971659f25b94",
+            "3caf03f4bc4f933c7734c8da8f30064f0c81f26115ac1afbecc83e325f9f9eff",
+            "6261676322728e207cc9b3da0183107cc2e729112e99e79b214cde61723daafd",
+            "66b7d54d12acb1d0e53e29a6ed406badb66ae1dcf6671f06800f01517f815b21",
+            "714a631cdd5e5100476ecc73621f47c8a6211e8d565985c04cd777af7b38c02d",
+            "745dcee76a83632dd5ef9bc53be683bb853f6f3b3124c4b0387d117fd8f44b64",
+            "8d101332e8568a891ca89bdb72e2394a4fb01b66e3220c4716e0030ad4e1e13a",
+            "996cff2227af1aae40b62e5525ff17349f6b26c1517098b6d3327f1b735797f9",
+            "aaef7c351d93acfcec75366d983e3b8bdb5cf7117fffbd3b7a4d4072b2051d7d"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks_rig.toml",
-          "sha256": "667326bf1b3a2fdeca572a66676207e224b3dc726b44281af2a2c4f51c962fdb"
+          "sha256": "667326bf1b3a2fdeca572a66676207e224b3dc726b44281af2a2c4f51c962fdb",
+          "entry": "machine/ironworks_rig.toml",
+          "previous": [
+            "8d2846bcea4370e128fad18e44451a060e7f5034f043b04c7fac3058dc692f8e",
+            "e7e8aa4bfc835abf5b382ae17559e1938064d0286a4aece66075141747dd802f",
+            "f4c3a9b180d9fffa42587a95f50d6d6262b547819b958080b96ec0d6984cb415"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks.mesh",
-          "sha256": "42ec58f8a999bce1e316177c3c68d825f6c4ba8fec5061f4470403b383195167"
+          "sha256": "42ec58f8a999bce1e316177c3c68d825f6c4ba8fec5061f4470403b383195167",
+          "entry": "machine/ironworks.mesh",
+          "previous": [
+            "032f1830d50b06e5b9cba32a3c9359d5745766a080119890ccf2ba19df2538ba",
+            "070ac5572a65a64b90b3bbea8b936670440e9c76d4404540741cc7de99110919",
+            "08de8e25ba90cb694aa3edf9856a4f9aed24652be9fcb554dc402b451f4d30bb",
+            "4e8e83e0c66c773a80164211a92ecc1ab19fe0cf1d83c14aee860d87e191a961",
+            "827e35d97441c0dc7b548fc1f428c5d052ec55f96f5265423e716885ecae978e",
+            "9171a6e622b918b45e7468b343c1b6e10665214844c581b663251183ed066200"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/step.luau",
-          "sha256": "1179fbcb97429ab62647ccbfa1d6af81a3c08f9b69f17129619e33f975c24414"
+          "sha256": "1179fbcb97429ab62647ccbfa1d6af81a3c08f9b69f17129619e33f975c24414",
+          "entry": "machine/step.luau",
+          "previous": [
+            "2f029435329c836d77d6ed4519b78771d783658f58a7745457aa5dfb0e283414",
+            "2f51536ea29648d315504d2294416da6666cfc317f7b3efd248dc04ac45dc562",
+            "33d5e2de4592b3a7bd8157e0e1e948639d2700df31fb8f0c91f350a3e0aa2d96",
+            "3868f09132425a71d0f7d2eb36a4c7378f9c3fd0285fd77d37d4c2048223b922",
+            "82c3b4d92e5412e07fa3c78330d09d8c170ec9277a107d7b248a28d9d5f8959d",
+            "85e452fe5d2fdd175528f54af98ad8d10ac7b6920a525c657fbaad25d55b4eef",
+            "a348420af0a65636d7929c5c211a64a9426637f8f2991fa51a0191b47f7891ee",
+            "bd8e8355d371dff3950066ff7fcb13df886e3541610c9321798a172264c208b0",
+            "d05ac1ccc09fd114807319314684c4c3d0f846de6f5734e2ede02935a72d22c6"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/render.luau",
-          "sha256": "30228b45eda27ece3af71f4821207dbff654a95999aa503e859a37c7b3ef675b"
+          "sha256": "30228b45eda27ece3af71f4821207dbff654a95999aa503e859a37c7b3ef675b",
+          "entry": "machine/render.luau",
+          "previous": [
+            "1112d4f28964f3477f979fe0b02b6f44410920314ad5d252ab4f3184b32f8a27",
+            "163c6c00ffbe51fec41c5172adadb3adba662a62fbb1bcdebaf7da033cd8fdf7",
+            "27354b942196317cf67983b1c10b223ebc149271289a6dd3d283e76bfa10992d",
+            "92678e0cff53b88305252cf0ff3ecbfe31dc6d3d2cb4dfafbce55a18108c5a44",
+            "9496d04bf90f7ab54a359a65824ba5c83181477f71f596990ef97a22a7400510",
+            "a7cc2fb57f5046f4fdd1793f677b25819351847a8d4718de7464c3b9d39ec500",
+            "ae61be6ae8122e5c3f7273b11a03d2eef910a99f6619c818182b671201ed81e0"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/xl_screen.wav",
-          "sha256": "ec533d5c9a033ce6d1ed643587243ba90b9743c60786345915e614108beb31a0"
+          "sha256": "ec533d5c9a033ce6d1ed643587243ba90b9743c60786345915e614108beb31a0",
+          "entry": "machine/xl_screen.wav",
+          "previous": []
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/xl_oil.wav",
-          "sha256": "9b7588d12cc9fc705a45876c9fec7fa9442654c92ee74064ec499069f064847a"
+          "sha256": "9b7588d12cc9fc705a45876c9fec7fa9442654c92ee74064ec499069f064847a",
+          "entry": "machine/xl_oil.wav",
+          "previous": []
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/xl_idle.wav",
-          "sha256": "79630313ccc7064a2d56b145aea020dd99811547e5458cca6ae79d878b76826b"
+          "sha256": "79630313ccc7064a2d56b145aea020dd99811547e5458cca6ae79d878b76826b",
+          "entry": "machine/xl_idle.wav",
+          "previous": []
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/xl_drive.wav",
-          "sha256": "d9638d5a6ad2925259923541afc079311eb804e9236278161b582a1f5dc609c2"
+          "sha256": "d9638d5a6ad2925259923541afc079311eb804e9236278161b582a1f5dc609c2",
+          "entry": "machine/xl_drive.wav",
+          "previous": []
         }
       ]
     }
