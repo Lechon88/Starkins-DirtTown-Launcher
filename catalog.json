@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "launcher": {
+    "version": "1.0.0",
+    "asset": {
+      "file": "Starkins_DirtTown_Launcher_v1.0.0.exe",
+      "bytes": 1216512,
+      "sha256": "a669288e2f398dabf526a76433519ce49f59113a45f13033c86c33f9a35f24a4",
+      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.0.0/Starkins_DirtTown_Launcher_v1.0.0.exe"
+    }
+  },
+  "mods": [
+    {
+      "id": "ironworks-xl2",
+      "name": "Ironworks XL 2",
+      "version": "0.2.3",
+      "category": "SIEBANLAGE",
+      "description": "Selbstfahrende Siebanlage mit klappbaren Förderbändern, vier Stützen und Eisenerztrennung.",
+      "notes": "Host-Sortierung experimentell. Alle Mitspieler benötigen dieselbe Version. Physische Materialhüpfer abgeschaltet.",
+      "gameBuild": "27535554",
+      "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
+      "asset": {
+        "file": "Starkins_Ironworks_XL2_Setup_0.2.3.exe",
+        "bytes": 1029120,
+        "sha256": "749034fad0de1b21934baed98a0992eab7d4c02e6b0044c30441f0d550ecb640",
+        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.0.0/Starkins_Ironworks_XL2_Setup_0.2.3.exe"
+      },
+      "checks": [
+        {
+          "scope": "game",
+          "path": "version.dll",
+          "sha256": "39f805b1af3a0e703c26a70cf2ab652d8f12632e4ad073a515c26ff90af945e3"
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_sorter_probe/starkins_sorter_probe.dll",
+          "sha256": "0938149a4b9de3f0187ba18fbee5ab9604e04f23a47de9a219c3ba2cddd58144"
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_sorter_probe/mod.toml",
+          "sha256": "68f7edaec7a5579721c71d40c9ce80f704c8175491c33c542328d56634789714"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_ironworks_xl2/mod.toml",
+          "sha256": "968727bf6572d45faea8728af8b94648af2860c4a1a589826de0a63c2ebd5a57"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_ironworks_xl2/ironworks.toml",
+          "sha256": "aaef7c351d93acfcec75366d983e3b8bdb5cf7117fffbd3b7a4d4072b2051d7d"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_ironworks_xl2/ironworks_rig.toml",
+          "sha256": "8d2846bcea4370e128fad18e44451a060e7f5034f043b04c7fac3058dc692f8e"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_ironworks_xl2/ironworks.mesh",
+          "sha256": "827e35d97441c0dc7b548fc1f428c5d052ec55f96f5265423e716885ecae978e"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_ironworks_xl2/step.luau",
+          "sha256": "d05ac1ccc09fd114807319314684c4c3d0f846de6f5734e2ede02935a72d22c6"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_ironworks_xl2/render.luau",
+          "sha256": "1112d4f28964f3477f979fe0b02b6f44410920314ad5d252ab4f3184b32f8a27"
+        }
+      ]
+    }
+  ]
+}
