@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 13,
+  "revision": 14,
   "launcher": {
     "version": "1.1.0",
     "asset": {
@@ -161,6 +161,45 @@
           "path": "mods/starkins_ironworks_xl2/xl_drive.wav",
           "sha256": "d9638d5a6ad2925259923541afc079311eb804e9236278161b582a1f5dc609c2",
           "entry": "machine/xl_drive.wav",
+          "previous": []
+        }
+      ]
+    },
+    {
+      "id": "roadguard",
+      "name": "RoadGuard 4M",
+      "version": "0.1.0",
+      "category": "BAUSTELLENZUBEHÖR · TEST",
+      "description": "Mobile 4-Meter-Leitplanke mit Stahlprofil, vier Standfüßen, Gabelaufnahmen und vier Kettenösen. Eigenes 3D-Modell mit 44 Kollisionsboxen.",
+      "notes": "Erste experimentelle Version. Auf einer Testkarte platzieren, Kollisionen und Transport mit Gabel oder Kette prüfen. Starre Kupplung, Bodenverankerung und Multiplayer noch nicht verifiziert. Keine neue DLL erforderlich. Ironworks und Spielstände bleiben bei der Installation unverändert.",
+      "gameBuild": "27535554",
+      "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
+      "asset": {
+        "file": "Starkins_RoadGuard_v0.1.0.zip",
+        "bytes": 46333,
+        "sha256": "4cdffc61c1bfa622c703222bcf38b6db8e0a5a38ce1127b73d0aed1828352617",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.0/Starkins_RoadGuard_v0.1.0.zip"
+      },
+      "checks": [
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/mod.toml",
+          "sha256": "dc85870a0417c9cc50de031caa945415aebea7bdcc8264f518a56fb723d42ab3",
+          "entry": "starkins_roadguard/mod.toml",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard.mesh",
+          "sha256": "eb2f9037aad09975ea5c4d6f8971876cac385b7e66df8589dcb2092ae1925fdb",
+          "entry": "starkins_roadguard/roadguard.mesh",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard.toml",
+          "sha256": "d4dcd83ea1fb482e8fc07aa3d0735c948eacb4e07354f37d5096268ad55f20f3",
+          "entry": "starkins_roadguard/roadguard.toml",
           "previous": []
         }
       ]
