@@ -1,0 +1,44 @@
+{
+  "assets": [
+    {
+      "file": "Starkins_DirtTown_Launcher_v1.0.0.exe",
+      "bytes": 1216512,
+      "sha256": "a669288e2f398dabf526a76433519ce49f59113a45f13033c86c33f9a35f24a4",
+      "parts": [
+        "bootstrap/launcher-00.b64",
+        "bootstrap/launcher-01.b64",
+        "bootstrap/launcher-02.b64",
+        "bootstrap/launcher-03.b64",
+        "bootstrap/launcher-04.b64",
+        "bootstrap/launcher-05.b64",
+        "bootstrap/launcher-06.b64",
+        "bootstrap/launcher-07.b64",
+        "bootstrap/launcher-08.b64",
+        "bootstrap/launcher-09.b64",
+        "bootstrap/launcher-10.b64",
+        "bootstrap/launcher-11.b64",
+        "bootstrap/launcher-12.b64",
+        "bootstrap/launcher-13.b64"
+      ]
+    },
+    {
+      "file": "Starkins_Ironworks_XL2_Setup_0.2.3.exe",
+      "bytes": 1029120,
+      "sha256": "749034fad0de1b21934baed98a0992eab7d4c02e6b0044c30441f0d550ecb640",
+      "parts": [
+        "bootstrap/xl2-00.b64",
+        "bootstrap/xl2-01.b64",
+        "bootstrap/xl2-02.b64",
+        "bootstrap/xl2-03.b64",
+        "bootstrap/xl2-04.b64",
+        "bootstrap/xl2-05.b64",
+        "bootstrap/xl2-06.b64",
+        "bootstrap/xl2-07.b64",
+        "bootstrap/xl2-08.b64",
+        "bootstrap/xl2-09.b64",
+        "bootstrap/xl2-10.b64",
+        "bootstrap/xl2-11.b64"
+      ]
+    }
+  ]
+}
