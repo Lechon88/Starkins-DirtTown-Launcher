@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 16,
+  "revision": 17,
   "launcher": {
     "version": "1.1.0",
     "asset": {
@@ -168,47 +168,50 @@
     {
       "id": "roadguard",
       "name": "RoadGuard 4M",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "BAUSTELLENZUBEHÖR · TEST",
-      "description": "Mobile 4-Meter-Leitplanke mit Stahlprofil, vier Standfüßen und zwei Kettenösen, je eine an jedem Ende.",
-      "notes": "Sichtbare Radladeraufnahme und die zwei unteren Gabelaufnahmen entfernt. Je eine Kettenöse links und rechts. Kollisionen auf das vereinfachte Modell angepasst. Technische Anbaugeräte-Zuordnung bleibt bestehen, damit die Leitplanke weiter im Shop erscheint. Verankerung und starre Kupplung noch nicht enthalten.",
+      "description": "Mobile 4-Meter-Leitplanke mit Stahlprofil, vier kompakten Standfüßen und zwei Kettenösen, je eine an jedem Ende.",
+      "notes": "Standplatten von 128 × 38 cm auf 92 × 32 cm verkleinert. Reflektoren, Schrauben und Kollisionen entsprechend angepasst. Vier Standfüße, zwei Kettenösen und technische Anbaugeräte-Zuordnung bleiben erhalten. Verankerung und starre Kupplung noch nicht enthalten.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.1.2.zip",
-        "bytes": 30723,
-        "sha256": "db4a05ee1a162fb2dbab09441cd254c0f0a4d86ced53220bb3b2adabee8093ce",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.2/Starkins_RoadGuard_v0.1.2.zip"
+        "file": "Starkins_RoadGuard_v0.1.3.zip",
+        "bytes": 30711,
+        "sha256": "ca5ef3aeaf65c60346987195312f85458cd2f14bdda2ad1ec9c974bd3dc438f0",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.3/Starkins_RoadGuard_v0.1.3.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/mod.toml",
-          "sha256": "3522a071fc7e96a30d8fb5b95dd71a563846e2829b134378ee24c345ae25fc55",
+          "sha256": "5247492c62caf1ccf3879bf0dd39ae4eb649ed7327b2298c14aac19471429b24",
           "entry": "starkins_roadguard/mod.toml",
           "previous": [
             "dc85870a0417c9cc50de031caa945415aebea7bdcc8264f518a56fb723d42ab3",
-            "79f77ff0bf59040ba362e7d61287d839f56f96e1f58a9cf5c6bdb3fa987c22b2"
+            "79f77ff0bf59040ba362e7d61287d839f56f96e1f58a9cf5c6bdb3fa987c22b2",
+            "3522a071fc7e96a30d8fb5b95dd71a563846e2829b134378ee24c345ae25fc55"
           ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard.mesh",
-          "sha256": "f2863d99778444b2b09b576d089fa323bea0a74bc1497c266c6b2cb155465c43",
+          "sha256": "b8057f937f2a975058dec06790e643fdb372da846fd8c9a816135e63c8a1a6bf",
           "entry": "starkins_roadguard/roadguard.mesh",
           "previous": [
             "eb2f9037aad09975ea5c4d6f8971876cac385b7e66df8589dcb2092ae1925fdb",
-            "0042c11bd19e9bd58fbb4563e01682eea3690ef3f255c94530bfebbf4d32a849"
+            "0042c11bd19e9bd58fbb4563e01682eea3690ef3f255c94530bfebbf4d32a849",
+            "f2863d99778444b2b09b576d089fa323bea0a74bc1497c266c6b2cb155465c43"
           ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard.toml",
-          "sha256": "adcc94e9bd331f87e9856b28c88dd3d7bedb2bfe5d63dba94b70a9409b4b9376",
+          "sha256": "5516cf1c36d488c16a062a1d6dedffd9f5e2cc108106a41e468bd3f6d854935b",
           "entry": "starkins_roadguard/roadguard.toml",
           "previous": [
             "d4dcd83ea1fb482e8fc07aa3d0735c948eacb4e07354f37d5096268ad55f20f3",
-            "a122ef5e5431553968ca98f916282eb74b99297117b7aede004f472e6aafdd43"
+            "a122ef5e5431553968ca98f916282eb74b99297117b7aede004f472e6aafdd43",
+            "adcc94e9bd331f87e9856b28c88dd3d7bedb2bfe5d63dba94b70a9409b4b9376"
           ]
         }
       ]
