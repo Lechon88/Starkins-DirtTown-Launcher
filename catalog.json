@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 17,
+  "revision": 18,
   "launcher": {
     "version": "1.1.0",
     "asset": {
@@ -213,6 +213,36 @@
             "a122ef5e5431553968ca98f916282eb74b99297117b7aede004f472e6aafdd43",
             "adcc94e9bd331f87e9856b28c88dd3d7bedb2bfe5d63dba94b70a9409b4b9376"
           ]
+        }
+      ]
+    },
+    {
+      "id": "roadguard-anchor-test",
+      "name": "RoadGuard – Verankerungs-Test",
+      "version": "0.0.1",
+      "category": "ENTWICKLUNG · NUR EINZELSPIELER",
+      "description": "Separater Diagnosetest für die geplante Bodenverankerung. RoadGuard 4M muss installiert sein.",
+      "notes": "Nur zum Entwicklertest: Leitplanke auf einer Einzelspieler-Testkarte spawnen. Diagnose automatisch, F7 wiederholt sie. Diese Version verriegelt noch nichts und verändert weder Leitplanken noch Spielstände.",
+      "gameBuild": "27535554",
+      "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
+      "asset": {
+        "file": "Starkins_RoadGuard_Anchor_Test_v0.0.1.zip",
+        "bytes": 22892,
+        "sha256": "518bfb6632d3b81429b9daa2c48db03d3af7c62a10d2a008bc78bedca6b05d3a",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard-anchor/v0.0.1/Starkins_RoadGuard_Anchor_Test_v0.0.1.zip"
+      },
+      "checks": [
+        {
+          "scope": "game",
+          "path": "mods/starkins_roadguard_anchor/mod.toml",
+          "entry": "starkins_roadguard_anchor/mod.toml",
+          "sha256": "567a50f6acce283ba4f81934156d2812926835abb3012a786961816e4875720f"
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
+          "entry": "starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
+          "sha256": "0deb8c9e9473da0513780ee5a1751d848120740efa721bd163e5b528ba365a84"
         }
       ]
     }
