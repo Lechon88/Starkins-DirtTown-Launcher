@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 9,
+  "revision": 10,
   "launcher": {
     "version": "1.0.1",
     "asset": {
@@ -14,17 +14,17 @@
     {
       "id": "ironworks-xl2",
       "name": "Ironworks XL 2",
-      "version": "0.4.1",
+      "version": "0.4.3",
       "category": "SIEBANLAGE",
       "description": "Mobile Siebanlage mit drei Profilwalzen, klappbaren Förderbändern und automatischem Motorstart. Gelb fördert Eisenerz, Türkis das restliche Material.",
-      "notes": "Einsteigen startet den Motor. O schaltet die Bänder, auch beim Anlassen. Beim Aussteigen läuft der Motor mit den Bändern weiter. Fahrerwechsel überarbeitet, Trichterstreben versetzt und Walzen erneuert. Spielstand sichern, alle Mitspieler aktualisieren und eine neue XL 2 testen. Multiplayer bisher simuliert.",
+      "notes": "Motorstart direkt über den Fahrersitz. K prüft Motor und Steuerung. O schaltet die Bänder und das Sieb. Beim Aussteigen darf der Fahrmotor abschalten, die Bänder laufen weiter. Spielstand sichern, alle Mitspieler aktualisieren und eine neue XL 2 testen. Motorstart bisher simuliert.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_Ironworks_XL2_Setup_0.4.1.exe",
-        "bytes": 1952768,
-        "sha256": "89aad8fdbdc988a973506d6094dced22835a61005dcfaefec9f664eee50002ff",
-        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/ironworks-xl2-v0.4.1/Starkins_Ironworks_XL2_Setup_0.4.1.exe"
+        "file": "Starkins_Ironworks_XL2_Setup_0.4.3.exe",
+        "bytes": 1954304,
+        "sha256": "8cd5c6176f98e4fd8964d50cbda7839ec21080cd2ac5631621791a597d14a809",
+        "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/ironworks-xl2-v0.4.3/Starkins_Ironworks_XL2_Setup_0.4.3.exe"
       },
       "checks": [
         {
@@ -50,7 +50,7 @@
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/ironworks.toml",
-          "sha256": "996cff2227af1aae40b62e5525ff17349f6b26c1517098b6d3327f1b735797f9"
+          "sha256": "33525d3608e9d36256f8b6222fe35521b24bbb63744d602f4efb971659f25b94"
         },
         {
           "scope": "profile",
@@ -65,12 +65,12 @@
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/step.luau",
-          "sha256": "82c3b4d92e5412e07fa3c78330d09d8c170ec9277a107d7b248a28d9d5f8959d"
+          "sha256": "2f51536ea29648d315504d2294416da6666cfc317f7b3efd248dc04ac45dc562"
         },
         {
           "scope": "profile",
           "path": "mods/starkins_ironworks_xl2/render.luau",
-          "sha256": "9496d04bf90f7ab54a359a65824ba5c83181477f71f596990ef97a22a7400510"
+          "sha256": "92678e0cff53b88305252cf0ff3ecbfe31dc6d3d2cb4dfafbce55a18108c5a44"
         },
         {
           "scope": "profile",
