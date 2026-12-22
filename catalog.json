@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 18,
+  "revision": 19,
   "launcher": {
     "version": "1.1.0",
     "asset": {
@@ -219,30 +219,36 @@
     {
       "id": "roadguard-anchor-test",
       "name": "RoadGuard – Verankerungs-Test",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "category": "ENTWICKLUNG · NUR EINZELSPIELER",
-      "description": "Separater Diagnosetest für die geplante Bodenverankerung. RoadGuard 4M muss installiert sein.",
-      "notes": "Nur zum Entwicklertest: Leitplanke auf einer Einzelspieler-Testkarte spawnen. Diagnose automatisch, F7 wiederholt sie. Diese Version verriegelt noch nichts und verändert weder Leitplanken noch Spielstände.",
+      "description": "Experimentelle feste Physikverankerung für RoadGuard 4M. Im Einzelspieler zu Fuß an die abgesetzte Planke treten und F7 drücken.",
+      "notes": "F7 wechselt zwischen verankert und transportierbar. Ingame-Physik noch ungetestet. Nur auf einer Einzelspieler-Testkarte ausprobieren, vor Kartenwechsel oder Beenden wieder entriegeln. Noch keine dauerhafte Verankerung über Spielstände oder Multiplayer.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_Anchor_Test_v0.0.1.zip",
-        "bytes": 22892,
-        "sha256": "518bfb6632d3b81429b9daa2c48db03d3af7c62a10d2a008bc78bedca6b05d3a",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard-anchor/v0.0.1/Starkins_RoadGuard_Anchor_Test_v0.0.1.zip"
+        "file": "Starkins_RoadGuard_Anchor_Test_v0.0.2.zip",
+        "bytes": 19093,
+        "sha256": "8fa22b54d41ee293659493de4f0bc7550413e4d690aa5810959ebb7a3954783c",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard-anchor/v0.0.2/Starkins_RoadGuard_Anchor_Test_v0.0.2.zip"
       },
       "checks": [
         {
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/mod.toml",
           "entry": "starkins_roadguard_anchor/mod.toml",
-          "sha256": "567a50f6acce283ba4f81934156d2812926835abb3012a786961816e4875720f"
+          "sha256": "f1c6d647a1bc13d6c65641e25d4549bb603bdb57e36e97b2b01d2c305febb136",
+          "previous": [
+            "567a50f6acce283ba4f81934156d2812926835abb3012a786961816e4875720f"
+          ]
         },
         {
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
           "entry": "starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
-          "sha256": "0deb8c9e9473da0513780ee5a1751d848120740efa721bd163e5b528ba365a84"
+          "sha256": "f5ce7269a2feea462362417115aa002c70f9ae29ccdb72d2eb5356b493ac2a88",
+          "previous": [
+            "0deb8c9e9473da0513780ee5a1751d848120740efa721bd163e5b528ba365a84"
+          ]
         }
       ]
     }
