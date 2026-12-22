@@ -1,12 +1,13 @@
 {
-  "tag": "ironworks-xl2-v0.4.1",
-  "title": "Starkins Ironworks XL 2 – 0.4.1 (Motorstart und Walzen)",
-  "notes": "Der Motor startet beim Einsteigen. I entfällt. Mit O schaltet der Fahrer beide Förderbänder, auch schon während des Anlassens. Beim Aussteigen läuft der Motor weiter, solange die Bänder laufen. Für einen Fahrerwechsel übernimmt die Maschine den Schaltzustand, auch wenn ihre Skripte beim Wechsel zurückgesetzt werden. Die Materialsortierung bleibt beim Host.\n\nDrei runde Profilwalzen ersetzen die flachen Schaufeln. Die Siebfelder sind ausgespart und die Halter und Rahmenstreben am Trichter versetzt.\n\nDirt Town schließen, Spielstand sichern und alle Spieler auf die gleiche Version aktualisieren. Für den ersten Test eine neue XL 2 platzieren, anhalten und vollständig ausklappen. K zeigt den Status. Für Steam-Build 27535554. Steuerung und Übergaben simuliert, Setup und Modell geprüft. Der Test in einer echten Mehrspielerpartie steht aus.",
+  "tag": "ironworks-xl2-v0.4.2",
+  "title": "Starkins Ironworks XL 2 – 0.4.2 (Motorstart über Fahrersitz)",
+  "notes": "Der Fahrersitz startet den Fahrmotor jetzt direkt über Dirt Town. Die Taste I entfällt. Beim Einsteigen erscheint „Motor laeuft“ erst, wenn das Spiel den Motorlauf bestätigt. K zeigt den Status. O schaltet die Bänder und das Sieb. Beim Aussteigen kann der Fahrmotor abschalten, bereits laufende Bänder bleiben im Arbeitsbetrieb.\n\nVor dem Update Dirt Town schließen und den Spielstand sichern. Alle Mitspieler aktualisieren. Für den Test eine neue XL 2 platzieren. Die Installation und die simulierte Steuerung wurden geprüft, der Test im Spiel ist noch offen. Für Steam-Build 27535554.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.4.1.exe",
-    "bytes": 1952768,
-    "sha256": "89aad8fdbdc988a973506d6094dced22835a61005dcfaefec9f664eee50002ff",
-    "parts": [
+    "file": "Starkins_Ironworks_XL2_Setup_0.4.2.exe",
+    "bytes": 1953792,
+    "sha256": "eda9474718a2c8ca8f178215edd53642ca5c38b47d09957fe3f600b05fe7d0a0",
+    "delta": "packages/ironworks-xl2/0.4.2/release-delta.json",
+    "base_parts": [
       "packages/ironworks-xl2/0.4.1/part-00.b64",
       "packages/ironworks-xl2/0.4.1/part-01.b64",
       "packages/ironworks-xl2/0.4.1/part-02.b64",
