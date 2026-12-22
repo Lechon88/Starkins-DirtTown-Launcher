@@ -1,24 +1,24 @@
 {
-  "tag": "ironworks-xl2-v0.4.4",
-  "title": "Starkins Ironworks XL 2 – 0.4.4 (Förderbänder und Motorsound)",
-  "notes": "Das türkise Band schwenkt beim Einklappen am festen Zulauf vorbei. Die Halterung sitzt unter der Förderfläche. Die Außenspiegel sind an den Kabinenholmen befestigt, das Geländer steht vor den Wartungsklappen. Das Material läuft vom Sieb über kurze Zuläufe und zwei profilierte Walzen zu den Bändern. Mehr Tragrollen, flachere Mitnehmer und etwas weniger Tempo sollen die Körner beruhigen. Beim Einklappen können die Bänder noch rund acht Sekunden leer laufen. Der Motorsound wechselt zwischen Standgas und Fahrt.\n\nDirt Town schließen, Spielstand sichern und bei allen Mitspielern aktualisieren. Zum Test eine neue XL 2 aufstellen. O schaltet die Bänder, L klappt die Anlage ein und aus. Loader 4.0.8, Sortier-DLL 0.2.1 und Motorstart bleiben unverändert. Für Steam-Build 27535554.\n\nInstallation, Modell und simulierte Steuerung wurden geprüft. Materialbewegung, Sound im Spiel und Multiplayer sind noch im Praxistest zu prüfen. Soundbearbeitung aus freesound_community-car-motor-revving-99317.mp3.",
+  "tag": "ironworks-xl2-v0.4.5",
+  "title": "Starkins Ironworks XL 2 – 0.4.5 (Kollisionen und Materiallauf)",
+  "notes": "Kollisionsformen für Fahrgestell, Raupen, Trichter, Kabine, Spiegel, Wartungsstege, Geländer, Stufen, Förderer und Seitenführungen ergänzt. Die Förderstrecke wird nun in rund 9 cm statt rund 28 cm lange Abschnitte unterteilt. Materiallage um 4,3 cm angehoben und Mitnehmer flacher ausgeführt. Dadurch sollen sichtbare Sprünge und Überschneidungen geringer ausfallen. Motor, Sortierung, Stützen, Bandgeschwindigkeit und Bedienelemente bleiben erhalten.\n\nDirt Town schließen, Spielstand sichern und alle Mitspieler aktualisieren. Zum Prüfen eine neue XL 2 platzieren. Die Kollisionsgeometrie, Steuerung und das Upgrade wurden simuliert bzw. im Testprofil geprüft. Der tatsächliche Materiallauf und die Kollisionen im laufenden Spiel sind noch zu testen. Loader 4.0.8, Sortier-DLL 0.2.1, Steam-Build 27535554.",
   "asset": {
-    "file": "Starkins_Ironworks_XL2_Setup_0.4.4.exe",
-    "bytes": 2216960,
-    "sha256": "ebe34c0c4d01436fcfafac47f57021d18e3163ddc76485bc35f6a792f8aece8a",
+    "file": "Starkins_Ironworks_XL2_Setup_0.4.5.exe",
+    "bytes": 2222592,
+    "sha256": "991286d9fead4607b011856331448c6502bfead0838c3be0cbed37430d369a64",
     "parts": [
-      "packages/ironworks-xl2/0.4.4/part-00.b64",
-      "packages/ironworks-xl2/0.4.4/part-01.b64",
-      "packages/ironworks-xl2/0.4.4/part-02.b64",
-      "packages/ironworks-xl2/0.4.4/part-03.b64",
-      "packages/ironworks-xl2/0.4.4/part-04.b64",
-      "packages/ironworks-xl2/0.4.4/part-05.b64",
-      "packages/ironworks-xl2/0.4.4/part-06.b64",
-      "packages/ironworks-xl2/0.4.4/part-07.b64",
-      "packages/ironworks-xl2/0.4.4/part-08.b64",
-      "packages/ironworks-xl2/0.4.4/part-09.b64",
-      "packages/ironworks-xl2/0.4.4/part-10.b64",
-      "packages/ironworks-xl2/0.4.4/part-11.b64"
+      "packages/ironworks-xl2/0.4.5/part-00.b64",
+      "packages/ironworks-xl2/0.4.5/part-01.b64",
+      "packages/ironworks-xl2/0.4.5/part-02.b64",
+      "packages/ironworks-xl2/0.4.5/part-03.b64",
+      "packages/ironworks-xl2/0.4.5/part-04.b64",
+      "packages/ironworks-xl2/0.4.5/part-05.b64",
+      "packages/ironworks-xl2/0.4.5/part-06.b64",
+      "packages/ironworks-xl2/0.4.5/part-07.b64",
+      "packages/ironworks-xl2/0.4.5/part-08.b64",
+      "packages/ironworks-xl2/0.4.5/part-09.b64",
+      "packages/ironworks-xl2/0.4.5/part-10.b64",
+      "packages/ironworks-xl2/0.4.5/part-11.b64"
     ]
   }
 }
