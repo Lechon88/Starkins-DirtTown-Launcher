@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 22,
+  "revision": 23,
   "launcher": {
     "version": "1.1.0",
     "asset": {
@@ -168,25 +168,26 @@
     {
       "id": "roadguard",
       "name": "RoadGuard 4M",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "category": "BAUSTELLENZUBEH\u00d6R \u00b7 TEST",
-      "description": "Transportierbare 4-m-Leitplanke mit kleineren Fussplatten, zwei Kettenoesen und neuen sichtbaren Teleskop-Kupplungen.",
-      "notes": "Korrigiert fehlendes Step-Skript in 0.1.5. Sichtbare Kupplungen benoetigen RoadGuard Verankerungs-Test 0.0.4. F6 verbindet nahe Enden. Neue Optik bitte zuerst auf einer Testkarte pruefen.",
+      "description": "10 mobile Leitplanken: 2, 4, 6 und 8 m, Kurven 30, 45 und 90 Grad links/rechts. Originale Fussplatten, Kettenoesen und Teleskop-Kupplungen.",
+      "notes": "Alle Varianten im Baustellenshop. Fuer F6/F7 auch RoadGuard Verankerungs-Test 0.0.5 installieren. Die 4M bleibt unveraendert. Neue Formen zuerst auf Testkarte ausprobieren.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.1.6.zip",
-        "bytes": 38471,
-        "sha256": "66fc4cf22a607890cc942834246a48ee2972387efa789f9c90e6330e6e21974e",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.6/Starkins_RoadGuard_v0.1.6.zip"
+        "file": "Starkins_RoadGuard_v0.1.7.zip",
+        "bytes": 466755,
+        "sha256": "31adf292fab9ec13a07e43ed0405f9e614f34a14d64bea7027aa9944aa3660fd",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.7/Starkins_RoadGuard_v0.1.7.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/mod.toml",
           "entry": "starkins_roadguard/mod.toml",
-          "sha256": "3642031f676a7b95d8b008bed06c347da54d19e90fcd831c8ef5c68d534b6761",
+          "sha256": "a0de062f0a6394a4103f0280da7d96aa7cb9081901e836fa532330033a2b36f6",
           "previous": [
+            "3642031f676a7b95d8b008bed06c347da54d19e90fcd831c8ef5c68d534b6761",
             "3ff2188a6693a5a509ed23bbb242d318ecbd9d292c9988cc089c4bd6a6a2997d",
             "cb98259afee99f13db5155cc91d0b2de88a30b350e67125c668e8a1e1fc392d2",
             "5247492c62caf1ccf3879bf0dd39ae4eb649ed7327b2298c14aac19471429b24",
@@ -233,31 +234,140 @@
           "path": "mods/starkins_roadguard/step.luau",
           "entry": "starkins_roadguard/step.luau",
           "sha256": "567943c3c2f0316b9ae378ab0d1d3753c66e255fc7795db309c0df79544be749"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_2m.mesh",
+          "entry": "starkins_roadguard/roadguard_2m.mesh",
+          "sha256": "2f4fbf53a697fa66b5918723d48e68ccab065c8a344dd65374d9953348bd5f2f"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_2m.toml",
+          "entry": "starkins_roadguard/roadguard_2m.toml",
+          "sha256": "8d9c0a19b9035228822a4f47378043e08cd6f0bc0fd02cac42fa4e670c7f319f"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_6m.mesh",
+          "entry": "starkins_roadguard/roadguard_6m.mesh",
+          "sha256": "d6a3c59be7a2e42cc6e8929350e972cccc7b6da0c272df2eb2b1bb1fba803272"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_6m.toml",
+          "entry": "starkins_roadguard/roadguard_6m.toml",
+          "sha256": "f89c6d08446b9c1ac4ec2ab551433376820677a807ec5a5b1aaf0a2f910be205"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_8m.mesh",
+          "entry": "starkins_roadguard/roadguard_8m.mesh",
+          "sha256": "18fd6c287ce6223b92d10882bb00880c6e3c66fadbc60c5bf261c552786ed918"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_8m.toml",
+          "entry": "starkins_roadguard/roadguard_8m.toml",
+          "sha256": "64f5aabdd8b878fc2f607d28f52adc2011782f0b9f913bef06146b881f4d51fe"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_l30.mesh",
+          "entry": "starkins_roadguard/roadguard_l30.mesh",
+          "sha256": "824800c7169fc45a2b0e9ce86ad645b020af8f3c2c6b90dd8d7aaa3dccc37a12"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_l30.toml",
+          "entry": "starkins_roadguard/roadguard_l30.toml",
+          "sha256": "f1897f6ad128d8aa72db6fa3381d4ce3b61b54fed4d38c68ca9910d6450d1ab3"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_l45.mesh",
+          "entry": "starkins_roadguard/roadguard_l45.mesh",
+          "sha256": "b2a0111050d9ce65daaacc131de11625af260ba5885d87b8c2ff7809a85c08ac"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_l45.toml",
+          "entry": "starkins_roadguard/roadguard_l45.toml",
+          "sha256": "a82f0bf36f6acec866ef8c2045db2022e8bb79e229c72b29fcedf80443672c46"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_l90.mesh",
+          "entry": "starkins_roadguard/roadguard_l90.mesh",
+          "sha256": "8f04dd9a9ce785ccffba2ab16db999924a1f28581f7216b9577fc96ae8e34d0f"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_l90.toml",
+          "entry": "starkins_roadguard/roadguard_l90.toml",
+          "sha256": "c02f80e9dcbdd493cfd6c9ad41eb0f537672e09054bb7313653328df410dd701"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_r30.mesh",
+          "entry": "starkins_roadguard/roadguard_r30.mesh",
+          "sha256": "ef7c850fe6bfc134f03af8ebf22f93fc7ea4281d55f8b0c2a38aafff0ba2b080"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_r30.toml",
+          "entry": "starkins_roadguard/roadguard_r30.toml",
+          "sha256": "806824391d837b049bdb5b03bcabfe630508564a6e2cf144bf09d1f3e8cac44a"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_r45.mesh",
+          "entry": "starkins_roadguard/roadguard_r45.mesh",
+          "sha256": "79cb8e17db9d50a5ad3a27464b08f7225a0356ba8ff38686262c5dcce0a53453"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_r45.toml",
+          "entry": "starkins_roadguard/roadguard_r45.toml",
+          "sha256": "2414ef26550b064cd12c942d8691ed80fc7ce0a0a9450807d178fa7bba94919d"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_r90.mesh",
+          "entry": "starkins_roadguard/roadguard_r90.mesh",
+          "sha256": "0f8252b1659d17acbe382be46350552aeb79f89d1679bf64ae73aab458505ed7"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_r90.toml",
+          "entry": "starkins_roadguard/roadguard_r90.toml",
+          "sha256": "97ea8ca75f62a7dc3bdd4edb8b17db50ddc9f6b22988bed42cc232dbabf42655"
         }
       ]
     },
     {
       "id": "roadguard-anchor-test",
       "name": "RoadGuard \u2013 Verankerungs-Test",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "category": "ENTWICKLUNG \u00b7 PHYSIKTEST",
-      "description": "F7 verankert die RoadGuard 4M, F6 verbindet nahe Enden. Neue sichtbare Kupplung mit RoadGuard 0.1.5. Separate lokale Speicherung und experimentelle Host-Autoritaet im Multiplayer.",
-      "notes": "Bitte auf einer Einzelspieler-Testkarte pruefen: F6 koppeln/entkoppeln, F7 verankern. Optische Kupplung neu und noch nicht im laufenden Spiel bestaetigt. Multiplayer nur Host-Test; visuelle Synchronisierung noch nicht bestaetigt.",
+      "description": "F7 verankert alle RoadGuard-Varianten, F6 verbindet gerade und gebogene Enden, auch gemischte Laengen. Sichtbare Kupplungen, lokale Speicherung; Multiplayer Host-Test.",
+      "notes": "RoadGuard 0.1.7 installieren. 400 mathematische Kombinationen der Enden erfolgreich getestet; neue Modelle und Multiplayer im Spiel noch nicht bestaetigt. F6 im Nahbereich des Stosses, F7 neben der Leitplanke.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_Anchor_Test_v0.0.4.zip",
-        "bytes": 70834,
-        "sha256": "d47cac56c98c56c1e269932ea6066721b48d943bfa5e2e176239af187fb46a6e",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard-anchor/v0.0.4/Starkins_RoadGuard_Anchor_Test_v0.0.4.zip"
+        "file": "Starkins_RoadGuard_Anchor_Test_v0.0.5.zip",
+        "bytes": 74621,
+        "sha256": "5579d802be06c3f066ad944569c5c521dfc461bcbff3413f47b00b6fef843591",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard-anchor/v0.0.5/Starkins_RoadGuard_Anchor_Test_v0.0.5.zip"
       },
       "checks": [
         {
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/mod.toml",
           "entry": "starkins_roadguard_anchor/mod.toml",
-          "sha256": "224143d97124e791c0f65f4e695d1eaa06550094e105b86473583e6f2218243c",
+          "sha256": "a7b370a46a93a6ac692259d624389a465bee9dde2bc82bace589f44b5a48aa87",
           "previous": [
+            "224143d97124e791c0f65f4e695d1eaa06550094e105b86473583e6f2218243c",
             "58f846717dc9b77392c590bf79ccad5094cd6ba0ede99785ffe5e6397319a15b",
             "f1c6d647a1bc13d6c65641e25d4549bb603bdb57e36e97b2b01d2c305febb136",
             "567a50f6acce283ba4f81934156d2812926835abb3012a786961816e4875720f"
@@ -267,8 +377,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
           "entry": "starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
-          "sha256": "9323fa7f466a7abe1fe88d7e55302dbc2b7dd9066cb827226cc4602e8a2f41eb",
+          "sha256": "b16a3513fd624faf3a605b5db59355d22fed5be3eca6c9da23b93cc60fe923da",
           "previous": [
+            "9323fa7f466a7abe1fe88d7e55302dbc2b7dd9066cb827226cc4602e8a2f41eb",
             "86f15184df268feba5c03a4f71cbb256d1ac0631af46431b3f482d66a1f7898d",
             "f5ce7269a2feea462362417115aa002c70f9ae29ccdb72d2eb5356b493ac2a88",
             "0deb8c9e9473da0513780ee5a1751d848120740efa721bd163e5b528ba365a84"
