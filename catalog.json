@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 34,
+  "revision": 35,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,17 +537,17 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "Kompakte mobile Goldwaschanlage mit Raupenfahrwerk, Einf\u00fclltrichter, F\u00f6rderband, Goldwanne und pers\u00f6nlichem Sammelglas.",
-      "notes": "Einzelspieler-Test. Waschanlage im Fahrzeugdepot bestellen. Alt+G Ein/Aus, Alt+H Glas ausr\u00fcsten/einstecken, Alt+J Gold sammeln. Glas ist ein tragbares HUD-Werkzeug, Handmodell fehlt noch. Versuchs-Ausbeute 3 g/m\u00b3; Spielstand sichern, Goldst\u00e4nde nicht dauerhaft.",
+      "notes": "Einzelspieler-Test. Korrigiert: Mindestmasse des alten Glasobjekts (5 kg). Waschanlage im Fahrzeugdepot bestellen. Alt+G Ein/Aus, Alt+H Glas ausr\u00fcsten/einstecken, Alt+J Gold sammeln. Glas ist ein tragbares HUD-Werkzeug; Handmodell fehlt. Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.1.2.zip",
-        "bytes": 928792,
-        "sha256": "8bfbc75f683676b9dd67832dad8568dcadc656f0deb4a3bb37fc1b904718e24e",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.1.2/Starkins_GoldWorks_v0.1.2.zip"
+        "file": "Starkins_GoldWorks_v0.1.3.zip",
+        "bytes": 928840,
+        "sha256": "6dde729304cdc6bdce44b9faf16db2c4e371ba893cc4b07ef32e3404321357da",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.1.3/Starkins_GoldWorks_v0.1.3.zip"
       },
       "preview": {
         "file": "goldworks-0.1.2.png",
@@ -576,8 +576,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/jar.toml",
           "entry": "starkins_goldworks/jar.toml",
-          "sha256": "1becddea300451beafd618c68ecdb84f7954102abcd22a48388cad1730698fb5",
+          "sha256": "2c551d1a149ee89317deaea87cdbcf0d2101c64bd0257822c6888bff22daeb0d",
           "previous": [
+            "1becddea300451beafd618c68ecdb84f7954102abcd22a48388cad1730698fb5",
             "a911d197521d0d5d02897febf673b1429347e18e09a0238cbe5460e63199076d"
           ]
         },
@@ -592,8 +593,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "6a49b12db431ebecfb3306795674b4e038de176e24e1faa77bf8a964ae67c785",
+          "sha256": "ef7bb7693a503a9d4709fcb42832f25d090a4edb25eb86be4220f21c57bbf439",
           "previous": [
+            "6a49b12db431ebecfb3306795674b4e038de176e24e1faa77bf8a964ae67c785",
             "c81ed9f93f4677c881b37f46fab6a23358db09b91df9734ec1128711e8407d0b",
             "6763dffa357a7c5b1997a23053142c205db3c740705e436dbaa0a063149c10d1"
           ]
