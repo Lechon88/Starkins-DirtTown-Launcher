@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 24,
+  "revision": 25,
   "launcher": {
     "version": "1.2.0",
     "asset": {
@@ -14,25 +14,26 @@
     {
       "id": "roadguard",
       "name": "RoadGuard",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "LEITPLANKEN",
       "description": "Vier gerade Leitplanken von 2 bis 8 m und sechs Kurven mit 30\u00b0, 45\u00b0 oder 90\u00b0. Mit zwei Ketten\u00f6sen pro Teil und beweglichen Kupplungen.",
       "notes": "An der Baustellenstation nach ROADGUARD suchen. Zu Fu\u00df mit F6 zwei Enden verbinden oder l\u00f6sen, mit F7 die Reihe verankern oder freigeben. Im Multiplayer bedient der Host. Community Loader 4.0.8 enthalten.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.2.0.zip",
-        "bytes": 2047263,
-        "sha256": "b88acb8feaf1ff0a4d22deca00744a2efb269da556185815e0125fce248c22d0",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.2.0/Starkins_RoadGuard_v0.2.0.zip"
+        "file": "Starkins_RoadGuard_v0.2.1.zip",
+        "bytes": 2038926,
+        "sha256": "054cdb74c20879ed0938b8cce2e1b62cb2449d0cbb40570f462fb5ffee5eae90",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.2.1/Starkins_RoadGuard_v0.2.1.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/mod.toml",
           "entry": "starkins_roadguard/mod.toml",
-          "sha256": "3a5304d8352692e8a84d874aca20bc1b4a0074cf76e2e43ac23fbba14e6a514e",
+          "sha256": "7fba4c7c78dfdb51433546fe5b7d3e4a138a731b1aa23dcd411735dfd89beb37",
           "previous": [
+            "3a5304d8352692e8a84d874aca20bc1b4a0074cf76e2e43ac23fbba14e6a514e",
             "a0de062f0a6394a4103f0280da7d96aa7cb9081901e836fa532330033a2b36f6",
             "3642031f676a7b95d8b008bed06c347da54d19e90fcd831c8ef5c68d534b6761",
             "3ff2188a6693a5a509ed23bbb242d318ecbd9d292c9988cc089c4bd6a6a2997d",
@@ -47,8 +48,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard.mesh",
           "entry": "starkins_roadguard/roadguard.mesh",
-          "sha256": "e4cbb1b78ea75cef5fbe18505494033b3219cd2e3733852184ac119af5ffd52b",
+          "sha256": "d06cd5342fbab51c7f7fc9dacff9fe21fc12b1e62766426d9f84d690760a3ad1",
           "previous": [
+            "e4cbb1b78ea75cef5fbe18505494033b3219cd2e3733852184ac119af5ffd52b",
             "716495d83f1a41cd47af558656e4aef7b26313f98fa051d90d6db9c45d9adafc",
             "bf5717e67e2f3c78f0f820ed2b224cbcc43ffbf135b01a361cf3a1523d3553c2",
             "b8057f937f2a975058dec06790e643fdb372da846fd8c9a816135e63c8a1a6bf",
@@ -61,8 +63,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard.toml",
           "entry": "starkins_roadguard/roadguard.toml",
-          "sha256": "13ed24782c717c217597f64fd0eacaa5d537614716ff585cbaeaaa3ed2a914d5",
+          "sha256": "68437f0651659d034faebd131aa20e388e2a0f592a0ca3088392ed12e9764971",
           "previous": [
+            "13ed24782c717c217597f64fd0eacaa5d537614716ff585cbaeaaa3ed2a914d5",
             "f84876f3c2699c4e4062b3d0987bb6011175ce7bef21c6068322a34dbd21a139",
             "aea2d97d933b412ca6fa6291d91a643273d21d35ac2153ee070c40775d146e20",
             "bbd3f47d49192439d6801656cf91fa2adfb8c57e0f3de274d621a347952f2c4d",
@@ -88,8 +91,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_2m.mesh",
           "entry": "starkins_roadguard/roadguard_2m.mesh",
-          "sha256": "4797eb3e53782a6b33779656888a9b5da215934f5564e0381a91f37d839cd326",
+          "sha256": "9e29f1907e7fdf01345d481b44708814a8652d547735067dac290129e87bf11a",
           "previous": [
+            "4797eb3e53782a6b33779656888a9b5da215934f5564e0381a91f37d839cd326",
             "2f4fbf53a697fa66b5918723d48e68ccab065c8a344dd65374d9953348bd5f2f"
           ]
         },
@@ -97,8 +101,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_2m.toml",
           "entry": "starkins_roadguard/roadguard_2m.toml",
-          "sha256": "0fdfa2a0bc458e471bab0fc80ea7b221c489489ad875b27802c019287b3aaf5b",
+          "sha256": "995459ad2977373c4bcc81473aaa5a85e48db89ce62baec2680d179c4028090a",
           "previous": [
+            "0fdfa2a0bc458e471bab0fc80ea7b221c489489ad875b27802c019287b3aaf5b",
             "8d9c0a19b9035228822a4f47378043e08cd6f0bc0fd02cac42fa4e670c7f319f"
           ]
         },
@@ -106,8 +111,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_6m.mesh",
           "entry": "starkins_roadguard/roadguard_6m.mesh",
-          "sha256": "f91b7717055dfed127f8c57b192dd1b488dd9a61af26d03f3f3857d7a01e4104",
+          "sha256": "94008762710db1344154080512f8882e312b31e4acbfad3089e2266d9837b1de",
           "previous": [
+            "f91b7717055dfed127f8c57b192dd1b488dd9a61af26d03f3f3857d7a01e4104",
             "d6a3c59be7a2e42cc6e8929350e972cccc7b6da0c272df2eb2b1bb1fba803272"
           ]
         },
@@ -115,8 +121,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_6m.toml",
           "entry": "starkins_roadguard/roadguard_6m.toml",
-          "sha256": "d44e675488a236230d5386fb0eb94f63b4139cfca949bb9d7a1f3867561eb7e3",
+          "sha256": "edce9c8c865b811178be10b835ea65c9c8272563153869f9538f5d0b208ea7d1",
           "previous": [
+            "d44e675488a236230d5386fb0eb94f63b4139cfca949bb9d7a1f3867561eb7e3",
             "f89c6d08446b9c1ac4ec2ab551433376820677a807ec5a5b1aaf0a2f910be205"
           ]
         },
@@ -124,8 +131,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_8m.mesh",
           "entry": "starkins_roadguard/roadguard_8m.mesh",
-          "sha256": "5a1c22dd2bd9e6d2dafe44277a60b119307fb8c118ca7451422a9b0703d2b159",
+          "sha256": "d791d7bcf41d7807d29cc15665f1a9c7b435ec399c22b385a03713d7b1718a8b",
           "previous": [
+            "5a1c22dd2bd9e6d2dafe44277a60b119307fb8c118ca7451422a9b0703d2b159",
             "18fd6c287ce6223b92d10882bb00880c6e3c66fadbc60c5bf261c552786ed918"
           ]
         },
@@ -133,8 +141,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_8m.toml",
           "entry": "starkins_roadguard/roadguard_8m.toml",
-          "sha256": "5ca7fa73ee8764b7da67b334fcfda1e3abaf466d2c726eb068508bd1adf840c4",
+          "sha256": "9307152e86e94b3a308c393cfc60739a04d10ef2937a1139fba930ce5e46a63d",
           "previous": [
+            "5ca7fa73ee8764b7da67b334fcfda1e3abaf466d2c726eb068508bd1adf840c4",
             "64f5aabdd8b878fc2f607d28f52adc2011782f0b9f913bef06146b881f4d51fe"
           ]
         },
@@ -142,8 +151,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_l30.mesh",
           "entry": "starkins_roadguard/roadguard_l30.mesh",
-          "sha256": "687bf54d730878dff895b8cb9953408bdf1e619258dd56d718498cc9868d55ee",
+          "sha256": "431d72c129a0402f84f65bd38badb65d184d45ca5df7818393c2228e1ca24dbd",
           "previous": [
+            "687bf54d730878dff895b8cb9953408bdf1e619258dd56d718498cc9868d55ee",
             "824800c7169fc45a2b0e9ce86ad645b020af8f3c2c6b90dd8d7aaa3dccc37a12"
           ]
         },
@@ -151,8 +161,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_l30.toml",
           "entry": "starkins_roadguard/roadguard_l30.toml",
-          "sha256": "7ba87c54f45d85573ad343a526d4f15f33db021e44e07e747cb0ed4461595433",
+          "sha256": "bb55d19c05a983d0d832146a8bf715147a3afc7bb13a3f77540be6b39f034cf6",
           "previous": [
+            "7ba87c54f45d85573ad343a526d4f15f33db021e44e07e747cb0ed4461595433",
             "f1897f6ad128d8aa72db6fa3381d4ce3b61b54fed4d38c68ca9910d6450d1ab3"
           ]
         },
@@ -160,8 +171,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_l45.mesh",
           "entry": "starkins_roadguard/roadguard_l45.mesh",
-          "sha256": "e39ed0efcbd0a40e3ebb146d1ac70d49384da056a9a59facb8e7992c2aa8b6ea",
+          "sha256": "294628815d84ed6d063c9542c8c87aa501c8d4ff18eb8ec0703e0202194a83bd",
           "previous": [
+            "e39ed0efcbd0a40e3ebb146d1ac70d49384da056a9a59facb8e7992c2aa8b6ea",
             "b2a0111050d9ce65daaacc131de11625af260ba5885d87b8c2ff7809a85c08ac"
           ]
         },
@@ -169,8 +181,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_l45.toml",
           "entry": "starkins_roadguard/roadguard_l45.toml",
-          "sha256": "66075e37bc41103678d0fe203c89a8c46c677335bd8a929b0eb905a1e00d0924",
+          "sha256": "8304f067beb06e0b1dcb567f9efcce1676bbd4fcf44aa957538445f2c3f2bbbc",
           "previous": [
+            "66075e37bc41103678d0fe203c89a8c46c677335bd8a929b0eb905a1e00d0924",
             "a82f0bf36f6acec866ef8c2045db2022e8bb79e229c72b29fcedf80443672c46"
           ]
         },
@@ -178,8 +191,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_l90.mesh",
           "entry": "starkins_roadguard/roadguard_l90.mesh",
-          "sha256": "ae014e704cfa76c6b4ba5e62411519f24ea719afa45b1d41819d6ec848426983",
+          "sha256": "f1864c1d752783d566a7f9a3f36b3b6ba26427c36c97ca21012c4ee6b181e936",
           "previous": [
+            "ae014e704cfa76c6b4ba5e62411519f24ea719afa45b1d41819d6ec848426983",
             "8f04dd9a9ce785ccffba2ab16db999924a1f28581f7216b9577fc96ae8e34d0f"
           ]
         },
@@ -187,8 +201,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_l90.toml",
           "entry": "starkins_roadguard/roadguard_l90.toml",
-          "sha256": "7cb2a057da9e6d46bbc1a528cb3446987c44adfaa59d37bd5c87b376a66b7a11",
+          "sha256": "0e5b7387da1089532deaa5d6e7daa51d2207f8943b675cd31f1784c21337d778",
           "previous": [
+            "7cb2a057da9e6d46bbc1a528cb3446987c44adfaa59d37bd5c87b376a66b7a11",
             "c02f80e9dcbdd493cfd6c9ad41eb0f537672e09054bb7313653328df410dd701"
           ]
         },
@@ -196,8 +211,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_r30.mesh",
           "entry": "starkins_roadguard/roadguard_r30.mesh",
-          "sha256": "1dfdf5b155a6ebf253953708c387efdbe4cf9838ac320d512c5c00002f9e684b",
+          "sha256": "e0f99d82c00d0f70e23847bcce28314a0cd577d75df829f2618bb901b7733cbd",
           "previous": [
+            "1dfdf5b155a6ebf253953708c387efdbe4cf9838ac320d512c5c00002f9e684b",
             "ef7c850fe6bfc134f03af8ebf22f93fc7ea4281d55f8b0c2a38aafff0ba2b080"
           ]
         },
@@ -205,8 +221,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_r30.toml",
           "entry": "starkins_roadguard/roadguard_r30.toml",
-          "sha256": "0d0a0a342013d1575109a95a0a8599ee3a5b791ebe34b90c474a8d098b25bb60",
+          "sha256": "0a38e6fc005327e4ee4dc14fc73b237b411008ffb76323495f05ae1fe954012f",
           "previous": [
+            "0d0a0a342013d1575109a95a0a8599ee3a5b791ebe34b90c474a8d098b25bb60",
             "806824391d837b049bdb5b03bcabfe630508564a6e2cf144bf09d1f3e8cac44a"
           ]
         },
@@ -214,8 +231,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_r45.mesh",
           "entry": "starkins_roadguard/roadguard_r45.mesh",
-          "sha256": "66ab67467d779a2d5e03a8f6cdf03cc8ccec9e80ebdb7a1d5f792971f9d6506b",
+          "sha256": "0a89731cbad6f526ead3bbf54db7d88d698a73b58e58d46b5df9398fd66a4a3a",
           "previous": [
+            "66ab67467d779a2d5e03a8f6cdf03cc8ccec9e80ebdb7a1d5f792971f9d6506b",
             "79cb8e17db9d50a5ad3a27464b08f7225a0356ba8ff38686262c5dcce0a53453"
           ]
         },
@@ -223,8 +241,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_r45.toml",
           "entry": "starkins_roadguard/roadguard_r45.toml",
-          "sha256": "b83a09710febb16d29d00b8e9c5dad2c67503b4d6807433d9def150235861846",
+          "sha256": "7c67b04b46d14738f9113fd1ba3aa1520327de78054a6c3af0226b64651c3934",
           "previous": [
+            "b83a09710febb16d29d00b8e9c5dad2c67503b4d6807433d9def150235861846",
             "2414ef26550b064cd12c942d8691ed80fc7ce0a0a9450807d178fa7bba94919d"
           ]
         },
@@ -232,8 +251,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_r90.mesh",
           "entry": "starkins_roadguard/roadguard_r90.mesh",
-          "sha256": "275da8073eb9292b976ce1a9d80238946d359dd76143ae8239d11327c420b0df",
+          "sha256": "bf49d8b6da13eb6edbd30270adf9d5609b0e12308600171ee5323b43f0f6e122",
           "previous": [
+            "275da8073eb9292b976ce1a9d80238946d359dd76143ae8239d11327c420b0df",
             "0f8252b1659d17acbe382be46350552aeb79f89d1679bf64ae73aab458505ed7"
           ]
         },
@@ -241,8 +261,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard_r90.toml",
           "entry": "starkins_roadguard/roadguard_r90.toml",
-          "sha256": "8075f7cb97400d8b980695153aa56df648883da09245e58b507a64565279287e",
+          "sha256": "d43734fec5348e716db3a039098c354e9e26ce394390ced814451a7ed242d4d5",
           "previous": [
+            "8075f7cb97400d8b980695153aa56df648883da09245e58b507a64565279287e",
             "97ea8ca75f62a7dc3bdd4edb8b17db50ddc9f6b22988bed42cc232dbabf42655"
           ]
         },
