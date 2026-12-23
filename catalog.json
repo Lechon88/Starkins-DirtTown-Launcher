@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 35,
+  "revision": 36,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,17 +537,17 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "Kompakte mobile Goldwaschanlage mit Raupenfahrwerk, Einf\u00fclltrichter, F\u00f6rderband, Goldwanne und pers\u00f6nlichem Sammelglas.",
-      "notes": "Einzelspieler-Test. Korrigiert: Mindestmasse des alten Glasobjekts (5 kg). Waschanlage im Fahrzeugdepot bestellen. Alt+G Ein/Aus, Alt+H Glas ausr\u00fcsten/einstecken, Alt+J Gold sammeln. Glas ist ein tragbares HUD-Werkzeug; Handmodell fehlt. Spielstand sichern.",
+      "notes": "Einzelspieler-Test. O im Fahrersitz: Waschanlage EIN/AUS. L\u00e4uft nach dem Aussteigen weiter; kein Autostart. Alt+G weiter zu Fuss, Alt+H Glas ausr\u00fcsten, Alt+J Gold sammeln. Messung aus dem nativen Einzug. Spielstand sichern, Goldst\u00e4nde nicht dauerhaft.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.1.3.zip",
-        "bytes": 928840,
-        "sha256": "6dde729304cdc6bdce44b9faf16db2c4e371ba893cc4b07ef32e3404321357da",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.1.3/Starkins_GoldWorks_v0.1.3.zip"
+        "file": "Starkins_GoldWorks_v0.1.4.zip",
+        "bytes": 1112573,
+        "sha256": "d772986d27b4e5374750323d736b9bb77aa2fb128fd3dd665cf1f0e939d6d644",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.1.4/Starkins_GoldWorks_v0.1.4.zip"
       },
       "preview": {
         "file": "goldworks-0.1.2.png",
@@ -593,8 +593,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "ef7bb7693a503a9d4709fcb42832f25d090a4edb25eb86be4220f21c57bbf439",
+          "sha256": "e23a41a7af3e3efe80e03b96b052b8b6ce6fd307235395de7a8c1af1d1aff40a",
           "previous": [
+            "ef7bb7693a503a9d4709fcb42832f25d090a4edb25eb86be4220f21c57bbf439",
             "6a49b12db431ebecfb3306795674b4e038de176e24e1faa77bf8a964ae67c785",
             "c81ed9f93f4677c881b37f46fab6a23358db09b91df9734ec1128711e8407d0b",
             "6763dffa357a7c5b1997a23053142c205db3c740705e436dbaa0a063149c10d1"
@@ -613,8 +614,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/wash.toml",
           "entry": "starkins_goldworks/wash.toml",
-          "sha256": "2354f75e4b127d92eddba83a351b53eaf161726c3a6ff5c8aa37d2599d91c672",
+          "sha256": "03c1e0c9649f53f5ea183dfef3b87a7e96fba405fc97f60fe974a0d63c29835c",
           "previous": [
+            "2354f75e4b127d92eddba83a351b53eaf161726c3a6ff5c8aa37d2599d91c672",
             "84502bfb205561a29aaa973bad5ec067b82547d253610bef44597311d7be4342",
             "3e398ad8aaad0e23cd8727b2dfb98ac8d5a6217b8fe8d6c0dd1f650cf31092ba"
           ]
@@ -632,8 +634,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/wash_step.luau",
           "entry": "starkins_goldworks/wash_step.luau",
-          "sha256": "952a9b9fe5face93d7b6172b20a3aa00047079c9e0d0998d9d1690630a38bfc7",
+          "sha256": "b8f02616e50550675a5b640188cdd0bcbc5ccd928e143ae886d0e6ef0e47da34",
           "previous": [
+            "952a9b9fe5face93d7b6172b20a3aa00047079c9e0d0998d9d1690630a38bfc7",
             "7338972ed6b0453cdc33d97d703877e405da67510f41cfa6b630439f7ca62c2f"
           ]
         },
@@ -641,8 +644,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "cefdd1435da32ec29ea15f515b7d7b892faf6087871fb4576e4c35b311171796",
+          "sha256": "4e59a8411ff02e0a5b8dedc4b7ac3e5ffe54ae16bc1d85ef2e9bcc288fada161",
           "previous": [
+            "cefdd1435da32ec29ea15f515b7d7b892faf6087871fb4576e4c35b311171796",
             "950cb4ebbe6016ca05d2f6d1b4342e6e7e9625acabbe999c78f80d064af9785d"
           ]
         },
@@ -650,8 +654,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "474ccb9b85f0b7a30167ca25af31556562290f67356da5ee1020866d58a007cb",
+          "sha256": "8e36c2f9418ff4e49fbd79640eddcea380117a74c1f5ce74bf50e0265b0c859a",
           "previous": [
+            "474ccb9b85f0b7a30167ca25af31556562290f67356da5ee1020866d58a007cb",
             "5a5a4b57103ea0c2737067658ada376c17a150322a41fb533559c01bc3472de9"
           ]
         },
@@ -660,6 +665,20 @@
           "path": "version.dll",
           "entry": "game/version.dll",
           "sha256": "39f805b1af3a0e703c26a70cf2ab652d8f12632e4ad073a515c26ff90af945e3",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/wash_render.luau",
+          "entry": "starkins_goldworks/wash_render.luau",
+          "sha256": "136a268f4c8ceb53fa1cd48bf30202e3f7c9068244cb09a6aeee9934704446af",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/gw_work.wav",
+          "entry": "starkins_goldworks/gw_work.wav",
+          "sha256": "ec533d5c9a033ce6d1ed643587243ba90b9743c60786345915e614108beb31a0",
           "previous": []
         }
       ]
