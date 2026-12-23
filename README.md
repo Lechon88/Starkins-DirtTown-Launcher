@@ -1,34 +1,39 @@
 # Starkins Dirt Town Launcher
 
-## Download
+[Launcher 1.2.0 für Windows x64 herunterladen](https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.2.0/Starkins_DirtTown_Launcher_v1.2.0.exe)
 
-[Starkins Dirt Town Launcher v1.0.0 (Windows x64)](https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.0.0/Starkins_DirtTown_Launcher_v1.0.0.exe)
-
-Die einzelne EXE enthält bereits Ironworks XL 2 v0.2.3 samt Mod-Setup und Community Loader 4.0.8. Windows 10/11 mit .NET Framework 4.8, kein Python erforderlich. Die EXE ist nicht digital signiert.
+Die einzelne EXE enthält RoadGuard 0.2.0 und Ironworks XL 2 0.4.5. Beide Pakete nutzen den Community Loader 4.0.8. Für Windows 10/11 mit .NET Framework 4.8 und Dirt Town auf Steam, Build 27535554. Die EXE ist nicht digital signiert.
 
 1. Dirt Town einmal über Steam öffnen und beenden.
-2. Launcher starten, unter Einstellungen Spielordner und Profil wählen.
-3. In der Mod-Bibliothek die gewünschte Mod installieren oder aktualisieren. Im geöffneten Setup dieselben Ordner auswählen.
+2. Im Launcher unter „Einstellungen“ den Spielordner und das Profil prüfen. Wer bereits 1.1.0 nutzt, wählt „Updates prüfen“ und dann „Launcher aktualisieren“.
+3. In der Mod-Bibliothek die gewünschte Mod installieren oder aktualisieren. Windows kann für Änderungen im Steam-Ordner eine Bestätigung verlangen.
 4. Dirt Town starten und die Mod im Spiel unter MODS aktivieren.
 
-Die XL 2 benötigt Steam-Build 27535554. Host-Sortierung im Multiplayer ist experimentell. Alle Mitspieler benötigen dieselbe Mod-Version. Das Setup schützt fremde Dateien und sichert bekannte Vorgängerversionen.
+## RoadGuard
+
+![RoadGuard mit einer 90-Grad-Kurve und einem geraden Anschlussstück](art/roadguard-0.2.0.png)
+
+An der Baustellenstation nach **ROADGUARD** suchen. Zur Auswahl stehen 2, 4, 6 und 8 Meter lange Geraden sowie 30°, 45° und 90° in beiden Richtungen. An den beiden Kettenösen lässt sich jedes Teil mit der Maschine umsetzen.
+
+- **F6** verbindet oder trennt zwei abgelegte Enden. Zu Fuß danebenstellen und kurz warten. Die Enden dürfen höchstens 65 cm auseinander und 30 cm in der Höhe versetzt sein.
+- **F7** verankert die Leitplanke oder eine ganze Reihe und löst die Verankerung wieder.
+
+Die bisher getrennten Einträge „RoadGuard 4M“ und „Verankerungs-Test“ werden gemeinsam aktualisiert. Vor dem Update möglichst Ketten abhängen, da die Ösen versetzt wurden. Alle zehn Artikel-IDs bleiben erhalten. Zum Übertragen eines Spielstands die gleichnamige Begleitdatei mit der Endung `.starkins-roadguard` mitnehmen. Multiplayer ist experimentell. Die Bedienung übernimmt der Host.
+
+## Ironworks XL 2
+
+Die mobile Siebanlage ist weiterhin separat verfügbar. Das gelbe Förderband transportiert Eisenerz, das türkise den Rest. Host-Sortierung im Multiplayer ist experimentell. Alle Mitspieler sollten dieselbe Mod-Version verwenden.
 
 ## Updates veröffentlichen
 
-Der Launcher liest die Datei `catalog.json` aus dem Hauptbranch `main`. Er überprüft die Dateigröße und SHA-256 jedes Setups, bevor es geöffnet wird. Beim Start und über „Updates prüfen“ wird der Katalog neu geladen. Ohne Verbindung funktionieren die eingebetteten und bereits heruntergeladenen Pakete weiter.
+Der Launcher liest die Datei `catalog.json` aus dem Hauptbranch `main`. Er überprüft Dateigröße und SHA-256 der Pakete und die Prüfsummen der einzelnen Mod-Dateien. Beim Start und über „Updates prüfen“ wird der Katalog neu geladen. Ohne Verbindung funktionieren die eingebetteten und bereits heruntergeladenen Pakete weiter.
 
-Für ein Mod-Update:
+So veröffentlichst du ein Mod-Update
 
-1. Ein neues, eigenständiges Windows-Mod-Setup bauen. Es muss Installieren, Aktualisieren und Sicherungen für seine Mod selbst beherrschen.
+1. Ein ZIP mit den benötigten Dateien bauen. Die Einträge in `checks` verbinden über `entry` den jeweiligen ZIP-Pfad mit `scope` und `path`. Der Launcher installiert bekannte Vorgänger mit Sicherung.
 2. Die Metadaten der Mod gemäß `catalog.json` als einzelne JSON-Datei vorbereiten. `id` muss bei Updates gleich bleiben. `version` erhöhen und die Prüfliste `checks` auf die Dateien der neuen Mod-Version abstimmen. `scope` ist entweder `game` (Dirt-Town-Installationsordner) oder `profile` (ausgewähltes Dirt-Town-Profil). Alle Pfade sind relativ.
-3. Im geklonten Repository das Skript ausführen, zum Beispiel:
-
-   ```powershell
-   .\Publish-Mod.ps1 -Metadata .\ironworks-neu.json -Setup .\Ironworks_Setup_0.2.4.exe
-   ```
-
-   Das Skript berechnet Prüfsumme und Dateigröße, kopiert das Setup in einen neuen Versionsordner und aktualisiert den Katalog. Es funktioniert ebenso für neue Mods mit neuer ID. Bestehende Versionsdateien werden nicht überschrieben.
-4. Die Änderungen prüfen und veröffentlichen:
+3. Das ZIP unter `packages/` in einem neuen Versionsordner ablegen. Die Prüfsummen der bisherigen Versionen in `previous` übernehmen, Größe, Dateiname, URL und SHA-256 im Katalog aktualisieren und `revision` erhöhen. Ältere Pakete bleiben unverändert.
+4. Die Änderungen prüfen und veröffentlichen.
 
    ```powershell
    git add catalog.json packages/
@@ -38,14 +43,14 @@ Für ein Mod-Update:
 
    Deine Freunde klicken danach auf „Updates prüfen“. Versionsordner bleiben erhalten, damit Downloads aus älteren Katalogen funktionieren.
 
-Optional kann ein Setup auch als GitHub Release Asset veröffentlicht werden. Der Katalog akzeptiert HTTPS-URLs für Release-Dateien genau dieses Repositories sowie die versionierten Dateien unter `main/packages/`.
+Ein Paket kann auch als GitHub Release Asset veröffentlicht werden. Der Katalog akzeptiert HTTPS-URLs für Release-Dateien genau dieses Repositories sowie die versionierten Dateien unter `main/packages/`.
 
 ### Launcher selbst aktualisieren
 
-Neue Launcher-EXE in `packages/launcher/NEUE-VERSION/` ablegen. Unter `launcher` in `catalog.json` die Version und den Asset-Eintrag (Name, Größe, SHA-256, URL) aktualisieren, `revision` erhöhen und pushen. In den Launcher-Einstellungen erscheint dann „Launcher-Update laden“. Die neue EXE wird bewusst als eigene Datei gespeichert und vom Spieler gestartet.
+Vor der Freigabe den GitHub-Release und seinen SHA-256-Wert prüfen. Erst dann in `catalog.json` die Launcher-Version, den Asset-Eintrag und die Katalogrevision aktualisieren. Ab 1.1.0 ersetzt der Launcher nach Auswahl von „Launcher aktualisieren“ die bisherige EXE im Benutzerprofil und startet neu.
 
-## Quellcode lokal bauen
+## Ältere Build-Werkzeuge
 
-`src/` enthält den C#-Code. `Build.ps1` baut mit dem Windows-.NET-Framework-Compiler und dem im Katalog ausgewiesenen Ironworks-Setup. Bei Änderungen des Launchers auch Assembly-Version, Anzeige und `Catalogs.Current` aktualisieren.
+`src/`, `Build.ps1` und `Publish-Mod.ps1` im Hauptverzeichnis gehören zum ursprünglichen Launcher mit separaten Setups. Die aktuelle Windows-Version gibt es im oben verlinkten Release.
 
 Mod-Pakete enthalten die Lizenztexte des jeweiligen Loaders. Dirt Town selbst ist nicht Bestandteil des Repositories. Der Launcher ist ein eigenständiges Community-Projekt von Starkins.
