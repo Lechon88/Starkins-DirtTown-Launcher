@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 29,
+  "revision": 30,
   "launcher": {
     "version": "1.3.0",
     "asset": {
@@ -14,25 +14,26 @@
     {
       "id": "roadguard",
       "name": "RoadGuard",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "category": "LEITPLANKEN",
       "description": "17 Bauteile: Geraden, Kurven, Doppelplanke, Endstuecke, Betonleitwand, Leitpfosten, Absperrung und Hebetraverse.",
-      "notes": "F6 koppelt, F7 verankert die Reihe, F9 Einrast-Automatik. Multiplayer: physische Verankerungen und Kopplungen werden auch beim Gast synchronisiert (experimentell). Alle Spieler aktualisieren. Shop: ROADGUARD.",
+      "notes": "F6 koppelt, F7 verankert, F9 Einrast-Automatik. Multiplayer: synchronisierte Verankerungen. Depot-Grundlimit 2 -> 32 fuer alle Anbaugeraete. Alle Spieler aktualisieren. Shop: ROADGUARD.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.3.2.zip",
-        "bytes": 2237363,
-        "sha256": "f9f972654ebd9b2210e0b900c4de725576c7ecf584d167457d5e5d8182e4040e",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.3.2/Starkins_RoadGuard_v0.3.2.zip"
+        "file": "Starkins_RoadGuard_v0.3.3.zip",
+        "bytes": 2237569,
+        "sha256": "86a3e2835e1210d3c2deaddc0bc42e89e07d92748535d178344c86223019808f",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.3.3/Starkins_RoadGuard_v0.3.3.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/mod.toml",
           "entry": "starkins_roadguard/mod.toml",
-          "sha256": "c68f92e3cfc3fc4f3efe2d5e565818a335672b36263a897dc9b39e28132332f9",
+          "sha256": "7daf33b009e28d79c4b0c48eb0adc3931cb31416aeecf7d256f41e85264dc84e",
           "previous": [
+            "c68f92e3cfc3fc4f3efe2d5e565818a335672b36263a897dc9b39e28132332f9",
             "f455c91e115e8fbff7b4347f091948f5f2120384101b188dc77d87cc66e4f36a",
             "6dc0700b6d04a21a5cdfc0d6cf433f38e7edca8056d6b100a322cbd0740c9cfd",
             "4d8990dbb2dd5f1f0669d7ec11c28b5a5e18183077a7ff5537b57e9519bd3bd7",
@@ -291,8 +292,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/mod.toml",
           "entry": "starkins_roadguard_anchor/mod.toml",
-          "sha256": "0d911900cbaf64d8000b869951882acc3bcc23c599399840474dea5f27729f9b",
+          "sha256": "f3b151697eca389585f6936a6dc4dace3eeb058b9b40e8f342eaf5a12d5605b9",
           "previous": [
+            "0d911900cbaf64d8000b869951882acc3bcc23c599399840474dea5f27729f9b",
             "6c0622c31f82ec49bcce2ef67d8af228310416395a55c8cc5be882b69adbb3bc",
             "a8b134ad8405501b4951ad297be8af39529f4713e35e564a3ffff9e13fae11c7",
             "aa04c9453b50171b0c1fccec038423d53cc8181dac3194a9c5945660035fe57c",
