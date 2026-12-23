@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 37,
+  "revision": 38,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,23 +537,23 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
-      "description": "GoldWorks Trommel XL: mobile Goldwaschanlage als Tandemanh\u00e4nger, mit roter Siebtrommel, klappbarer Waschrinne und zwei einzeln entnehmbaren Matten. Enth\u00e4lt auch die urspr\u00fcngliche Raupenwaschanlage.",
-      "notes": "Einzelspieler-Test. Neue Trommel XL als Anh\u00e4nger. O/J/L am Bedienfeld: Betrieb, St\u00fctzen, Rinne; alternativ Alt+G/S/L. Alt+U/I Matten, Alt+R aussp\u00fclen, Alt+H Glas, Alt+J Gold umf\u00fcllen. Matten sichtbar entnehmbar; Eimer/Glas virtuell. Physik im Spiel noch testen. Spielstand sichern.",
+      "description": "GoldWorks: rote Trommel XL mit Waschmatten, tragbarem Eimer, Feinwaschtisch und Goldglas als bestellbaren Weltobjekten. Mit sichtbaren Wasch- und Auskippanimationen. Urspr\u00fcngliche Raupenwaschanlage enthalten.",
+      "notes": "Einzelspieler-Prototyp. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas bestellen. Alt+E aufnehmen/ablegen; U/I an der Trommel (Alt+U/I alternativ) Matte entnehmen/einsetzen. Alt+R 5s auswaschen oder 3s auskippen, Alt+G Tisch einschalten, Alt+J Glas f\u00fcllen. Kein echtes Arm-IK; Physik noch im Spiel testen. Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.2.0.zip",
-        "bytes": 1492563,
-        "sha256": "5567ff3b1886c7bcdad23c2f354e984534115afe09ca4490e5cfa532e3bdfc04",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.2.0/Starkins_GoldWorks_v0.2.0.zip"
+        "file": "Starkins_GoldWorks_v0.3.0.zip",
+        "bytes": 1539904,
+        "sha256": "783224800c277dbbc36e943c846b9ef2af4ad3b26cd10a9aedfd3d6fa18651a3",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.3.0/Starkins_GoldWorks_v0.3.0.zip"
       },
       "preview": {
-        "file": "goldworks-0.2.0.png",
-        "bytes": 233703,
-        "sha256": "b0682253902ac262aba047965437b6e38c52b52a6bd75b74dac43ce1ff641f3c",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/goldworks-0.2.0.png"
+        "file": "goldworks-0.3.0.png",
+        "bytes": 125368,
+        "sha256": "76809d731ec03938670b277151fafa197b745822719d983627a767bc30f62d38",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/goldworks-0.3.0.png"
       },
       "checks": [
         {
@@ -593,8 +593,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "1624db536797b92f6b8435a66dd9814165206b5f04f7daef818d0e1c920fb2ad",
+          "sha256": "625323d81c917c233b24b23c8d69cbb327c0d3789d3805e3178fa864efab7206",
           "previous": [
+            "1624db536797b92f6b8435a66dd9814165206b5f04f7daef818d0e1c920fb2ad",
             "e23a41a7af3e3efe80e03b96b052b8b6ce6fd307235395de7a8c1af1d1aff40a",
             "ef7bb7693a503a9d4709fcb42832f25d090a4edb25eb86be4220f21c57bbf439",
             "6a49b12db431ebecfb3306795674b4e038de176e24e1faa77bf8a964ae67c785",
@@ -645,8 +646,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "d9799a0ac5bbeae4a389335153a6c2beda72458256775ead7a12a6b76f904c98",
+          "sha256": "9703460ef40fedb239465b8b4adff0267080cfc177244351daa93c9ae2bbb677",
           "previous": [
+            "d9799a0ac5bbeae4a389335153a6c2beda72458256775ead7a12a6b76f904c98",
             "4e59a8411ff02e0a5b8dedc4b7ac3e5ffe54ae16bc1d85ef2e9bcc288fada161",
             "cefdd1435da32ec29ea15f515b7d7b892faf6087871fb4576e4c35b311171796",
             "950cb4ebbe6016ca05d2f6d1b4342e6e7e9625acabbe999c78f80d064af9785d"
@@ -656,8 +658,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "cac8abccfd43d2983db9a5dff2541bf2b0572123cb905e0e918426d9b56d7e16",
+          "sha256": "b46c3363b19839f7ae15cfbcf4c8397ef8e81568436ed27118aefeae90476ea6",
           "previous": [
+            "cac8abccfd43d2983db9a5dff2541bf2b0572123cb905e0e918426d9b56d7e16",
             "8e36c2f9418ff4e49fbd79640eddcea380117a74c1f5ce74bf50e0265b0c859a",
             "474ccb9b85f0b7a30167ca25af31556562290f67356da5ee1020866d58a007cb",
             "5a5a4b57103ea0c2737067658ada376c17a150322a41fb533559c01bc3472de9"
@@ -688,8 +691,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/trommel.toml",
           "entry": "starkins_goldworks/trommel.toml",
-          "sha256": "f1e5549f209b2bbd3094828014321e1e5c8651c28117da70bcbd2e051e52aad6",
-          "previous": []
+          "sha256": "97adefd7842d2455559d0b38f77273b5ea8307f3d807637a20243aeb65d00b6c",
+          "previous": [
+            "f1e5549f209b2bbd3094828014321e1e5c8651c28117da70bcbd2e051e52aad6"
+          ]
         },
         {
           "scope": "profile",
@@ -709,14 +714,114 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/trommel_step.luau",
           "entry": "starkins_goldworks/trommel_step.luau",
-          "sha256": "3df0609edfb779910befbb663d37ce3f53c2c3ac260021196d800fee2affc1c8",
-          "previous": []
+          "sha256": "f9435f00960fd94a4a02c0b7a920b49b9aa49f28cf386c72f083baa2ee7f78d3",
+          "previous": [
+            "3df0609edfb779910befbb663d37ce3f53c2c3ac260021196d800fee2affc1c8"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_goldworks/trommel_render.luau",
           "entry": "starkins_goldworks/trommel_render.luau",
           "sha256": "45741e9a404c2c52ca420907becdd4e2ab14940173aff7a9e3ce510a53f51a6b",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/bucket.mesh",
+          "entry": "starkins_goldworks/bucket.mesh",
+          "sha256": "3eae62db1e9049ef9ea037541c0cc6f0a0c05083c3a0691031d6d97fae27f87f",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/bucket.toml",
+          "entry": "starkins_goldworks/bucket.toml",
+          "sha256": "82f3fe5362292d1e3a05a8e32912b7a88a75204be6196a5bffb1a0fa7fb14877",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/bucket_render.luau",
+          "entry": "starkins_goldworks/bucket_render.luau",
+          "sha256": "c6cdf0a9beb7996e0db2673cd443ce603b81140d80ebfe8f6d95303fe16802cf",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/glass.mesh",
+          "entry": "starkins_goldworks/glass.mesh",
+          "sha256": "67ec881578ec719fa8cff8e02a71c510b51bc3df8e4f2a84c50a9c379d9287ba",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/glass.toml",
+          "entry": "starkins_goldworks/glass.toml",
+          "sha256": "1dd60babf49629f2c63e6fdbddc723c221d371067aa5f5948e3aa27635f998ae",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/glass_render.luau",
+          "entry": "starkins_goldworks/glass_render.luau",
+          "sha256": "94b358a523c4d5b8ec45c68e3541cd2878694ecb5a5311e0f755e5e03eac4fdb",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/mat.mesh",
+          "entry": "starkins_goldworks/mat.mesh",
+          "sha256": "60333b0dc21816aa312bfba50171a8d4deb2f9c9828503af2b2badcbb0618e84",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/mat.toml",
+          "entry": "starkins_goldworks/mat.toml",
+          "sha256": "0f736f0e2d2d288fda2c44575780e8d2483b8a7afcdfee3d9664dec111b843f9",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/mat_render.luau",
+          "entry": "starkins_goldworks/mat_render.luau",
+          "sha256": "63756a35d91ea7c81ca1d6f7ea9f7bd60490402410a5b3b9516592f178c1db1f",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/table.mesh",
+          "entry": "starkins_goldworks/table.mesh",
+          "sha256": "e8c063bfaf2e210d2580dffc7319e989b1e44a5dd620b51ebeb7a077f6dd94ac",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/table.toml",
+          "entry": "starkins_goldworks/table.toml",
+          "sha256": "9c3931f7545b410434f2ad40943e9d31c744cfae9a5f2ccf2710414373e50844",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/table_render.luau",
+          "entry": "starkins_goldworks/table_render.luau",
+          "sha256": "cfb192a870838c9ee68207e5172b73c04f359da94ced85a72f4d74bc2d4173a8",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/table_step.luau",
+          "entry": "starkins_goldworks/table_step.luau",
+          "sha256": "2b998363aef284932587a67e0eb3ab20d47da07f4773a7de872d86c5b3239dc6",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_goldworks/tool_step.luau",
+          "entry": "starkins_goldworks/tool_step.luau",
+          "sha256": "5f417413786281d097bd62a7a2a119798b8d459c64000bcc8e4be0312b66d649",
           "previous": []
         }
       ]
