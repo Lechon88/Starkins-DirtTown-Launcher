@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 21,
+  "revision": 22,
   "launcher": {
     "version": "1.1.0",
     "asset": {
@@ -168,25 +168,26 @@
     {
       "id": "roadguard",
       "name": "RoadGuard 4M",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "category": "BAUSTELLENZUBEH\u00d6R \u00b7 TEST",
       "description": "Transportierbare 4-m-Leitplanke mit kleineren Fussplatten, zwei Kettenoesen und neuen sichtbaren Teleskop-Kupplungen.",
-      "notes": "Fuer bewegliche Kupplungen auch RoadGuard Verankerungs-Test 0.0.4 installieren. F6 verbindet nahe Enden. Neue Optik bitte zuerst auf einer Testkarte pruefen.",
+      "notes": "Korrigiert fehlendes Step-Skript in 0.1.5. Sichtbare Kupplungen benoetigen RoadGuard Verankerungs-Test 0.0.4. F6 verbindet nahe Enden. Neue Optik bitte zuerst auf einer Testkarte pruefen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.1.5.zip",
-        "bytes": 38100,
-        "sha256": "f8f6141123c929e738842577369d90ab6fc2629a5c0bc51ee7f4609f2c9bf641",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.5/Starkins_RoadGuard_v0.1.5.zip"
+        "file": "Starkins_RoadGuard_v0.1.6.zip",
+        "bytes": 38471,
+        "sha256": "66fc4cf22a607890cc942834246a48ee2972387efa789f9c90e6330e6e21974e",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.1.6/Starkins_RoadGuard_v0.1.6.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/mod.toml",
           "entry": "starkins_roadguard/mod.toml",
-          "sha256": "3ff2188a6693a5a509ed23bbb242d318ecbd9d292c9988cc089c4bd6a6a2997d",
+          "sha256": "3642031f676a7b95d8b008bed06c347da54d19e90fcd831c8ef5c68d534b6761",
           "previous": [
+            "3ff2188a6693a5a509ed23bbb242d318ecbd9d292c9988cc089c4bd6a6a2997d",
             "cb98259afee99f13db5155cc91d0b2de88a30b350e67125c668e8a1e1fc392d2",
             "5247492c62caf1ccf3879bf0dd39ae4eb649ed7327b2298c14aac19471429b24",
             "dc85870a0417c9cc50de031caa945415aebea7bdcc8264f518a56fb723d42ab3",
@@ -211,8 +212,9 @@
           "scope": "profile",
           "path": "mods/starkins_roadguard/roadguard.toml",
           "entry": "starkins_roadguard/roadguard.toml",
-          "sha256": "aea2d97d933b412ca6fa6291d91a643273d21d35ac2153ee070c40775d146e20",
+          "sha256": "f84876f3c2699c4e4062b3d0987bb6011175ce7bef21c6068322a34dbd21a139",
           "previous": [
+            "aea2d97d933b412ca6fa6291d91a643273d21d35ac2153ee070c40775d146e20",
             "bbd3f47d49192439d6801656cf91fa2adfb8c57e0f3de274d621a347952f2c4d",
             "5516cf1c36d488c16a062a1d6dedffd9f5e2cc108106a41e468bd3f6d854935b",
             "d4dcd83ea1fb482e8fc07aa3d0735c948eacb4e07354f37d5096268ad55f20f3",
@@ -225,6 +227,12 @@
           "path": "mods/starkins_roadguard/render.luau",
           "entry": "starkins_roadguard/render.luau",
           "sha256": "81e0713e4d90bceead32e0930b5977483e3b0003dd8f60fe7cdd0823e2b3f06d"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/step.luau",
+          "entry": "starkins_roadguard/step.luau",
+          "sha256": "567943c3c2f0316b9ae378ab0d1d3753c66e255fc7795db309c0df79544be749"
         }
       ]
     },
