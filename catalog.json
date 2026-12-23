@@ -1,38 +1,39 @@
 {
   "schema": 1,
-  "revision": 26,
+  "revision": 27,
   "launcher": {
-    "version": "1.2.0",
+    "version": "1.3.0",
     "asset": {
-      "file": "Starkins_DirtTown_Launcher_v1.2.0.exe",
-      "bytes": 4528128,
-      "sha256": "10046b730420e2e3ca03a4ff626b433de955d0d6fbbb19908ec0687d04351d7a",
-      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.2.0/Starkins_DirtTown_Launcher_v1.2.0.exe"
+      "file": "Starkins_DirtTown_Launcher_v1.3.0.exe",
+      "bytes": 4649472,
+      "sha256": "aa090541685aca0dbaea61aac1c0838951c61f38576a2ac654f8797c5f99a179",
+      "url": "https://github.com/Lechon88/Starkins-DirtTown-Launcher/releases/download/v1.3.0/Starkins_DirtTown_Launcher_v1.3.0.exe"
     }
   },
   "mods": [
     {
       "id": "roadguard",
       "name": "RoadGuard",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "category": "LEITPLANKEN",
-      "description": "Vier Geraden und sechs Kurven mit beweglichen Kupplungen. Abstand der Ketten\u00f6sen 3,24 m, beim 2-m-St\u00fcck 1,24 m.",
-      "notes": "An der Baustellenstation nach ROADGUARD suchen. Zu Fu\u00df mit F6 zwei Enden verbinden oder l\u00f6sen, mit F7 die Reihe verankern oder freigeben. Im Multiplayer bedient der Host. Community Loader 4.0.8 enthalten.",
+      "description": "17 Bauteile: Geraden, Kurven, Doppelplanke, Endstuecke, Betonleitwand, Leitpfosten, Absperrung und Hebetraverse.",
+      "notes": "F6 koppelt, F7 verankert die Reihe, F9 aktiviert die Einrast-Automatik. Shop: ROADGUARD. Multiplayer: Host-Bedienung. Neue Teile und Automatik im Spiel testen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.2.2.zip",
-        "bytes": 2039386,
-        "sha256": "59b680a6596b47351cf503e86e70ff49e9307e46b4cbb0c5cbdecd88137944f3",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.2.2/Starkins_RoadGuard_v0.2.2.zip"
+        "file": "Starkins_RoadGuard_v0.3.0.zip",
+        "bytes": 2223401,
+        "sha256": "cbb0ee1f4445dab62534c45d533733d77355f4a1f675e609f75248613c2e3b2f",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.3.0/Starkins_RoadGuard_v0.3.0.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_roadguard/mod.toml",
           "entry": "starkins_roadguard/mod.toml",
-          "sha256": "4d8990dbb2dd5f1f0669d7ec11c28b5a5e18183077a7ff5537b57e9519bd3bd7",
+          "sha256": "6dc0700b6d04a21a5cdfc0d6cf433f38e7edca8056d6b100a322cbd0740c9cfd",
           "previous": [
+            "4d8990dbb2dd5f1f0669d7ec11c28b5a5e18183077a7ff5537b57e9519bd3bd7",
             "7fba4c7c78dfdb51433546fe5b7d3e4a138a731b1aa23dcd411735dfd89beb37",
             "3a5304d8352692e8a84d874aca20bc1b4a0074cf76e2e43ac23fbba14e6a514e",
             "a0de062f0a6394a4103f0280da7d96aa7cb9081901e836fa532330033a2b36f6",
@@ -288,8 +289,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/mod.toml",
           "entry": "starkins_roadguard_anchor/mod.toml",
-          "sha256": "aa04c9453b50171b0c1fccec038423d53cc8181dac3194a9c5945660035fe57c",
+          "sha256": "a8b134ad8405501b4951ad297be8af39529f4713e35e564a3ffff9e13fae11c7",
           "previous": [
+            "aa04c9453b50171b0c1fccec038423d53cc8181dac3194a9c5945660035fe57c",
             "a7b370a46a93a6ac692259d624389a465bee9dde2bc82bace589f44b5a48aa87",
             "224143d97124e791c0f65f4e695d1eaa06550094e105b86473583e6f2218243c",
             "58f846717dc9b77392c590bf79ccad5094cd6ba0ede99785ffe5e6397319a15b",
@@ -301,8 +303,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
           "entry": "starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
-          "sha256": "9053a6a06067707495505bca6a5a8b62565148d57170cd67906b6dcd02fe4b03",
+          "sha256": "3ec9b7bcbeb0df271ff86b633957357dd38a3c703becad449959baa2b06cee0a",
           "previous": [
+            "9053a6a06067707495505bca6a5a8b62565148d57170cd67906b6dcd02fe4b03",
             "b16a3513fd624faf3a605b5db59355d22fed5be3eca6c9da23b93cc60fe923da",
             "9323fa7f466a7abe1fe88d7e55302dbc2b7dd9066cb827226cc4602e8a2f41eb",
             "86f15184df268feba5c03a4f71cbb256d1ac0631af46431b3f482d66a1f7898d",
@@ -316,8 +319,112 @@
           "sha256": "39f805b1af3a0e703c26a70cf2ab652d8f12632e4ad073a515c26ff90af945e3",
           "entry": "game/version.dll",
           "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_barricade.mesh",
+          "entry": "starkins_roadguard/roadguard_barricade.mesh",
+          "sha256": "33b5f2489e1d45731626761c22f8a0dcb904e09ec53430baea559e20329f384b",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_barricade.toml",
+          "entry": "starkins_roadguard/roadguard_barricade.toml",
+          "sha256": "58f3aead2f4c95501c9e536bdf69821ee1de381b8cda0e64ec47ddfc2f4cd563",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_concrete.mesh",
+          "entry": "starkins_roadguard/roadguard_concrete.mesh",
+          "sha256": "161e5152569613a7dad3459a8082756cd0cfa4d049c495c2b1f1f8c2b23f04a7",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_concrete.toml",
+          "entry": "starkins_roadguard/roadguard_concrete.toml",
+          "sha256": "a5b202302a6752fd6590e3a7a52fb231ebd283c2e6a448a70e07ec4fe5e0a41f",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_double.mesh",
+          "entry": "starkins_roadguard/roadguard_double.mesh",
+          "sha256": "c5adfc983719d13e070f8d6129e9ef2b9c7492ada6a26e31234a9be518773602",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_double.toml",
+          "entry": "starkins_roadguard/roadguard_double.toml",
+          "sha256": "6cda9a43098464e697e20406a364ffadf8e731d1f98de94c670e75aba022264c",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_end_left.mesh",
+          "entry": "starkins_roadguard/roadguard_end_left.mesh",
+          "sha256": "6087aa2b2007f2d4aa9d104d869ac49f185c75d59026c7e86223ebdd2edbc795",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_end_left.toml",
+          "entry": "starkins_roadguard/roadguard_end_left.toml",
+          "sha256": "fb0036022740e158f4f81466f44502a14b6a1ff9d1835b4fc240cbb404bc8f34",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_end_right.mesh",
+          "entry": "starkins_roadguard/roadguard_end_right.mesh",
+          "sha256": "2d1654dd76351205e0bef858504f669724b885db8e3eaf8eef6376be6f815e5e",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_end_right.toml",
+          "entry": "starkins_roadguard/roadguard_end_right.toml",
+          "sha256": "b8969c894bd210be0faf0788e6b7e0313193c8f8cd91012bb6f4a12ea4275227",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_marker.mesh",
+          "entry": "starkins_roadguard/roadguard_marker.mesh",
+          "sha256": "b04596a6a1947bd2daf55a5044136c2ee60bb0f18b66e71290ab0c3841ae612e",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_marker.toml",
+          "entry": "starkins_roadguard/roadguard_marker.toml",
+          "sha256": "5d053df4d68f388a1820eb7c948e2a7ba9c138dde904a32cfc80644f5eb8d87b",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_spreader.mesh",
+          "entry": "starkins_roadguard/roadguard_spreader.mesh",
+          "sha256": "17548926f3e28bb652c0b46574ad6ac21e0a2fe5ea6b314c3f7fac5632c0eb2d",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_roadguard/roadguard_spreader.toml",
+          "entry": "starkins_roadguard/roadguard_spreader.toml",
+          "sha256": "c6968e4f5e18c071cffeceb1a96efe9c425d0a72bbbd3239e093e003ad615aa1",
+          "previous": []
         }
-      ]
+      ],
+      "preview": {
+        "file": "roadguard-0.3.0.png",
+        "bytes": 149993,
+        "sha256": "fd4442495635674580db6ff7ec813e1066a4c634327f52779617ab288b455a77",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/roadguard-0.3.0.png"
+      }
     },
     {
       "id": "ironworks-xl2",
