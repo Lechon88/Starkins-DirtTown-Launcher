@@ -1,18 +1,22 @@
 {
-  "tag": "v1.1.0",
-  "title": "Starkins Dirt Town Launcher 1.1.0",
-  "notes": "Neues Starkins-Design in Schwarz, Weiß und Lila. Mod-Installation, Updates und Dateiprüfung laufen direkt im Hauptfenster mit Fortschritt und Sicherungen. Ironworks XL 2 0.4.5 ist offline enthalten. Bei Änderungen im geschützten Steam-Ordner kann Windows einmalig eine Administratorbestätigung verlangen. Der Launcher legt sich bei seinem ersten Start an einem festen Pfad im Benutzerprofil ab und erstellt, falls möglich, einen Startmenü-Eintrag. Ab 1.1.0 erfolgen Launcher-Updates über direkten Austausch der EXE und automatischen Neustart. Für die einmalige Umstellung von 1.0.1 den bisherigen Launcher schließen und die neue EXE starten. Installation, Upgrade, Backup, Konfliktschutz, der echte Update-Button in einem Testprofil sowie der verifizierte Dateiaustausch wurden geprüft.",
+  "tag": "v1.2.0",
+  "title": "Starkins Dirt Town Launcher 1.2.0",
+  "notes": "RoadGuard 0.2.0 vereint alle zehn Leitplanken, Kupplung, Verankerung und Community Loader in einem Paket. Das Vorschaubild zeigt die neuen Modelle. F6 koppelt oder l\u00f6st, F7 verankert die Reihe oder gibt sie frei. Die bisherigen beiden Eintr\u00e4ge werden zusammen aktualisiert. Vor dem Update Ketten abh\u00e4ngen und Dirt Town schlie\u00dfen. Im Multiplayer bedient der Host. Spieleinsatz der neuen Modelle und Multiplayer noch nicht verifiziert. Ironworks XL 2 bleibt als eigene Mod enthalten. Windows x64, Steam-Build 27535554, nicht digital signiert.",
   "base": {
     "tag": "ironworks-xl2-v0.4.5",
     "file": "Starkins_Ironworks_XL2_Setup_0.4.5.exe"
   },
   "asset": {
-    "file": "Starkins_DirtTown_Launcher_v1.1.0.exe",
-    "bytes": 2251264,
-    "sha256": "82038a7bb49cfe8fa9a6ed168295b6d09e17a90ecdc02a74f8fe390e8d60cd2c",
+    "file": "Starkins_DirtTown_Launcher_v1.2.0.exe",
+    "bytes": 4528128,
+    "sha256": "10046b730420e2e3ca03a4ff626b433de955d0d6fbbb19908ec0687d04351d7a",
     "parts": [
-      "packages/launcher/1.1.0/part-0.b64",
-      "packages/launcher/1.1.0/part-1.b64"
+      "packages/launcher/1.2.0/part-0.b64",
+      "packages/launcher/1.2.0/part-1.b64",
+      "packages/launcher/1.2.0/part-2.b64",
+      "packages/launcher/1.2.0/part-3.b64",
+      "packages/launcher/1.2.0/part-4.b64",
+      "packages/launcher/1.2.0/part-5.b64"
     ]
   }
 }
