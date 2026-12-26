@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 48,
+  "revision": 49,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,17 +537,17 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.5.2",
+      "version": "0.6.0",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "GoldWorks: stationaere rote Trommel XL mit vier Kettenoesen, langem Restmaterialband, entnehmbaren Waschmatten, tragbarem Eimer, Feinwaschtisch und Goldglas. Alte Raupenanlage und Anhaenger bleiben kompatibel.",
-      "notes": "0.5.2: Schlauchdarstellung und Aufrollen ueberarbeitet. 30 m je Rolle; Alt+6 Pumpe, Alt+7 Schlauchrolle, Alt+E tragen, Alt+R auslegen/anschliessen, Alt+T animiert einrollen (erneut: sofort). Einzelspieler mit Extended Luau. Keine echte Wasserfoerderung oder Kettenphysik; Verbindungen bleiben nur bis Kartenwechsel. In-Game-Test steht aus. 0.4.1+: stationaere Trommel im Fahrzeugdepot oder Alt+5. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas. U/I: Matten, Alt+R: auswaschen/auskippen, Alt+G: Tisch einschalten, Alt+J: Glas fuellen. Spielstand sichern.",
+      "notes": "0.6.0: Echte native Kettenphysik (Hose Lab) in GoldWorks. Hose Lab deaktivieren. Alt+6 Pumpe, Alt+7 Rolle, Alt+E abstellen. Normales Kettenende neben Rolle halten/legen, Alt+R zuordnen, mit normaler Kettensteuerung auslegen und kuppeln. Zwei Rollen getrennt; 30 m je Schlauch. Alt+T loest Zuordnung; normal weggelegte Ketten setzen Rolle zurueck. Pumpenanschluesse und Wasser Einlass an Station; Alt+G Status. Einzelspieler mit Extended Luau; keine echte Wasserfoerderung, Speicherung oder Multiplayer. In-Game-Test steht aus. Alt+1/2/3/4 Matte/Eimer/Tisch/Glas, Alt+5 Station. U/I Matten, Alt+R auswaschen/auskippen, Alt+G Tisch einschalten, Alt+J Glas fuellen. Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.5.2.zip",
-        "bytes": 2410768,
-        "sha256": "23cdc0c4788b5ca418ce2edb714863e54a2b7ccf553e21a807e84bd015a509af",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.5.2/Starkins_GoldWorks_v0.5.2.zip"
+        "file": "Starkins_GoldWorks_v0.6.0.zip",
+        "bytes": 2360989,
+        "sha256": "9580fed0d1e837310bac6039169b643da11bd61aea9dff6192cb918a82c883b8",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.6.0/Starkins_GoldWorks_v0.6.0.zip"
       },
       "preview": {
         "file": "goldworks-0.4.0.png",
@@ -593,8 +593,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "01c3c6c8e675e371810bfe62c6c998de4d1bdc52e990e58b4f3f9e633f5d7cec",
+          "sha256": "8d7daa1d546e23ec497114da7b8c6f50716d72c4820e5eca6a7bd581161b27eb",
           "previous": [
+            "01c3c6c8e675e371810bfe62c6c998de4d1bdc52e990e58b4f3f9e633f5d7cec",
             "1ec7e4187c664d4b9faaffa5a1a165c4c6b8af3e0c225f762fe2e112f51612cc",
             "f3c9b3712a8f6ba92eab0a25014514a8bf3c69f6476d726609e408f3402b0e61",
             "b39e6ec9476fff4ddc9b704018459e4a4503b3f03b3a4d864a95a31d996a109a",
@@ -651,8 +652,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "8cd5edee0ff27f55ee3e5a39f7f6a2879eb087d74ab90b5645f202b8b3e284d7",
+          "sha256": "9d8edd0e6a04484f5bc5461940ac519c9989330ec7f2a0fcd7f33e769c319c8c",
           "previous": [
+            "8cd5edee0ff27f55ee3e5a39f7f6a2879eb087d74ab90b5645f202b8b3e284d7",
             "1dfc474f8cc1e01f5a5827c8bda19c5241701c5d9d776db38eaeacc9f7d6ae97",
             "74ba22f3e8cdcbf722d64c3abf05c4dfcc3368416d0812d575e1c23cfd907cdc",
             "4f51fc22441c160274192f935a24626a45f7d12ab0fb4269eddce115b13f1d91",
@@ -670,8 +672,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "d94e95aedb01bab3260e66aa2657c497af5e1301658a381bc343b0574884fe36",
+          "sha256": "417570b4f79b88191845571117f6028ebc094d56a4609e7378f3da3b0e98340f",
           "previous": [
+            "d94e95aedb01bab3260e66aa2657c497af5e1301658a381bc343b0574884fe36",
             "b80b88d254ae26cd7fa90eb6490db68bc177560595991cb144d1ce2b66dd7bd5",
             "f96a0e0d02d9bf1717cff6e077258effc6db51706c19e9acc682bdba610b6148",
             "c4f01fbe39648930781203c41c7988075feb98ca5a1557343778015ab1ab3d52",
@@ -876,8 +879,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/station.toml",
           "entry": "starkins_goldworks/station.toml",
-          "sha256": "0ec349ca92c6e4c9e6869c4408d32575bb51fd2bbfec93d6a4754b32e284c488",
-          "previous": []
+          "sha256": "f1d4925bb1934ba9dd1346ebea4b8e68fdd30d221c13febbd6c5d127f5fb0566",
+          "previous": [
+            "0ec349ca92c6e4c9e6869c4408d32575bb51fd2bbfec93d6a4754b32e284c488"
+          ]
         },
         {
           "scope": "profile",
@@ -897,8 +902,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/pump.toml",
           "entry": "starkins_goldworks/pump.toml",
-          "sha256": "6dd919cb557cb9c3a11731bb6d04dd7192c4678719a6ddfd2d01bfc1671fd705",
-          "previous": []
+          "sha256": "def14f3fa95957d2ff6f98b2272658a02815e81825b1cd67232c483e4f341a88",
+          "previous": [
+            "6dd919cb557cb9c3a11731bb6d04dd7192c4678719a6ddfd2d01bfc1671fd705"
+          ]
         },
         {
           "scope": "profile",
@@ -918,8 +925,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel.mesh",
           "entry": "starkins_goldworks/reel.mesh",
-          "sha256": "40ac8783c95ea7146a73f110339a4f8a769a9c4ded33c26f9ac281e2cdfb2f1b",
+          "sha256": "55c63c6320e160983ab7a270b044eae0d1efa15815aba491e3147fb2e38c37f4",
           "previous": [
+            "40ac8783c95ea7146a73f110339a4f8a769a9c4ded33c26f9ac281e2cdfb2f1b",
             "e27b46659b9bfde8198bdbecd6a5bf69500d2db6cfa35f7a89c01a25a1353eec"
           ]
         },
@@ -927,15 +935,18 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel.toml",
           "entry": "starkins_goldworks/reel.toml",
-          "sha256": "bdc71661d654db719cb998a971fc02284df72c6b7aec8626aeab3c011eb34ec3",
-          "previous": []
+          "sha256": "bf4b001872c173e3fc065254a236397d64e80c48f2efa9f8044a8b4a5d2216ec",
+          "previous": [
+            "bdc71661d654db719cb998a971fc02284df72c6b7aec8626aeab3c011eb34ec3"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel_render.luau",
           "entry": "starkins_goldworks/reel_render.luau",
-          "sha256": "d8044cd2ee196ae7cc9600a9e83d6ba8498ed7ad881d3a38f8b706b0f5cd00fd",
+          "sha256": "ac92d5a904f704641c0be8c68c49e6d2d88d4ce4b01c40e8e1119338faf9656e",
           "previous": [
+            "d8044cd2ee196ae7cc9600a9e83d6ba8498ed7ad881d3a38f8b706b0f5cd00fd",
             "b2b64ea885fbaf8ef208d97d27ad050074cef9181658a236aa74a297c511d5fd"
           ]
         },
