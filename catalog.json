@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 47,
+  "revision": 48,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -952,24 +952,26 @@
       "id": "hose-lab",
       "name": "Hose Lab",
       "category": "GOLDWORKS / PHYSIK-TEST",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Separater GoldWorks Versuch: Original-Kettenphysik auslesen und als blaue Schlauchvorschau darstellen. Keine Veraenderung an normalen Ketten oder GoldWorks.",
-      "notes": "Nur auf einer Einzelspieler-Testkarte mit Extended Luau. Alt+8 Testrolle bestellen, eine normale Abschleppkette auslegen, Alt+9 Vorschau aktivieren. Originalkette bleibt sichtbar. HUD/Log zeigt native Knoten. Noch keine verbindbare Wasserleitung und kein Multiplayer. Community Loader 4.0.8 muss bereits installiert sein.",
+      "notes": "0.1.1: Doppelte Mesh-Wurzel entfernt und alle Bauteilnamen sowie Eltern-/Geometrieindizes geprueft. Nur auf einer Einzelspieler-Testkarte mit Extended Luau. Alt+8 Testrolle bestellen, eine normale Abschleppkette auslegen, Alt+9 Vorschau aktivieren. Originalkette bleibt sichtbar. HUD/Log zeigt native Knoten. Noch keine verbindbare Wasserleitung und kein Multiplayer. Community Loader 4.0.8 muss bereits installiert sein.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_Hose_Lab_v0.1.0.zip",
-        "bytes": 39778,
-        "sha256": "bf2675e0b64c858f6ae6c1b0f65bda7d53f8862226a3412b7d5775054741b564",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/hose-lab/v0.1.0/Starkins_Hose_Lab_v0.1.0.zip"
+        "file": "Starkins_Hose_Lab_v0.1.1.zip",
+        "bytes": 39849,
+        "sha256": "51752161d9938de7fe923bdb776b21e2fe34086cbef2d234c32c765673ae0168",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/hose-lab/v0.1.1/Starkins_Hose_Lab_v0.1.1.zip"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_hose_lab/lab.mesh",
           "entry": "starkins_hose_lab/lab.mesh",
-          "sha256": "531a268c29ca372a4a9d72ac5e729614158cb1d9ecbaa0ca1061a205efecf838",
-          "previous": []
+          "sha256": "c4592494258a2b95ac41cac8b7e0fa9d8cf80db46bee458d8802e059a518f5f6",
+          "previous": [
+            "531a268c29ca372a4a9d72ac5e729614158cb1d9ecbaa0ca1061a205efecf838"
+          ]
         },
         {
           "scope": "profile",
@@ -989,8 +991,10 @@
           "scope": "profile",
           "path": "mods/starkins_hose_lab/mod.toml",
           "entry": "starkins_hose_lab/mod.toml",
-          "sha256": "9a93e663107ef44efa9334b013ee1d2e12ef0300180d07478046bbd086a92224",
-          "previous": []
+          "sha256": "884c93028e917c57c7fa3341aa7d1ebc8968653ecaefbb9b2d72f8b4c68b23ec",
+          "previous": [
+            "9a93e663107ef44efa9334b013ee1d2e12ef0300180d07478046bbd086a92224"
+          ]
         },
         {
           "scope": "game",
