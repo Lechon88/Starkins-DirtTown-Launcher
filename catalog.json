@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 46,
+  "revision": 47,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -944,6 +944,66 @@
           "path": "mods/starkins_goldworks/reel_step.luau",
           "entry": "starkins_goldworks/reel_step.luau",
           "sha256": "56c85ae9b994315b01cc85a3ab28007325ea06304722f97879793181b7fbbc95",
+          "previous": []
+        }
+      ]
+    },
+    {
+      "id": "hose-lab",
+      "name": "Hose Lab",
+      "category": "GOLDWORKS / PHYSIK-TEST",
+      "version": "0.1.0",
+      "description": "Separater GoldWorks Versuch: Original-Kettenphysik auslesen und als blaue Schlauchvorschau darstellen. Keine Veraenderung an normalen Ketten oder GoldWorks.",
+      "notes": "Nur auf einer Einzelspieler-Testkarte mit Extended Luau. Alt+8 Testrolle bestellen, eine normale Abschleppkette auslegen, Alt+9 Vorschau aktivieren. Originalkette bleibt sichtbar. HUD/Log zeigt native Knoten. Noch keine verbindbare Wasserleitung und kein Multiplayer. Community Loader 4.0.8 muss bereits installiert sein.",
+      "gameBuild": "27535554",
+      "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
+      "asset": {
+        "file": "Starkins_Hose_Lab_v0.1.0.zip",
+        "bytes": 39778,
+        "sha256": "bf2675e0b64c858f6ae6c1b0f65bda7d53f8862226a3412b7d5775054741b564",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/hose-lab/v0.1.0/Starkins_Hose_Lab_v0.1.0.zip"
+      },
+      "checks": [
+        {
+          "scope": "profile",
+          "path": "mods/starkins_hose_lab/lab.mesh",
+          "entry": "starkins_hose_lab/lab.mesh",
+          "sha256": "531a268c29ca372a4a9d72ac5e729614158cb1d9ecbaa0ca1061a205efecf838",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_hose_lab/lab.toml",
+          "entry": "starkins_hose_lab/lab.toml",
+          "sha256": "4d7071a81d1947ce49358efa5ca8f7a48ec7c833bc394abab29bd49389e9c150",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_hose_lab/lab_render.luau",
+          "entry": "starkins_hose_lab/lab_render.luau",
+          "sha256": "1fa54e33653fbcf8de9742ad74f61947a0c205cd084e4979e5c7f0d27116aae9",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_hose_lab/mod.toml",
+          "entry": "starkins_hose_lab/mod.toml",
+          "sha256": "9a93e663107ef44efa9334b013ee1d2e12ef0300180d07478046bbd086a92224",
+          "previous": []
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_hose_lab_native/mod.toml",
+          "entry": "starkins_hose_lab_native/mod.toml",
+          "sha256": "9c8099bf07a95e56143b35c8c3c0e43a65b71971a33a772da23e7fee2bd6b7d4",
+          "previous": []
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_hose_lab_native/starkins_hose_lab_native.dll",
+          "entry": "starkins_hose_lab_native/starkins_hose_lab_native.dll",
+          "sha256": "998c595ae3a9f4ba0a082fb3e4a5c736acacac03ad3a15302863b17052c98c45",
           "previous": []
         }
       ]
