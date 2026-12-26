@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 45,
+  "revision": 46,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -540,7 +540,7 @@
       "version": "0.5.2",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "GoldWorks: stationaere rote Trommel XL mit vier Kettenoesen, langem Restmaterialband, entnehmbaren Waschmatten, tragbarem Eimer, Feinwaschtisch und Goldglas. Alte Raupenanlage und Anhaenger bleiben kompatibel.",
-      "notes": "0.5.2: Schlauchdarstellung neu aufgebaut: native Part:slide-Grenze von 10 m wird eingehalten (vier verschachtelte Verschiebungen). Nicht benutzte Segmente werden im geschlossenen Rollenfuss geparkt, keine ungueltigen -100 m Verschiebungen. Alt+T zieht die freie Seite mit etwa 6 m/s ein; nochmals Alt+T rollt sofort vollstaendig auf. Maximal 30 m je Rolle. Modell und native Code-Tests bestanden; visuelle In-Game-Pruefung steht aus. Einzelspieler mit Extended Luau, noch keine echte Wasserfoerderung. 0.5.1: Schlauchrollen-HUD korrigiert, kein falsches Goldglas mehr bei deaktiviertem Extended Luau. Hinweis auf erforderliche Einstellung. In Einzelspieler mod_configs/mod_loader.ini: extended luau = true (nur vertrauenswuerdige Skripte), Neustart. Keine echte Wasserfoerderung. 0.5.0 WASSER-AUSRUESTUNG TEST: Alt+6 Pumpe, Alt+7 Schlauchrolle. Alt+E tragen, Alt+R auslegen/anschliessen, Alt+T aufrollen. 30 m je Rolle. Nur Einzelspieler mit Extended Luau, keine echte Wasserfoerderung oder Kettenphysik, Verbindungen nur je Kartensitzung. 0.4.1: Stationaere Trommel erscheint per nativer Depot-Registrierung unter Fahrzeuge (Singleplayer). Alternativ auf einer freien Flaeche zu Fuss Alt+5. In-Game-Test steht aus. 0.4.0: STATIONAER im Depot bestellen. Fester Kufenrahmen, vier Kettenpunkte, ca. 2.9 m hoher Abwurf hinter der Anlage. Experimenteller Haufensensor stoppt bei zu hohem Gelaende; Abwurfzone abtragen, O zum Neustart. Keine Erde wird geloescht. Alte Anhaenger bleiben fuer Spielstaende erhalten. Einzelspieler, In-Game-Test steht aus. 0.3.2: Einzelne Matte, leere Mattenplaetze sichtbar, 90-Grad-Auswaschstellung, flussigere physische Tragebewegung (experimentell); Goldbestand bleibt erhalten. 0.3.1: Goldmenge bei Mattenentnahme und Platzierung geschuetzt, Matte beim Auswaschen senkrecht. Einzelspieler-Prototyp. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas bestellen. Alt+E aufnehmen/ablegen; U/I an der Trommel (Alt+U/I alternativ) Matte entnehmen/einsetzen. Alt+R 5s auswaschen oder 3s auskippen, Alt+G Tisch einschalten, Alt+J Glas f\u00fcllen. Kein echtes Arm-IK; Physik noch im Spiel testen. Spielstand sichern.",
+      "notes": "0.5.2: Schlauchdarstellung und Aufrollen ueberarbeitet. 30 m je Rolle; Alt+6 Pumpe, Alt+7 Schlauchrolle, Alt+E tragen, Alt+R auslegen/anschliessen, Alt+T animiert einrollen (erneut: sofort). Einzelspieler mit Extended Luau. Keine echte Wasserfoerderung oder Kettenphysik; Verbindungen bleiben nur bis Kartenwechsel. In-Game-Test steht aus. 0.4.1+: stationaere Trommel im Fahrzeugdepot oder Alt+5. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas. U/I: Matten, Alt+R: auswaschen/auskippen, Alt+G: Tisch einschalten, Alt+J: Glas fuellen. Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
