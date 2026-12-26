@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 41,
+  "revision": 42,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,17 +537,17 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "GoldWorks: stationaere rote Trommel XL mit vier Kettenoesen, langem Restmaterialband, entnehmbaren Waschmatten, tragbarem Eimer, Feinwaschtisch und Goldglas. Alte Raupenanlage und Anhaenger bleiben kompatibel.",
-      "notes": "0.4.0: STATIONAER im Depot bestellen. Fester Kufenrahmen, vier Kettenpunkte, ca. 2.9 m hoher Abwurf hinter der Anlage. Experimenteller Haufensensor stoppt bei zu hohem Gelaende; Abwurfzone abtragen, O zum Neustart. Keine Erde wird geloescht. Alte Anhaenger bleiben fuer Spielstaende erhalten. Einzelspieler, In-Game-Test steht aus. 0.3.2: Einzelne Matte, leere Mattenplaetze sichtbar, 90-Grad-Auswaschstellung, flussigere physische Tragebewegung (experimentell); Goldbestand bleibt erhalten. 0.3.1: Goldmenge bei Mattenentnahme und Platzierung geschuetzt, Matte beim Auswaschen senkrecht. Einzelspieler-Prototyp. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas bestellen. Alt+E aufnehmen/ablegen; U/I an der Trommel (Alt+U/I alternativ) Matte entnehmen/einsetzen. Alt+R 5s auswaschen oder 3s auskippen, Alt+G Tisch einschalten, Alt+J Glas f\u00fcllen. Kein echtes Arm-IK; Physik noch im Spiel testen. Spielstand sichern.",
+      "notes": "0.4.1: Stationaere Trommel erscheint per nativer Depot-Registrierung unter Fahrzeuge (Singleplayer). Alternativ auf einer freien Flaeche zu Fuss Alt+5. In-Game-Test steht aus. 0.4.0: STATIONAER im Depot bestellen. Fester Kufenrahmen, vier Kettenpunkte, ca. 2.9 m hoher Abwurf hinter der Anlage. Experimenteller Haufensensor stoppt bei zu hohem Gelaende; Abwurfzone abtragen, O zum Neustart. Keine Erde wird geloescht. Alte Anhaenger bleiben fuer Spielstaende erhalten. Einzelspieler, In-Game-Test steht aus. 0.3.2: Einzelne Matte, leere Mattenplaetze sichtbar, 90-Grad-Auswaschstellung, flussigere physische Tragebewegung (experimentell); Goldbestand bleibt erhalten. 0.3.1: Goldmenge bei Mattenentnahme und Platzierung geschuetzt, Matte beim Auswaschen senkrecht. Einzelspieler-Prototyp. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas bestellen. Alt+E aufnehmen/ablegen; U/I an der Trommel (Alt+U/I alternativ) Matte entnehmen/einsetzen. Alt+R 5s auswaschen oder 3s auskippen, Alt+G Tisch einschalten, Alt+J Glas f\u00fcllen. Kein echtes Arm-IK; Physik noch im Spiel testen. Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.4.0.zip",
-        "bytes": 1909729,
-        "sha256": "b0079fdf8b11aefe7902559afdc7b2913b97298031b828d05cbdca494cd55262",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.4.0/Starkins_GoldWorks_v0.4.0.zip"
+        "file": "Starkins_GoldWorks_v0.4.1.zip",
+        "bytes": 1912050,
+        "sha256": "049c6b9d2ab699a808f04cc7b3cbb472c8de86b6c6e9eac28b3cb026a7f59370",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.4.1/Starkins_GoldWorks_v0.4.1.zip"
       },
       "preview": {
         "file": "goldworks-0.4.0.png",
@@ -649,8 +649,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "147c4b0543d5e1beda73ece9de67a37fbbbc3e2d52915ecae76595a50a58320a",
+          "sha256": "4f51fc22441c160274192f935a24626a45f7d12ab0fb4269eddce115b13f1d91",
           "previous": [
+            "147c4b0543d5e1beda73ece9de67a37fbbbc3e2d52915ecae76595a50a58320a",
             "24e93b2033eaf5b65f915662d7d008a1eaa164ddf3b72c9d18c064740b824a9c",
             "f758dde6009fed1e41399602efad58ed24065685ba9685b9b2dce6a1ee185a7a",
             "9703460ef40fedb239465b8b4adff0267080cfc177244351daa93c9ae2bbb677",
@@ -664,8 +665,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "c326a76959953f7556f5db58bbcdf3ab39da973ae1ae746b7e213403093d0a87",
+          "sha256": "c4f01fbe39648930781203c41c7988075feb98ca5a1557343778015ab1ab3d52",
           "previous": [
+            "c326a76959953f7556f5db58bbcdf3ab39da973ae1ae746b7e213403093d0a87",
             "d894f70fa43e604cebd34abaaa416f47ef523c2efd233946ffad9516ef964515",
             "b3f4b6c9323ee387b2fff28f5df9302859c02cb9a47fcbf48b0eb8141f759db0",
             "b46c3363b19839f7ae15cfbcf4c8397ef8e81568436ed27118aefeae90476ea6",
