@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 44,
+  "revision": 45,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,17 +537,17 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "GoldWorks: stationaere rote Trommel XL mit vier Kettenoesen, langem Restmaterialband, entnehmbaren Waschmatten, tragbarem Eimer, Feinwaschtisch und Goldglas. Alte Raupenanlage und Anhaenger bleiben kompatibel.",
-      "notes": "0.5.1: Schlauchrollen-HUD korrigiert, kein falsches Goldglas mehr bei deaktiviertem Extended Luau. Hinweis auf erforderliche Einstellung. In Einzelspieler mod_configs/mod_loader.ini: extended luau = true (nur vertrauenswuerdige Skripte), Neustart. Keine echte Wasserfoerderung. 0.5.0 WASSER-AUSRUESTUNG TEST: Alt+6 Pumpe, Alt+7 Schlauchrolle. Alt+E tragen, Alt+R auslegen/anschliessen, Alt+T aufrollen. 30 m je Rolle. Nur Einzelspieler mit Extended Luau, keine echte Wasserfoerderung oder Kettenphysik, Verbindungen nur je Kartensitzung. 0.4.1: Stationaere Trommel erscheint per nativer Depot-Registrierung unter Fahrzeuge (Singleplayer). Alternativ auf einer freien Flaeche zu Fuss Alt+5. In-Game-Test steht aus. 0.4.0: STATIONAER im Depot bestellen. Fester Kufenrahmen, vier Kettenpunkte, ca. 2.9 m hoher Abwurf hinter der Anlage. Experimenteller Haufensensor stoppt bei zu hohem Gelaende; Abwurfzone abtragen, O zum Neustart. Keine Erde wird geloescht. Alte Anhaenger bleiben fuer Spielstaende erhalten. Einzelspieler, In-Game-Test steht aus. 0.3.2: Einzelne Matte, leere Mattenplaetze sichtbar, 90-Grad-Auswaschstellung, flussigere physische Tragebewegung (experimentell); Goldbestand bleibt erhalten. 0.3.1: Goldmenge bei Mattenentnahme und Platzierung geschuetzt, Matte beim Auswaschen senkrecht. Einzelspieler-Prototyp. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas bestellen. Alt+E aufnehmen/ablegen; U/I an der Trommel (Alt+U/I alternativ) Matte entnehmen/einsetzen. Alt+R 5s auswaschen oder 3s auskippen, Alt+G Tisch einschalten, Alt+J Glas f\u00fcllen. Kein echtes Arm-IK; Physik noch im Spiel testen. Spielstand sichern.",
+      "notes": "0.5.2: Schlauchdarstellung neu aufgebaut: native Part:slide-Grenze von 10 m wird eingehalten (vier verschachtelte Verschiebungen). Nicht benutzte Segmente werden im geschlossenen Rollenfuss geparkt, keine ungueltigen -100 m Verschiebungen. Alt+T zieht die freie Seite mit etwa 6 m/s ein; nochmals Alt+T rollt sofort vollstaendig auf. Maximal 30 m je Rolle. Modell und native Code-Tests bestanden; visuelle In-Game-Pruefung steht aus. Einzelspieler mit Extended Luau, noch keine echte Wasserfoerderung. 0.5.1: Schlauchrollen-HUD korrigiert, kein falsches Goldglas mehr bei deaktiviertem Extended Luau. Hinweis auf erforderliche Einstellung. In Einzelspieler mod_configs/mod_loader.ini: extended luau = true (nur vertrauenswuerdige Skripte), Neustart. Keine echte Wasserfoerderung. 0.5.0 WASSER-AUSRUESTUNG TEST: Alt+6 Pumpe, Alt+7 Schlauchrolle. Alt+E tragen, Alt+R auslegen/anschliessen, Alt+T aufrollen. 30 m je Rolle. Nur Einzelspieler mit Extended Luau, keine echte Wasserfoerderung oder Kettenphysik, Verbindungen nur je Kartensitzung. 0.4.1: Stationaere Trommel erscheint per nativer Depot-Registrierung unter Fahrzeuge (Singleplayer). Alternativ auf einer freien Flaeche zu Fuss Alt+5. In-Game-Test steht aus. 0.4.0: STATIONAER im Depot bestellen. Fester Kufenrahmen, vier Kettenpunkte, ca. 2.9 m hoher Abwurf hinter der Anlage. Experimenteller Haufensensor stoppt bei zu hohem Gelaende; Abwurfzone abtragen, O zum Neustart. Keine Erde wird geloescht. Alte Anhaenger bleiben fuer Spielstaende erhalten. Einzelspieler, In-Game-Test steht aus. 0.3.2: Einzelne Matte, leere Mattenplaetze sichtbar, 90-Grad-Auswaschstellung, flussigere physische Tragebewegung (experimentell); Goldbestand bleibt erhalten. 0.3.1: Goldmenge bei Mattenentnahme und Platzierung geschuetzt, Matte beim Auswaschen senkrecht. Einzelspieler-Prototyp. Alt+1/2/3/4: Matte/Eimer/Tisch/Glas bestellen. Alt+E aufnehmen/ablegen; U/I an der Trommel (Alt+U/I alternativ) Matte entnehmen/einsetzen. Alt+R 5s auswaschen oder 3s auskippen, Alt+G Tisch einschalten, Alt+J Glas f\u00fcllen. Kein echtes Arm-IK; Physik noch im Spiel testen. Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.5.1.zip",
-        "bytes": 2407051,
-        "sha256": "a6bdbcf1977ef9965a48be4a0ba3798cc8c3f87405f4e950a9ec4c1f62984c32",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.5.1/Starkins_GoldWorks_v0.5.1.zip"
+        "file": "Starkins_GoldWorks_v0.5.2.zip",
+        "bytes": 2410768,
+        "sha256": "23cdc0c4788b5ca418ce2edb714863e54a2b7ccf553e21a807e84bd015a509af",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.5.2/Starkins_GoldWorks_v0.5.2.zip"
       },
       "preview": {
         "file": "goldworks-0.4.0.png",
@@ -593,8 +593,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "1ec7e4187c664d4b9faaffa5a1a165c4c6b8af3e0c225f762fe2e112f51612cc",
+          "sha256": "01c3c6c8e675e371810bfe62c6c998de4d1bdc52e990e58b4f3f9e633f5d7cec",
           "previous": [
+            "1ec7e4187c664d4b9faaffa5a1a165c4c6b8af3e0c225f762fe2e112f51612cc",
             "f3c9b3712a8f6ba92eab0a25014514a8bf3c69f6476d726609e408f3402b0e61",
             "b39e6ec9476fff4ddc9b704018459e4a4503b3f03b3a4d864a95a31d996a109a",
             "1de3aeffb8c0dcfa36ccd90a4d108a68373d9392f6944760a24da25156164b2c",
@@ -650,8 +651,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "1dfc474f8cc1e01f5a5827c8bda19c5241701c5d9d776db38eaeacc9f7d6ae97",
+          "sha256": "8cd5edee0ff27f55ee3e5a39f7f6a2879eb087d74ab90b5645f202b8b3e284d7",
           "previous": [
+            "1dfc474f8cc1e01f5a5827c8bda19c5241701c5d9d776db38eaeacc9f7d6ae97",
             "74ba22f3e8cdcbf722d64c3abf05c4dfcc3368416d0812d575e1c23cfd907cdc",
             "4f51fc22441c160274192f935a24626a45f7d12ab0fb4269eddce115b13f1d91",
             "147c4b0543d5e1beda73ece9de67a37fbbbc3e2d52915ecae76595a50a58320a",
@@ -668,8 +670,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "b80b88d254ae26cd7fa90eb6490db68bc177560595991cb144d1ce2b66dd7bd5",
+          "sha256": "d94e95aedb01bab3260e66aa2657c497af5e1301658a381bc343b0574884fe36",
           "previous": [
+            "b80b88d254ae26cd7fa90eb6490db68bc177560595991cb144d1ce2b66dd7bd5",
             "f96a0e0d02d9bf1717cff6e077258effc6db51706c19e9acc682bdba610b6148",
             "c4f01fbe39648930781203c41c7988075feb98ca5a1557343778015ab1ab3d52",
             "c326a76959953f7556f5db58bbcdf3ab39da973ae1ae746b7e213403093d0a87",
@@ -915,8 +918,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel.mesh",
           "entry": "starkins_goldworks/reel.mesh",
-          "sha256": "e27b46659b9bfde8198bdbecd6a5bf69500d2db6cfa35f7a89c01a25a1353eec",
-          "previous": []
+          "sha256": "40ac8783c95ea7146a73f110339a4f8a769a9c4ded33c26f9ac281e2cdfb2f1b",
+          "previous": [
+            "e27b46659b9bfde8198bdbecd6a5bf69500d2db6cfa35f7a89c01a25a1353eec"
+          ]
         },
         {
           "scope": "profile",
@@ -929,8 +934,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel_render.luau",
           "entry": "starkins_goldworks/reel_render.luau",
-          "sha256": "b2b64ea885fbaf8ef208d97d27ad050074cef9181658a236aa74a297c511d5fd",
-          "previous": []
+          "sha256": "d8044cd2ee196ae7cc9600a9e83d6ba8498ed7ad881d3a38f8b706b0f5cd00fd",
+          "previous": [
+            "b2b64ea885fbaf8ef208d97d27ad050074cef9181658a236aa74a297c511d5fd"
+          ]
         },
         {
           "scope": "profile",
