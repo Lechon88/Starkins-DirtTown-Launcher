@@ -2,6 +2,9 @@
 #include <cassert>
 #include <array>
 #include <iostream>
+static int adds=0,removes=0;
+static uintptr_t mock_add(uintptr_t,uint32_t id){++adds;return 0x1000+id;}
+static void mock_remove(uintptr_t,uintptr_t){++removes;}
 int main(){
  std::array<CatalogRow,5> rows{};
  rows[0]={"pipe","Creek pipe","creek pipe",3,1,{}};
@@ -27,5 +30,19 @@ int main(){
  assert(scale_draw(item,v));memcpy(axes,item,sizeof axes);memcpy(pos,item+0x40,sizeof pos);
  assert(axes[0][0]==4&&axes[1][1]==4&&axes[2][2]==4&&std::abs(pos[1]-8.98)<.00001);
  assert(!scale_draw(item,v)); // already scaled item must not be scaled again
+ std::vector<uint8_t> body(0x100),machine(0x1e00),record(0x100),wrapper(0x100),inner(0x100),system(0x100),table(0x100);
+ std::array<uintptr_t,2> br{0,(uintptr_t)body.data()};
+ put(wrapper,0x28,(uintptr_t)inner.data());put(inner,0x38,(uintptr_t)system.data());put(system,0xc8,(uintptr_t)table.data());
+ put(table,0,uint64_t(2));put(table,0x10,(uintptr_t)br.data());put(machine,0x1d80,(uintptr_t)record.data());put(machine,0x1d88,uint64_t(1));
+ put(record,0,uint32_t(1));put(body,0x80,uint32_t(1));put(body,0x2c,float(1));
+ Physics p{};Anchor a{};assert(physics_at((uintptr_t)wrapper.data(),p));assert(root_body((uintptr_t)machine.data(),p,a));
+ add_constraint=mock_add;remove_constraint=mock_remove;
+ assert(anchor_one(p,a)&&adds==1&&anchors.size()==1);
+ assert(!anchor_one(p,a)&&adds==1);
+ remove_for_body(p,0);assert(removes==0&&anchors.size()==1);
+ remove_for_body(p,1);assert(removes==1&&anchors.empty());
+ put(body,0x2c,float(0));put(body,0x20,float(1));assert(!anchor_one(p,a));
+ put(body,0x80,uint32_t(3));assert(!root_body((uintptr_t)machine.data(),p,a));
+ std::cout<<"PASS fixed constraint identity, duplicate guard, upright check and cleanup\n";
  std::cout<<"PASS depot row: stock entries unchanged, duplicate and full-list guards, exact loaded oak identity\n";
 }

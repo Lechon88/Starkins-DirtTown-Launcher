@@ -1,7 +1,7 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.1.2"
+version = "0.1.3"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
-events = ["frame", "draw_item"]
-description = "Stationary oak depot and visual growth of the single tree model."
+events = ["frame", "draw_item", "tick"]
+description = "Oak depot, automatic world anchoring and visual growth."

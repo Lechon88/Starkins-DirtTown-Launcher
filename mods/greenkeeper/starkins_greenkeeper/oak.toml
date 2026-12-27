@@ -31,20 +31,8 @@ name = "gk_water"
 [[control]]
 name = "plant"
 kind = "press"
-key = "O"
-label = "Eiche pflanzen"
-
-[[control]]
-name = "water"
-kind = "press"
-key = "U"
-label = "Eiche giessen (Test)"
-
-[[control]]
-name = "inspect"
-kind = "press"
-key = "I"
-label = "Wachstumsstatus"
+key = "F"
+label = "Pflanzen / Giessen / Status"
 
 [[panel]]
 name = "tree"
@@ -52,7 +40,7 @@ body = "frame"
 at = [0, 0.65, 0]
 reach = 1.5
 reach_up = 1.6
-controls = ["plant", "water", "inspect"]
+controls = ["plant"]
 
 [[recovery]]
 body = "frame"

@@ -9,10 +9,10 @@ local function clamp(v,lo,hi)
 end
 local function report()
     local a=clamp(age:get(),0,135)
-    if state:get()<=0 then machine.toast("GreenKeeper: O zum Einpflanzen");return end
+    if state:get()<=0 then machine.toast("GreenKeeper: F zum Einpflanzen");return end
     if state:get()<1 then machine.toast("GreenKeeper: Wird eingepflanzt");return end
     if a>=135 then machine.toast("GreenKeeper: Eiche ausgewachsen");return end
-    machine.toast(string.format("GreenKeeper: Stufe %d/4 | Wachstum %d%% | %s",1+math.floor(a/45),math.floor(100*a/135),wet:get()>.1 and "feucht" or "trocken - U giessen"))
+    machine.toast(string.format("GreenKeeper: Stufe %d/4 | Wachstum %d%% | %s",1+math.floor(a/45),math.floor(100*a/135),wet:get()>.1 and "feucht" or "trocken - F giessen"))
 end
 function step(dt)
     local p=clamp(state:get(),0,1)
@@ -23,20 +23,16 @@ function step(dt)
     if a~=age:get() then age:set(a) end
     if w~=wet:get() then wet:set(w) end
     if machine.pressed("plant") then
-        if p>0 then report()
-        elseif body:up().y<.65 then machine.toast("GreenKeeper: Baum aufrecht abstellen")
+        if p>=1 and a<135 and w<=.1 then
+            w=45;wet:set(w);machine.toast("GreenKeeper: Gegossen (45 s Wachstum)")
+        elseif p>0 then report()
+        elseif body:up().y<.9 then machine.toast("GreenKeeper: Baum aufrecht abstellen")
         else p=.001;a=0;w=0;state:set(p);age:set(a);wet:set(w);machine.toast("GreenKeeper: Eiche wird eingepflanzt") end
     end
     if p>0 and p<1 then
         p=math.min(1,p+t/1.2)
         state:set(p)
-        if p>=1 then machine.toast("GreenKeeper: Gepflanzt! U zum Giessen") end
-    end
-    if machine.pressed("water") then
-        if p<1 then machine.toast("GreenKeeper: Erst pflanzen (O)")
-        elseif a>=135 then machine.toast("GreenKeeper: Eiche ausgewachsen")
-        elseif w>.1 then machine.toast("GreenKeeper: Erde ist noch feucht")
-        else w=45;wet:set(w);machine.toast("GreenKeeper: Gegossen (45 s Wachstum)") end
+        if p>=1 then machine.toast("GreenKeeper: Gepflanzt! F zum Giessen") end
     end
     if p>=1 and a<135 and w>0 then
         local delta=math.min(w,135-a,t)
@@ -46,5 +42,4 @@ function step(dt)
         age:set(a);wet:set(w)
         if math.floor(a/45)>before then report() end
     end
-    if machine.pressed("inspect") then report() end
 end

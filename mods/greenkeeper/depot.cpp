@@ -163,8 +163,96 @@ void draw_item(uintptr_t object,uint8_t* item){
  ReleaseSRWLockShared(&visualLock);
  if(found&&scale_draw(item,v)&&!drawReported.exchange(true))api->Log(ID,"GK growth draw active");
 }
+
+// Fixed world constraint, using the same game functions as RoadGuard.
+// Only exact GreenKeeper body IDs are touched; the visual growth is independent.
+constexpr uintptr_t ADD=0x4b05c0,REMOVE=0x4b0070;
+constexpr uint32_t DESTROY_CALL=0x1d640a,DESTROY=0x4c7400,INVALID=0xffffffff;
+using AddFn=uintptr_t(*)(uintptr_t,uint32_t);
+using RemoveFn=void(*)(uintptr_t,uintptr_t);
+using DestroyFn=void(*)(uintptr_t,uint32_t);
+AddFn add_constraint=nullptr; RemoveFn remove_constraint=nullptr; DestroyFn original_destroy=nullptr;
+struct Physics{uintptr_t wrapper=0,system=0,rows=0;uint64_t count=0;};
+struct Anchor{uintptr_t machine=0,body=0,handle=0;uint32_t id=INVALID;};
+SRWLOCK anchorLock=SRWLOCK_INIT;
+struct Guard{Guard(){AcquireSRWLockExclusive(&anchorLock);}~Guard(){ReleaseSRWLockExclusive(&anchorLock);}};
+std::vector<Anchor> anchors;
+uintptr_t anchorSite=0,anchorSystem=0;
+ULONGLONG nextAnchor=0;
+bool physics_at(uintptr_t wrapper,Physics& p){
+ uintptr_t inner=0,table=0;p={};p.wrapper=wrapper;
+ return read(wrapper+0x28,inner)&&inner&&read(inner+0x38,p.system)&&p.system&&read(p.system+0xc8,table)&&table&&
+        read(table,p.count)&&p.count>0&&p.count<=131072&&read(table+0x10,p.rows)&&p.rows;
+}
+uintptr_t body_for(const Physics& p,uint32_t id){
+ uint32_t i=id&0x7fffff,actual=INVALID;uintptr_t b=0;
+ if(id==INVALID||i>=p.count||!read(p.rows+i*sizeof(uintptr_t),b)||!b||(b&1)||!read(b+0x80,actual)||actual!=id)return 0;
+ return b;
+}
+bool root_body(uintptr_t m,const Physics& p,Anchor& a){
+ uintptr_t record=0;uint64_t count=0;uint32_t id=INVALID;
+ if(!read(m+0x1d80,record)||!record||!read(m+0x1d88,count)||count!=1||!read(record,id))return false;
+ uintptr_t b=body_for(p,id);if(!b)return false;
+ a={m,b,0,id};return true;
+}
+bool upright(uintptr_t b){
+ float q[4]{};if(!copy(b+0x20,q,sizeof q))return false;
+ double nn=0;for(float x:q)nn+=double(x)*x;
+ if(!std::isfinite(nn)||nn<.9||nn>1.1)return false;
+ return 1-2*(double(q[0])*q[0]+double(q[2])*q[2])/nn>.85;
+}
+bool same(const Anchor& a,const Anchor& b){return a.id==b.id&&a.body==b.body&&a.machine==b.machine;}
+bool anchor_one(const Physics& p,Anchor a){
+ if(!a.body||body_for(p,a.id)!=a.body||!upright(a.body)||anchors.size()>=256)return false;
+ for(const auto& l:anchors)if(same(l,a))return false;
+ a.handle=add_constraint(p.wrapper,a.id);if(!a.handle)return false;
+ anchors.push_back(a);return true;
+}
+void remove_for_body(const Physics& p,uint32_t id){
+ for(auto it=anchors.begin();it!=anchors.end();){
+  if(it->id!=id){++it;continue;}
+  if(body_for(p,it->id)==it->body)remove_constraint(p.wrapper,it->handle);
+  it=anchors.erase(it);
+ }
+}
+void on_destroy(uintptr_t wrapper,uint32_t id){
+ {Guard g;
+  if(anchorSite&&wrapper==anchorSite+0x4a40){
+   Physics p{};if(physics_at(wrapper,p)&&p.system==anchorSystem)remove_for_body(p,id);
+  }
+ }
+ original_destroy(wrapper,id);
+}
+void tick(uintptr_t site){
+ if(!site){Guard g;anchors.clear();anchorSite=anchorSystem=0;nextAnchor=0;return;}
+ auto now=GetTickCount64();if(now<nextAnchor)return;nextAnchor=now+100;
+ Physics p{};if(!physics_at(site+0x4a40,p))return;
+ int player=-1;bool solo=api->Session(&player)==0;
+ Guard g;
+ if(site!=anchorSite||p.system!=anchorSystem){anchors.clear();anchorSite=site;anchorSystem=p.system;}
+ for(auto it=anchors.begin();it!=anchors.end();){
+  if(body_for(p,it->id)!=it->body){it=anchors.erase(it);continue;}
+  if(!solo){remove_constraint(p.wrapper,it->handle);it=anchors.erase(it);continue;}
+  ++it;
+ }
+ if(!solo)return;
+ List list{};if(!read(site+0x15760,list)||!list.data||list.count>4096||list.capacity<list.count)return;
+ for(uint64_t i=0;i<list.count;i++){
+  uintptr_t m=0;float planted=0,age=0;Anchor a{};
+  if(!read(list.data+i*8,m)||!oak_machine(m)||!age_values(m,planted,age)||!std::isfinite(planted)||planted<.99999f||!root_body(m,p,a))continue;
+  if(anchor_one(p,a)){api->Log(ID,"GK_TREE_ANCHORED body=%u",a.id);if(api->Toast)api->Toast("GreenKeeper: Baum fest verwurzelt");}
+ }
+}
+bool anchor_layout(){
+ // HookCall validates the call site and chains with RoadGuard if already hooked.
+ const auto eq=[](uintptr_t r,std::initializer_list<uint8_t> v){return bytes(r,v.begin(),v.size());};
+ return eq(0x1bd0450,{0x48,0x8b,0x81,0x80,0x1d,0,0,0x8b,0,0xc3})&&
+        eq(0x1d63d0,{0x48,0x8b,0xb3,0x88,0x1d,0,0,0x48,0x8b,0x83,0x80,0x1d,0,0})&&
+        eq(ADD,{0x48,0x81,0xec,0x08,0x01,0,0,0x49,0x89,0xc9,0x41,0x89,0xd2})&&
+        eq(REMOVE,{0x48,0x83,0xec,0x38,0x48,0x85,0xd2,0x74,0x25,0x48,0x8b,0x41,0x28});
+}
 void frame(uintptr_t site){
- if(!site){collect_visuals(0);return;}
+ 
  int player=0;
  const bool solo=api->Session(&player)==0;
  register_oak(solo,GetTickCount64());
@@ -180,7 +268,17 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
  const unsigned char catalogStart[]={0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xec,0x68,0x01,0,0};
  const unsigned char catalogFilter[]={0x48,0x8b,0x77,0x60,0x80,0xbe,0x10,0x05,0,0,0,0x75,0x23};
  catalogOk=bytes(CATALOG_FN,catalogStart,sizeof catalogStart)&&bytes(0x5839C0,catalogFilter,sizeof catalogFilter);
- if(catalogOk){int ok=api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&frame));int draw=api->Subscribe(ID,ML_DRAW_ITEM,reinterpret_cast<void*>(&draw_item));api->Log(ID,"GK_OAK_DEPOT 0.1.2 READY frame=%d growth_draw=%d",ok,draw);}
+ if(catalogOk){
+  int ok=api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&frame));
+  int draw=api->Subscribe(ID,ML_DRAW_ITEM,reinterpret_cast<void*>(&draw_item));
+  int anchor=0;
+  if(api->HookCall&&anchor_layout()){
+   add_constraint=reinterpret_cast<AddFn>(api->game+ADD);remove_constraint=reinterpret_cast<RemoveFn>(api->game+REMOVE);
+   int clean=api->HookCall(ID,DESTROY_CALL,DESTROY,reinterpret_cast<void*>(&on_destroy),reinterpret_cast<void**>(&original_destroy));
+   if(clean&&original_destroy)anchor=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&tick));
+  }
+  api->Log(ID,"GK_OAK_DEPOT 0.1.3 READY frame=%d growth_draw=%d anchor=%d",ok,draw,anchor);
+ }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
 }
