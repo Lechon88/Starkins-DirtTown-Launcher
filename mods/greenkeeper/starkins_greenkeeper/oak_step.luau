@@ -4,7 +4,7 @@ local state=machine.value("gk_planted")
 local age=machine.value("gk_age")
 local wet=machine.value("gk_water")
 local function clamp(v,lo,hi)
-    if v~=v then return lo end
+    if type(v)~="number" or v~=v then return lo end
     return math.max(lo,math.min(hi,v))
 end
 local function sample(x,z)

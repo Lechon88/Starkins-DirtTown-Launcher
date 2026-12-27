@@ -21,9 +21,9 @@ for j in range(g):
  pid,mat,start,count,base=struct.unpack_from('<5I',b,off+20*j)
  assert pid==j and mat==10 and count%3==0 and base+max(index[start:start+count])<v
  assert all(math.isfinite(x) for k in index[start:start+count] for x in vertices[base+k][:6])
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.1.0.zip') as z:
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.1.1.zip') as z:
  assert z.testzip() is None
- assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()}
+ assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.
 lua=C.CDLL(r'C:\Program Files\obs-studio\bin\64bit\lua51.dll')
 P=C.c_void_p;I=C.c_int;S=C.c_char_p
@@ -55,7 +55,7 @@ local function run(n,dt)for i=1,n do step(dt or .05);render(dt or .05)end end
 local function press(k)pressed[k]=true;run(1)end
 '''
 cases='''
-run(2);assert(parts.oak_1==0 and parts.oak_2==-100 and parts.rootball==0)
+run(2);assert(parts.oak_1==0 and parts.oak_2==-9 and parts.rootball==0)
 press("water");assert(get("water")==0)
 press("plant");assert(get("planted")==0 and toast:find("Pflanzloch"))
 floorMode="hole";velocity.x=1;press("plant");assert(get("planted")==0)
@@ -64,10 +64,10 @@ press("water");assert(get("water")==0)
 floorMode="fill";run(1000);assert(get("age")==0)
 press("water");assert(get("water")>44)
 local a=get("age");floorMode="hole";run(100);assert(get("age")==a)
-floorMode="fill";run(1000);assert(get("age")==45 and get("water")==0 and parts.oak_2==0 and parts.rootball==-100)
+floorMode="fill";run(1000);assert(get("age")==45 and get("water")==0 and parts.oak_2==0 and parts.rootball==-9)
 press("water");local w=get("water");press("water");assert(get("water")<w)
 run(1000);assert(get("age")==90 and parts.oak_3==0)
-press("water");run(1000);assert(get("age")==135 and parts.oak_4==0 and parts.oak_3==-100)
+press("water");run(1000);assert(get("age")==135 and parts.oak_4==0 and parts.oak_3==-9)
 press("water");run(100);assert(get("age")==135 and get("water")==0)
 press("inspect");assert(toast:find("ausgewachsen"))
 -- Rebind script to persisted values and render the mature stage on reload.

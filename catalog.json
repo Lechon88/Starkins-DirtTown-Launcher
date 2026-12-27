@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 64,
+  "revision": 65,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1057,10 +1057,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.1.0.zip",
-        "bytes": 634435,
-        "sha256": "e7853245d77355f6293f647c2e0d1fe8375f0579eafedc5e8e0a5aa1a69c8d7a",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.0/Starkins_GreenKeeper_v0.1.0.zip"
+        "file": "Starkins_GreenKeeper_v0.1.1.zip",
+        "bytes": 676375,
+        "sha256": "820cd80281f9df3b3ebb70ffe97d828d67bb1abcb3f5a5d7a952d66c04dde745",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.1/Starkins_GreenKeeper_v0.1.1.zip"
       },
       "preview": {
         "file": "greenkeeper.png",
@@ -1073,7 +1073,10 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "7de9832ddcb0660ce1260524a029ef1e220211b4e72bc95e49452e1d02473973"
+          "sha256": "375334959b0d32549038b57ec14722a92f18fd492f1eacdfa9f7a18ea38b8bb8",
+          "previous": [
+            "7de9832ddcb0660ce1260524a029ef1e220211b4e72bc95e49452e1d02473973"
+          ]
         },
         {
           "scope": "profile",
@@ -1085,27 +1088,48 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak.toml",
           "entry": "starkins_greenkeeper/oak.toml",
-          "sha256": "31db38c319d6a1956350048b3dd2f139ec2a50dbad2d38b71b385a28d8d87410"
+          "sha256": "ef009f0bb0045aa9c452c36cf260f05c2365757909bc9f9d91ad4773e6ee9b97",
+          "previous": [
+            "31db38c319d6a1956350048b3dd2f139ec2a50dbad2d38b71b385a28d8d87410"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak_render.luau",
           "entry": "starkins_greenkeeper/oak_render.luau",
-          "sha256": "95d997c88b062e41d43d85fdc562494bcbe01c1a9e91635c2daf3b6db27b115e"
+          "sha256": "b408d959604915828f07082628895d595c385797969af26e75214052ec65a18c",
+          "previous": [
+            "95d997c88b062e41d43d85fdc562494bcbe01c1a9e91635c2daf3b6db27b115e"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak_step.luau",
           "entry": "starkins_greenkeeper/oak_step.luau",
-          "sha256": "2cbff30f9be1d2bbf394c7dd9e9adfbe3440ce468c1acb4e96b37aa38753addf"
+          "sha256": "447619867f2496732c30d5773d2a34eef316d0c2fe4c29dcbe2145e64b93b89b",
+          "previous": [
+            "2cbff30f9be1d2bbf394c7dd9e9adfbe3440ce468c1acb4e96b37aa38753addf"
+          ]
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_greenkeeper_depot/mod.toml",
+          "entry": "starkins_greenkeeper_depot/mod.toml",
+          "sha256": "a3315a474b35da6044de44c02ebe49e4818c7f8a73b854221292ecbef38741a2"
+        },
+        {
+          "scope": "game",
+          "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
+          "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
+          "sha256": "134cc8ee37a86fa7c51c594e10dc7af18144d769394de8b6f06098fb8b29ccad"
         }
       ],
       "id": "greenkeeper",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Pflanze eine Eiche mit Wurzelballen. Hebe ein Pflanzloch aus, fülle es nach dem Pflanzen auf und gieße den Baum. Vier sichtbare Wachstumsstufen.",
-      "notes": "Erster Test (Einzelspieler, Extended Luau). Im Spiel unter MODS aktivieren; im Depot nach GREENKEEPER EICHE - SETZLING suchen. Loch etwa 30 cm tief und 1,3–1,6 m breit ausheben. Eiche mit den Hebeösen hineinsetzen. Am Baum O zum Pflanzen, mit Erde bis zum Wurzelhals auffüllen, U für eine simulierte Wasserdosis, I für Status. Nach jeweils 45 Sekunden Wachstum erneut gießen; insgesamt etwa 135 Sekunden. Wachstum pausiert bei fehlender Erde. Feste Verankerung, echtes Wasser und Save/Multiplayer-Verhalten sind noch nicht im Spiel verifiziert. Bitte auf einer Testkarte probieren.",
+      "notes": "0.1.1: Depotregistrierung für stationäre Eiche (Mod Loader erforderlich). In Einzelspieler nach GREENKEEPER EICHE - SETZLING unter Fahrzeuge suchen. Loch etwa 30 cm tief und 1,3–1,6 m breit ausheben, Eiche mit Hebeösen hineinsetzen. Am Baum O zum Pflanzen, mit Erde bis zum Wurzelhals auffüllen, U für simulierte Wasserdosis, I für Status. Nach jeweils 45 Sekunden Wachstum erneut gießen; insgesamt etwa 135 Sekunden. Wachstum pausiert bei fehlender Erde. Extended Luau aktivieren. Feste Verankerung, echtes Wasser und Save/Multiplayer-Verhalten noch nicht im Spiel verifiziert. Bitte auf einer Testkarte probieren.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

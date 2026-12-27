@@ -1,0 +1,7 @@
+name = "Starkins GreenKeeper - Depot"
+version = "0.1.1"
+author = "Starkins"
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+events = ["frame"]
+description = "Expose the loaded stationary oak in the single-player depot."

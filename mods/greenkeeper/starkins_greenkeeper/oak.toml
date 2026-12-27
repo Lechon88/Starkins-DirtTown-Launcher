@@ -56,7 +56,7 @@ controls = ["plant", "water", "inspect"]
 
 [[recovery]]
 body = "frame"
-name = "HebeÃ¶se Wurzelballen"
+name = "Hebe-oese rechts"
 side = "right"
 at = [-0.24, 0.28, 0]
 through = [0, 0, 1]
@@ -65,7 +65,7 @@ drawn = false
 
 [[recovery]]
 body = "frame"
-name = "HebeÃ¶se Wurzelballen"
+name = "Hebe-oese links"
 side = "left"
 at = [0.24, 0.28, 0]
 through = [0, 0, 1]
