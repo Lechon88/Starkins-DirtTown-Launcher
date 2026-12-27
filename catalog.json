@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 58,
+  "revision": 59,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,17 +537,17 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.9.1",
+      "version": "0.10.0",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
       "description": "Goldw\u00e4sche mit klappbarer Station XL, Trommelsieb, zwei Matten, Pumpe, 30-m-Schl\u00e4uchen, Eimer, Waschtisch und Goldglas.",
-      "notes": "0.9.1 \u2013 Gurt und Umlenkrolle klappen mit dem Rahmen ein, schwarze Abdeckung entfernt, Bandf\u00fchrung mit Tragrollen und R\u00fccklaufrollen erg\u00e4nzt. Die Station zeigt die Klappsperre oder Alt+L zum Einklappen an. Zum Transport zuerst Anlage aus, mit Wasser leerfahren, Pumpe aus und Schlauch l\u00f6sen. Beide Matten einsetzen. Spielstand sichern. Im Spiel noch zu testen.",
+      "notes": "0.10.0 \u2013 Eigene Schlauchsteuerung. Alte Ketten vor dem Update l\u00f6sen. Zwei Rollen neben die ausgeschaltete Pumpe stellen. Alt+R an der ersten Rolle, dann im Wasser. Zweite Rolle genauso zur Station f\u00fchren. Alt+R an der Rolle zum Einrollen. Nach Neustart neu auslegen. Einzelspieler mit Extended Luau. Au\u00dferhalb des Spiels getestet.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.9.1.zip",
-        "bytes": 2920335,
-        "sha256": "1c00303e8180ac430f077c9471ece6fadebb0ac27f54e754c0c4a2e798155c2c",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.9.1/Starkins_GoldWorks_v0.9.1.zip"
+        "file": "Starkins_GoldWorks_v0.10.0.zip",
+        "bytes": 2921791,
+        "sha256": "f944e1946ef4d5173bb8d6808396a4570e79b51766953463b11b258ca1d6d794",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.10.0/Starkins_GoldWorks_v0.10.0.zip"
       },
       "preview": {
         "file": "goldworks-0.9.1.png",
@@ -596,8 +596,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "cdf47ac598c8a1d166f047e906ac338dfa11b24ef690263ecd0c1c41e5580af5",
+          "sha256": "2bf09ebd9b18f9e4d4d223f95d38fd1187fae0bafea7c2652423f12f50df98c1",
           "previous": [
+            "cdf47ac598c8a1d166f047e906ac338dfa11b24ef690263ecd0c1c41e5580af5",
             "b60f822049f8798a38cab78df66e02fb1ce73034979558044d0100a409521f15",
             "c889b3591f78b848ecd90a4d26933075e1e32e4ca2de2614849955e0a76f07ef",
             "5dadcfde1eab6b6a931f664d4a6c8ef0fe5f4f187bc54adc5d2520198a1f03ea",
@@ -665,8 +666,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "f13f121099c21d866aac7ce800633b3cc29ab83ad897b5d621e1d1680414aa60",
+          "sha256": "b412a4fdbdd5d47c4ec7c5cca5549225d8f78bac0aa44b814580320706ea88fd",
           "previous": [
+            "f13f121099c21d866aac7ce800633b3cc29ab83ad897b5d621e1d1680414aa60",
             "95182e8911251cb837f24dde9ec7036e864ee84d9b82863d386be974561e4dd7",
             "4a7d5537c4ad7092e6f97f3f4e54d54131778358ff2d8464300b629c2b5b307c",
             "1b8800f51845834efb33f9316372982955d1e8cd045e8c53ef1a86e773c1f3d8",
@@ -694,8 +696,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "041e93df23f2e84569036d7f116ce4ac7821f4145ea91f8f45c3ad0c57cabe83",
+          "sha256": "77e1d28517d411bf793914d7fa590bc584911f1740f2b97b8a4f46698e5db2ff",
           "previous": [
+            "041e93df23f2e84569036d7f116ce4ac7821f4145ea91f8f45c3ad0c57cabe83",
             "128c56c0bef1a5dd3be5db0c8f754b9c1de7bb5a215795e89fdfd88530f17207",
             "6c62bcce3c1f1050275e42d512216851eb1ec43130431d34f3d0d09652d66d78",
             "078f4e8546114722b598e05ae8ea4f94d8175d27f8f65240a00480371c983b08",
@@ -1008,8 +1011,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel.toml",
           "entry": "starkins_goldworks/reel.toml",
-          "sha256": "efada9f953bfed9605118acdb99aab62611f414f7054145071bf157bc8371760",
+          "sha256": "bf4b001872c173e3fc065254a236397d64e80c48f2efa9f8044a8b4a5d2216ec",
           "previous": [
+            "efada9f953bfed9605118acdb99aab62611f414f7054145071bf157bc8371760",
             "bf4b001872c173e3fc065254a236397d64e80c48f2efa9f8044a8b4a5d2216ec",
             "bdc71661d654db719cb998a971fc02284df72c6b7aec8626aeab3c011eb34ec3"
           ]
