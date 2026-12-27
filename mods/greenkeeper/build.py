@@ -116,6 +116,6 @@ def mesh():
  assert len(parts)==2 and len(groups)==1 and len(vertices)<100000
 mesh()
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.3.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.4.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)

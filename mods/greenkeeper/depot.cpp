@@ -5,6 +5,7 @@
 #include <cmath>
 #include <algorithm>
 #include <atomic>
+#include <string>
 #include "modloader.h"
 namespace {
 constexpr char ID[]="starkins_greenkeeper_depot",BUILD[]="8bc760ee0dcf";
@@ -251,12 +252,60 @@ bool anchor_layout(){
         eq(ADD,{0x48,0x81,0xec,0x08,0x01,0,0,0x49,0x89,0xc9,0x41,0x89,0xd2})&&
         eq(REMOVE,{0x48,0x83,0xec,0x38,0x48,0x85,0xd2,0x74,0x25,0x48,0x8b,0x41,0x28});
 }
+// Native vegetation registry discovery. The engine's own tree-species lookup
+// walks 0x138-byte records with a length-prefixed name. Its tree-list importer
+// divides absolute height by the definition's +0x24 scale reference.
+// No native instance is created, modified, deleted or copied into the mod.
+constexpr uintptr_t NATIVE_SPECIES=0x10828;
+constexpr size_t SPECIES_STRIDE=0x138;
+struct NativeSpecies { std::string name;float height=0;uint32_t index=0; };
+bool inspect_species(uintptr_t site,std::vector<NativeSpecies>& out){
+ out.clear();List list{};
+ if(!site||!read(site+NATIVE_SPECIES,list)||!list.data||list.count<1||list.count>128||
+    list.capacity<list.count||list.capacity>1024)return false;
+ std::vector<NativeSpecies> candidates;
+ for(uint64_t i=0;i<list.count;++i){
+  auto row=list.data+i*SPECIES_STRIDE;uintptr_t name=0;uint64_t len=0;float height=0;
+  if(!read(row,name)||!read(row+8,len)||!len||len>96||!read(row+0x24,height)||
+     !std::isfinite(height)||height<.1f||height>150.f)return false;
+  char buf[97]{};if(!copy(name,buf,size_t(len)))return false;
+  for(size_t j=0;j<len;j++)if(static_cast<unsigned char>(buf[j])<32||buf[j]==127)return false;
+  NativeSpecies entry{std::string(buf,size_t(len)),height,uint32_t(i)};
+  for(auto& prev:candidates)if(prev.name==entry.name)return false;
+  candidates.push_back(std::move(entry));
+ }
+ out.swap(candidates);return true;
+}
+bool vegetationLayout=false;
+uintptr_t lastVegetationSite=0;
+ULONGLONG nextVegetationProbe=0;
+bool vegetationReported=false;
+void probe_native_trees(uintptr_t site,bool solo,ULONGLONG now){
+ if(!site||!solo){lastVegetationSite=0;vegetationReported=false;nextVegetationProbe=0;return;}
+ if(site!=lastVegetationSite){lastVegetationSite=site;vegetationReported=false;nextVegetationProbe=0;}
+ if(!vegetationLayout||vegetationReported||now<nextVegetationProbe)return;
+ nextVegetationProbe=now+2000;
+ std::vector<NativeSpecies> defs{};
+ if(!inspect_species(site,defs))return; // Registry may still be loading.
+ api->Log(ID,"GK_NATIVE_SPECIES_OK count=%u; read-only; original render not enabled",(unsigned)defs.size());
+ for(const auto& def:defs)api->Log(ID,"GK_NATIVE_SPECIES %u name=%s reference_height=%.3f",def.index,def.name.c_str(),def.height);
+ vegetationReported=true;
+}
+bool vegetation_layout(){
+ // Check both the native name lookup and original tree-list importer before
+ // reading the site registry. Never patch or call either of these functions.
+ const auto eq=[](uintptr_t r,std::initializer_list<uint8_t> v){return bytes(r,v.begin(),v.size());};
+ return eq(0x5d3d84,{0x48,0x81,0xc6,0x38,0x01,0,0})&&
+        eq(0x1237bdd,{0x49,0x03,0x87,0x28,0x08,0x01,0,0xc5,0xfa,0x5e,0x70,0x24})&&
+        eq(0x10d51ee,{0x48,0x8d,0x8f,0x28,0x08,0x01,0});
+}
 void frame(uintptr_t site){
  
  int player=0;
  const bool solo=api->Session(&player)==0;
  register_oak(solo,GetTickCount64());
  collect_visuals(solo?site:0);
+ probe_native_trees(site,solo,GetTickCount64());
 }
 }
 BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
@@ -269,6 +318,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
  const unsigned char catalogFilter[]={0x48,0x8b,0x77,0x60,0x80,0xbe,0x10,0x05,0,0,0,0x75,0x23};
  catalogOk=bytes(CATALOG_FN,catalogStart,sizeof catalogStart)&&bytes(0x5839C0,catalogFilter,sizeof catalogFilter);
  if(catalogOk){
+  vegetationLayout=vegetation_layout();
   int ok=api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&frame));
   int draw=api->Subscribe(ID,ML_DRAW_ITEM,reinterpret_cast<void*>(&draw_item));
   int anchor=0;
@@ -277,7 +327,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
    int clean=api->HookCall(ID,DESTROY_CALL,DESTROY,reinterpret_cast<void*>(&on_destroy),reinterpret_cast<void**>(&original_destroy));
    if(clean&&original_destroy)anchor=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&tick));
   }
-  api->Log(ID,"GK_OAK_DEPOT 0.1.3 READY frame=%d growth_draw=%d anchor=%d",ok,draw,anchor);
+  api->Log(ID,"GK_OAK_DEPOT 0.1.4 READY frame=%d growth_draw=%d anchor=%d species_probe=%d",ok,draw,anchor,vegetationLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

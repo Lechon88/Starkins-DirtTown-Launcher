@@ -43,6 +43,17 @@ int main(){
  remove_for_body(p,1);assert(removes==1&&anchors.empty());
  put(body,0x2c,float(0));put(body,0x20,float(1));assert(!anchor_one(p,a));
  put(body,0x80,uint32_t(3));assert(!root_body((uintptr_t)machine.data(),p,a));
+ std::vector<uint8_t> site(NATIVE_SPECIES+sizeof(List)),species(SPECIES_STRIDE*2);
+ const char nameA[]="oak_test",nameB[]="pine_test";
+ put(site,NATIVE_SPECIES,List{(uintptr_t)species.data(),2,2});
+ put(species,0,(uintptr_t)nameA);put(species,8,uint64_t(strlen(nameA)));put(species,0x24,float(12));
+ put(species,SPECIES_STRIDE,(uintptr_t)nameB);put(species,SPECIES_STRIDE+8,uint64_t(strlen(nameB)));put(species,SPECIES_STRIDE+0x24,float(18));
+ std::vector<NativeSpecies> stock{};
+ assert(inspect_species((uintptr_t)site.data(),stock)&&stock.size()==2&&stock[0].name==nameA&&stock[1].height==18&&stock[1].index==1);
+ put(species,SPECIES_STRIDE+0x24,float(-1));assert(!inspect_species((uintptr_t)site.data(),stock)&&stock.empty());
+ put(species,SPECIES_STRIDE+0x24,float(18));put(site,NATIVE_SPECIES,List{(uintptr_t)species.data(),999,999});
+ assert(!inspect_species((uintptr_t)site.data(),stock)&&stock.empty());
+ std::cout<<"PASS native species registry discovery: exact names, height reference and invalid layout guards\n";
  std::cout<<"PASS fixed constraint identity, duplicate guard, upright check and cleanup\n";
  std::cout<<"PASS depot row: stock entries unchanged, duplicate and full-list guards, exact loaded oak identity\n";
 }

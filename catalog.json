@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 67,
+  "revision": 68,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1057,10 +1057,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.1.3.zip",
-        "bytes": 150524,
-        "sha256": "5d65565e405a6a63ab8c54faeee0d6c37e9748c1c26e2182ce45778701a1231a",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.3/Starkins_GreenKeeper_v0.1.3.zip"
+        "file": "Starkins_GreenKeeper_v0.1.4.zip",
+        "bytes": 152285,
+        "sha256": "8c07c9985b38735eb0ad3cb167441b1313c9bc52ae557bf1e45d306ecd94828e",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.4/Starkins_GreenKeeper_v0.1.4.zip"
       },
       "preview": {
         "file": "greenkeeper_v012.png",
@@ -1073,8 +1073,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "6b56dc61fe47011e1edb8b1a98552994218bac1ad34a31870ec7a9755033a2cc",
+          "sha256": "2d770118537e1ab7a9b023d86df746d618093664ec8f1aaccdce289c9ac2f913",
           "previous": [
+            "6b56dc61fe47011e1edb8b1a98552994218bac1ad34a31870ec7a9755033a2cc",
             "34549db60d50807338b5dcbffe172c9613483c178fc68569be88d237ba5fde45",
             "375334959b0d32549038b57ec14722a92f18fd492f1eacdfa9f7a18ea38b8bb8",
             "7de9832ddcb0660ce1260524a029ef1e220211b4e72bc95e49452e1d02473973"
@@ -1124,8 +1125,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "a1aeb63995aa143a254903bc7dbb1a6fd32bdbdeec1b93204240e40d6df6632d",
+          "sha256": "636abec6a0c020166ad6c64572143e2d948f61be10aad8881f6feaaf9cc0033e",
           "previous": [
+            "a1aeb63995aa143a254903bc7dbb1a6fd32bdbdeec1b93204240e40d6df6632d",
             "ba8d073d2f61b00500a5f1c641044b79852460d04e101d87a68a6f75cf3161d1",
             "a3315a474b35da6044de44c02ebe49e4818c7f8a73b854221292ecbef38741a2"
           ]
@@ -1134,19 +1136,20 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "a4e45170ab918eb84c1b1ea9e76e3eafa5d5b7c1804128c1f76cc18f2b78eb82",
+          "sha256": "3e549319a317f80e7aaf20c6cc84b84321e2934f0f4ac725223e339f5e04c24e",
           "previous": [
+            "a4e45170ab918eb84c1b1ea9e76e3eafa5d5b7c1804128c1f76cc18f2b78eb82",
             "21855148ea0fe000d6f22fb77fd776992c09b07fb27314d68ee951afbecd5b9d",
             "134cc8ee37a86fa7c51c594e10dc7af18144d769394de8b6f06098fb8b29ccad"
           ]
         }
       ],
       "id": "greenkeeper",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Pflanze eine Eiche per Knopfdruck, gieße sie und beobachte ihr Wachstum. Ein einziges Baummodell wächst aus dem gepflanzten Setzling.",
-      "notes": "0.1.3: Eiche im Einzelspieler über das Fahrzeugdepot bestellen und aufrecht abstellen. F zum Pflanzen, F zum Gießen, bei feuchter Erde F für Status. Wurzelballen sinkt optisch 34 cm ein; Einzelspieler-Verankerung nach dem Pflanzen automatisch. Nach 45 Sekunden erneut gießen; insgesamt etwa 135 Sekunden Wachstum. Native visuelle Skalierung, Kollision bleibt auf Setzlinggröße. Mod Loader erforderlich; Gießen simuliert. Verankerung und Wachstum im Spiel noch zu testen.",
+      "notes": "0.1.4: Erste native Baumarten-Erkennung (nur lesender Test; schreibt Arten und Referenzgroessen ins Mod-Loader-Log). Originalbaummodelle werden noch nicht angezeigt. Eigener Setzling, F zum Pflanzen/Giessen/Status, automatische Verankerung und Wachstum bleiben wie in 0.1.3. Einzelspieler, Mod Loader erforderlich. Noch keine native Baumkollision oder echtes Wasser.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }
