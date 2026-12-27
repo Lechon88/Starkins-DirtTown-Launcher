@@ -58,8 +58,8 @@ def eye(p,x):
   r=(x+.055*math.cos(b),.28+.055*math.sin(b),0)
   taper(p,q,r,.009,.009,6,[(185,159,108)])
 frame=part("frame")
-taper(frame,(0,.11,0),(0,.32,0),.10,.045,10,[(104,78,50)])
-root=part("rootball",frame)
+
+root=part("oak_visual",frame)
 cluster(root,(0,.145,0),(.32,.147,.31),[(107,82,49),(128,99,62),(145,115,74),(88,68,46)],12)
 for i in range(9):
  a=i*math.tau/9
@@ -95,11 +95,13 @@ def oak(p,stage,h,rad):
   sz=spread*rng.uniform(.25,.42)
   at=add(levels[-1],(rng.uniform(-.30,.30)*spread,rng.uniform(-.09,.04)*h,rng.uniform(-.30,.30)*spread))
   cluster(p,at,(sz,sz*.78,sz*.91),greens,9)
-for i,(h,r) in enumerate([(1.35,.037),(2.55,.074),(4.15,.125),(6.1,.22)],1):oak(part("oak_"+str(i),frame),i,h,r)
+oak(root,2,1.35,.044)
 def mesh():
  vertices=[];indices=[];groups=[]
  for pid in range(len(parts)):
-  data=geom[pid];table={};start=len(vertices);i0=len(indices)
+  data=geom[pid]
+  if not data:continue
+  table={};start=len(vertices);i0=len(indices)
   for v in data:
    if v not in table:table[v]=len(vertices)-start;vertices.append(v)
    indices.append(table[v])
@@ -111,9 +113,9 @@ def mesh():
  buf+=struct.pack(f'<{len(indices)}I',*indices)
  (OUT/'oak.mesh').write_bytes(buf)
  print(len(parts),'parts',len(indices)//3,'triangles',len(buf),'bytes')
- assert len(parts)==6 and len(vertices)<100000
+ assert len(parts)==2 and len(groups)==1 and len(vertices)<100000
 mesh()
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.1.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.2.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)

@@ -21,5 +21,11 @@ int main(){
  put(cfg,0,(uintptr_t)oakName);put(cfg,8,uint64_t(strlen(oakName)));
  assert(oak_loaded((uintptr_t)registry.data()));
  put(cfg,8,uint64_t(2));assert(!oak_loaded((uintptr_t)registry.data()));
+ uint8_t item[128]{};float axes[3][4]={{1,0,0,0},{0,1,0,0},{0,0,1,0}};double pos[3]={5,10,7};memcpy(item,axes,sizeof axes);memcpy(item+0x40,pos,sizeof pos);
+ OakVisual v{1,tree_scale(1,135),{5,10,7}};
+ assert(tree_scale(0,135)==1&&tree_scale(1,45)==2&&tree_scale(1,90)==3&&v.scale==4);
+ assert(scale_draw(item,v));memcpy(axes,item,sizeof axes);memcpy(pos,item+0x40,sizeof pos);
+ assert(axes[0][0]==4&&axes[1][1]==4&&axes[2][2]==4&&std::abs(pos[1]-8.98)<.00001);
+ assert(!scale_draw(item,v)); // already scaled item must not be scaled again
  std::cout<<"PASS depot row: stock entries unchanged, duplicate and full-list guards, exact loaded oak identity\n";
 }

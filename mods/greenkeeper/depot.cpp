@@ -2,6 +2,9 @@
 #include <vector>
 #include <cstdint>
 #include <cstring>
+#include <cmath>
+#include <algorithm>
+#include <atomic>
 #include "modloader.h"
 namespace {
 constexpr char ID[]="starkins_greenkeeper_depot",BUILD[]="8bc760ee0dcf";
@@ -82,10 +85,90 @@ bool register_oak(bool solo,ULONGLONG now){
 }
 
 bool bytes(uintptr_t r,const unsigned char* expected,size_t n){unsigned char x[32]{};return n<=sizeof x&&copy(reinterpret_cast<uintptr_t>(api->game)+r,x,n)&&!memcmp(x,expected,n);}
+// A single visible mesh. Scale only its transient draw instance, preserving physics,
+// placement state and every other object. Roots stay at the same local soil level.
+struct OakVisual{uintptr_t object;float scale;double pos[3];};
+SRWLOCK visualLock=SRWLOCK_INIT;
+std::vector<OakVisual> visuals;
+std::atomic<bool> drawReported{false};
+bool oak_machine(uintptr_t object){
+ uintptr_t vt=0;char name[128]{};
+ if(!read(object,vt)||vt!=reinterpret_cast<uintptr_t>(api->game)+0x1f3f870||!api->MachineName(object,name,sizeof name))return false;
+ name[127]=0;const char* n=name;
+ if(!strncmp(n,"delivered_",10))n+=10;
+ constexpr size_t len=sizeof(oakId)-1;
+ if(strncmp(n,oakId,len))return false;
+ n+=len;if(!*n)return true;
+ if(*n++!='_'||!*n)return false;
+ while(*n>='0'&&*n<='9')++n;
+ return !*n;
+}
+float tree_scale(float planted,float age){
+ if(!std::isfinite(planted)||planted<.999f||!std::isfinite(age))return 1;
+ return 1+3.f*std::clamp(age/135.f,0.f,1.f);
+}
+bool age_values(uintptr_t m,float& planted,float& age){
+ uintptr_t cfg=0;List defs{},vals{};uint64_t total=0;
+ if(!read(m+0x1d70,cfg)||!cfg||!read(cfg+0xdb8,defs)||!defs.data||defs.count<3||defs.count>128||
+    defs.capacity<defs.count||!read(cfg+0xdd8,total)||total<3||total>512||!read(m+0x1e50,vals)||vals.count!=total||vals.capacity<total||!vals.data)return false;
+ int found=0;
+ for(uint64_t i=0;i<defs.count;i++){
+  struct Name{uintptr_t p;uint64_t len;};Name name{};int index=-1;uintptr_t def=defs.data+i*40;
+  if(!read(def,name)||!name.p||!name.len||name.len>20)continue;
+  char label[21]{};if(!copy(name.p,label,name.len))continue;
+  int which=!strcmp(label,"gk_planted")?1:!strcmp(label,"gk_age")?2:0;
+  if(!which)continue;
+  if((found&which)||!read(def+0x20,index)||index<0||uint64_t(index)>=total||!read(vals.data+index*4,which==1?planted:age))return false;
+  found|=which;
+ }
+ return found==3;
+}
+void collect_visuals(uintptr_t site){
+ std::vector<OakVisual> next;
+ List list{};
+ if(site&&read(site+0x15760,list)&&list.data&&list.count<=4096&&list.capacity>=list.count){
+  for(uint64_t i=0;i<list.count;i++){
+   uintptr_t m=0,record=0;float planted=0,age=0;OakVisual o{};
+   if(!read(list.data+8*i,m)||!oak_machine(m)||!age_values(m,planted,age))continue;
+   o.object=m;o.scale=tree_scale(planted,age);if(o.scale<=1.00001f)continue;
+   if(!read(m+0x1d80,record)||!record||!copy(record+0x60,o.pos,sizeof o.pos))continue;
+   if(!std::isfinite(o.pos[0])||!std::isfinite(o.pos[1])||!std::isfinite(o.pos[2]))continue;
+   next.push_back(o);
+  }
+ }
+ AcquireSRWLockExclusive(&visualLock);visuals.swap(next);ReleaseSRWLockExclusive(&visualLock);
+}
+bool scale_draw(uint8_t* item,const OakVisual& v){
+ if(!item||!std::isfinite(v.scale)||v.scale<=1||v.scale>4)return false;
+ float basis[3][4]{};double pos[3]{};
+ memcpy(basis,item,sizeof basis);memcpy(pos,item+0x40,sizeof pos);
+ double d2=0;
+ for(int k=0;k<3;k++){
+  if(!std::isfinite(pos[k]))return false;
+  d2+=std::pow(pos[k]-v.pos[k],2);
+  double norm=0;for(int j=0;j<3;j++){if(!std::isfinite(basis[k][j]))return false;norm+=basis[k][j]*basis[k][j];}
+  if(norm<.85||norm>1.15)return false;
+ }
+ // Only the tree's draw group at the root, never remote chain geometry.
+ if(d2>1.0)return false;
+ for(int k=0;k<3;k++)pos[k]-=basis[1][k]*.34*(v.scale-1);
+ for(int i=0;i<3;i++)for(int j=0;j<3;j++)basis[i][j]*=v.scale;
+ memcpy(item,basis,sizeof basis);memcpy(item+0x40,pos,sizeof pos);
+ return true;
+}
+void draw_item(uintptr_t object,uint8_t* item){
+ OakVisual v{};bool found=false;
+ AcquireSRWLockShared(&visualLock);
+ for(auto& o:visuals)if(o.object==object){v=o;found=true;break;}
+ ReleaseSRWLockShared(&visualLock);
+ if(found&&scale_draw(item,v)&&!drawReported.exchange(true))api->Log(ID,"GK growth draw active");
+}
 void frame(uintptr_t site){
- if(!site)return;
+ if(!site){collect_visuals(0);return;}
  int player=0;
- register_oak(api->Session(&player)==0,GetTickCount64());
+ const bool solo=api->Session(&player)==0;
+ register_oak(solo,GetTickCount64());
+ collect_visuals(solo?site:0);
 }
 }
 BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
@@ -97,7 +180,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
  const unsigned char catalogStart[]={0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xec,0x68,0x01,0,0};
  const unsigned char catalogFilter[]={0x48,0x8b,0x77,0x60,0x80,0xbe,0x10,0x05,0,0,0,0x75,0x23};
  catalogOk=bytes(CATALOG_FN,catalogStart,sizeof catalogStart)&&bytes(0x5839C0,catalogFilter,sizeof catalogFilter);
- if(catalogOk){int ok=api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&frame));api->Log(ID,"GK_OAK_DEPOT 0.1.1 READY frame=%d",ok);}
+ if(catalogOk){int ok=api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&frame));int draw=api->Subscribe(ID,ML_DRAW_ITEM,reinterpret_cast<void*>(&draw_item));api->Log(ID,"GK_OAK_DEPOT 0.1.2 READY frame=%d growth_draw=%d",ok,draw);}
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
 }
