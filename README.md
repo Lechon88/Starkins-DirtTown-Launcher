@@ -1,15 +1,15 @@
 # Starkins Dirt Town Launcher
 
-[Launcher 1.5.0 für Windows x64 herunterladen](https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.5.0/Starkins_DirtTown_Launcher_v1.5.0.exe) · [Aktive Installationen der letzten 30 Tage](https://starkins-dirttown-stats.lechon88.chatgpt.site)
+[Launcher 1.5.1 für Windows x64 herunterladen](https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.5.1/Starkins_DirtTown_Launcher_v1.5.1.exe) · [Aktive Installationen der letzten 30 Tage](https://starkins-dirttown-stats.lechon88.chatgpt.site)
 
-Die EXE enthält **Leitplanken 1.0.0**, **Sortierer 1.0.0** und die pausierte Testversion **GoldRush 0.10.0**. Die Modnamen im Spiel können abweichen. Für Windows 10/11 mit .NET Framework 4.8 und Dirt Town auf Steam, Build 27535554. Die EXE ist nicht digital signiert.
+Die EXE enthält **Leitplanken 1.0.1**, **Sortierer 1.0.0** und die pausierte Testversion **GoldRush 0.10.0**. Die Modnamen im Spiel können abweichen. Für Windows 10/11 mit .NET Framework 4.8 und Dirt Town auf Steam, Build 27535554. Die EXE ist nicht digital signiert.
 
 1. Dirt Town einmal über Steam öffnen und beenden.
 2. Die EXE starten. Bei älteren Launchern unter „Updates prüfen“ die Option „Launcher aktualisieren“ wählen.
 3. Beim ersten Start einen lokalen Anzeigenamen wählen. Den Namen und die freiwillige Teilnahme an der Statistik kannst du später oben rechts im Profil ändern.
 4. Unter „Einstellungen“ den Spielordner und das Dirt-Town-Profil prüfen. Die gewünschte Mod installieren und im Spiel unter MODS aktivieren. Windows kann für Änderungen im Steam-Ordner eine Bestätigung verlangen.
 
-Ab 1.5.0 prüft der Launcher vor dem Öffnen der Bibliothek auf neue Versionen. Wenn eine neuere Launcher-Version erkannt wurde, ist das Update erforderlich. Offline bleibt der letzte gültige Katalog verfügbar.
+Ab 1.5.1 prüft der Launcher vor dem Öffnen der Bibliothek auf neue Versionen. Wenn eine neuere Launcher-Version erkannt wurde, ist das Update erforderlich. Offline bleibt der letzte gültige Katalog verfügbar.
 
 ## Freiwillige Statistik
 
@@ -21,10 +21,8 @@ Der Anzeigename bleibt lokal. Bei Teilnahme überträgt der Launcher eine zufäl
 
 An der Baustellenstation nach **ROADGUARD** suchen. Zur Auswahl stehen 2, 4, 6 und 8 Meter lange Geraden sowie 30°, 45° und 90° in beiden Richtungen. An den beiden Kettenösen lässt sich jedes Teil mit der Maschine umsetzen.
 
-- **F6** verbindet oder trennt zwei abgelegte Enden. Zu Fuß danebenstellen und kurz warten. Die Enden dürfen höchstens 65 cm auseinander und 30 cm in der Höhe versetzt sein.
-- **F7** verankert die Leitplanke oder eine ganze Reihe und löst die Verankerung wieder.
-
-- **F9** schaltet die Einrast-Automatik um.
+- **F7** verankert oder löst die nächste einzelne Planke. Zu Fuß danebenstellen und kurz warten.
+- Kopplung und Automatik wurden entfernt. Nach dem Laden einer früher verbundenen Reihe jede Planke einzeln prüfen und bei Bedarf neu verankern. Host und Gäste müssen aktualisieren.
 
 Für die Übertragung eines Spielstands die gleichnamige Begleitdatei mit der Endung `.starkins-roadguard` mitnehmen.
 

@@ -1,30 +1,30 @@
 {
   "schema": 1,
-  "revision": 61,
+  "revision": 62,
   "launcher": {
-    "version": "1.5.0",
+    "version": "1.5.1",
     "asset": {
-      "file": "Starkins_DirtTown_Launcher_v1.5.0.exe",
-      "bytes": 8162816,
-      "sha256": "067573a11c57e7b140d805dfc3454d4cd6c41dc6a6aba3a6136f3217f4b77579",
-      "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.5.0/Starkins_DirtTown_Launcher_v1.5.0.exe"
+      "file": "Starkins_DirtTown_Launcher_v1.5.1.exe",
+      "bytes": 8070656,
+      "sha256": "9bb2361c80e8de49dde61c468f75c0502ffc55f0f4242b4cd32fb0cab20c68c8",
+      "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.5.1/Starkins_DirtTown_Launcher_v1.5.1.exe"
     }
   },
   "mods": [
     {
       "id": "roadguard",
       "name": "Leitplanken",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "STRASSENBAU",
-      "description": "13 Leitplanken für deine Baustelle. Kombiniere gerade Abschnitte von 2 bis 8 m mit sechs Kurven, Doppelplanke und Endstücken.",
-      "notes": "WICHTIG: Betonwände, Pfosten, Absperrungen und Hebetraversen vor dem Update ins Depot schicken und speichern. Diese vier Teile sind entfernt. F6 koppelt, F7 verankert, F9 Einrast-Automatik. Depot-Grundlimit 64 für alle Anbaugeräte. Alle Spieler aktualisieren.",
+      "description": "13 einzelne Leitplanken für deine Baustelle. Gerade Stücke von 2 bis 8 m, sechs Kurven, Doppelplanke und beide Endstücke.",
+      "notes": "F7 verankert oder löst die nächste Planke. Kopplung und Automatik entfernt. Nach dem Laden einer alten Reihe jede Planke einzeln prüfen und bei Bedarf neu verankern. Depotlimit 64. Host und Gäste müssen aktualisieren.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v0.3.4.zip",
-        "bytes": 2247306,
-        "sha256": "a046e588309f0c0ba51ace5803a8f5ad25601fd71cc8812d85f413fbfd82555e",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v0.3.4/Starkins_RoadGuard_v0.3.4.zip"
+        "file": "Starkins_RoadGuard_v1.0.1.zip",
+        "bytes": 2153882,
+        "sha256": "7ecfbd3473fb29db0e8f8c4f82c72f1a3621dce0964afe96f7ac36b4b5797181",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v1.0.1/Starkins_RoadGuard_v1.0.1.zip"
       },
       "checks": [
         {
@@ -293,8 +293,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/mod.toml",
           "entry": "starkins_roadguard_anchor/mod.toml",
-          "sha256": "7be51f92cac5cbbba83afd31ab56016a13de2e3d34b2733c237bfa7cb8be2c16",
+          "sha256": "0d82a8879341debe8a7e76b3cc6f208286adeab738dc800210d114a57889472f",
           "previous": [
+            "7be51f92cac5cbbba83afd31ab56016a13de2e3d34b2733c237bfa7cb8be2c16",
             "f3b151697eca389585f6936a6dc4dace3eeb058b9b40e8f342eaf5a12d5605b9",
             "0d911900cbaf64d8000b869951882acc3bcc23c599399840474dea5f27729f9b",
             "6c0622c31f82ec49bcce2ef67d8af228310416395a55c8cc5be882b69adbb3bc",
@@ -311,8 +312,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
           "entry": "starkins_roadguard_anchor/starkins_roadguard_anchor.dll",
-          "sha256": "ed0d21280402357119e7f141bfa258a5dabeba6e88ef7fc4df1f99c9c3871231",
+          "sha256": "334ee867ee5b7e7c051f5c85693d8904ae7921809331a36f5dce359001b6f267",
           "previous": [
+            "ed0d21280402357119e7f141bfa258a5dabeba6e88ef7fc4df1f99c9c3871231",
             "c0bc5e95700e94e7a12570c5f6bf7afec4331f494c161856f7c94f18cd648d7c",
             "3ec9b7bcbeb0df271ff86b633957357dd38a3c703becad449959baa2b06cee0a",
             "9053a6a06067707495505bca6a5a8b62565148d57170cd67906b6dcd02fe4b03",
