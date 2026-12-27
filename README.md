@@ -1,19 +1,10 @@
-# Starkins Dirt Town Launcher
+# Starkins · Dirt Town
 
-[Launcher 1.5.1 für Windows x64 herunterladen](https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.5.1/Starkins_DirtTown_Launcher_v1.5.1.exe) · [Aktive Installationen der letzten 30 Tage](https://starkins-dirttown-stats.lechon88.chatgpt.site)
+[Starkins Launcher herunterladen](https://raw.githubusercontent.com/Lechon88/Starkins-Launcher/main/packages/2.0.0/Starkins_Launcher_v2.0.0.exe) · [Zum Launcher-Repository](https://github.com/Lechon88/Starkins-Launcher)
 
-Die EXE enthält **Leitplanken 1.0.1**, **Sortierer 1.0.0** und die pausierte Testversion **GoldRush 0.10.0**. Die Modnamen im Spiel können abweichen. Für Windows 10/11 mit .NET Framework 4.8 und Dirt Town auf Steam, Build 27535554. Die EXE ist nicht digital signiert.
+Hier liegen das Dirt-Town-Modul und der Mod-Katalog. Im Starkins Launcher **Dirt Town → Laden und öffnen** wählen. Das Modul enthält **Leitplanken 1.0.1**, **Sortierer 1.0.0** und die pausierte Testversion **GoldRush 0.10.0**. Die Modnamen im Spiel können abweichen. Unterstützt wird Dirt Town auf Steam, Build 27535554.
 
-1. Dirt Town einmal über Steam öffnen und beenden.
-2. Die EXE starten. Bei älteren Launchern unter „Updates prüfen“ die Option „Launcher aktualisieren“ wählen.
-3. Beim ersten Start einen lokalen Anzeigenamen wählen. Den Namen und die freiwillige Teilnahme an der Statistik kannst du später oben rechts im Profil ändern.
-4. Unter „Einstellungen“ den Spielordner und das Dirt-Town-Profil prüfen. Die gewünschte Mod installieren und im Spiel unter MODS aktivieren. Windows kann für Änderungen im Steam-Ordner eine Bestätigung verlangen.
-
-Ab 1.5.1 prüft der Launcher vor dem Öffnen der Bibliothek auf neue Versionen. Wenn eine neuere Launcher-Version erkannt wurde, ist das Update erforderlich. Offline bleibt der letzte gültige Katalog verfügbar.
-
-## Freiwillige Statistik
-
-Der Anzeigename bleibt lokal. Bei Teilnahme überträgt der Launcher eine zufällige Installationskennung über HTTPS an die Statistikseite. Dort werden der Hash der Kennung und der letzte Meldezeitpunkt gespeichert. Öffentlich sichtbar ist die Gesamtzahl der teilnehmenden Installationen der letzten 30 Tage. Nach dem Ausschalten werden keine weiteren Meldungen gesendet. Einträge, die älter als 30 Tage sind, werden bei der nächsten Meldung entfernt.
+Dirt Town einmal über Steam öffnen und beenden. Im Modul unter **Einstellungen** Spielordner und Profil prüfen. Mods installieren und im Spiel unter MODS aktivieren. Windows kann für Änderungen im Steam-Ordner eine Bestätigung verlangen.
 
 ## Leitplanken (RoadGuard)
 
@@ -32,7 +23,7 @@ Die mobile Siebanlage ist weiterhin separat verfügbar. Das gelbe Förderband tr
 
 ## Updates veröffentlichen
 
-Der Launcher liest die Datei `catalog.json` aus dem Hauptbranch `main`. Er überprüft Dateigröße und SHA-256 der Pakete und die Prüfsummen der einzelnen Mod-Dateien. Beim Start und über „Updates prüfen“ wird der Katalog neu geladen. Ohne Verbindung funktionieren die eingebetteten und bereits heruntergeladenen Pakete weiter.
+Das Dirt-Town-Modul liest die Datei `catalog.json` aus dem Hauptbranch `main`. Er überprüft Dateigröße und SHA-256 der Pakete und die Prüfsummen der einzelnen Mod-Dateien. Beim Öffnen des Moduls und über „Updates prüfen“ wird der Katalog neu geladen. Ohne Verbindung funktionieren die eingebetteten und bereits heruntergeladenen Pakete weiter.
 
 So veröffentlichst du ein Mod-Update
 
@@ -51,12 +42,10 @@ So veröffentlichst du ein Mod-Update
 
 Ein Paket kann auch als GitHub Release Asset veröffentlicht werden. Der Katalog akzeptiert HTTPS-URLs für Release-Dateien genau dieses Repositories sowie die versionierten Dateien unter `main/packages/`.
 
-### Launcher selbst aktualisieren
+## Dirt-Town-Modul aktualisieren
 
-Vor der Freigabe den GitHub-Release und seinen SHA-256-Wert prüfen. Erst dann in `catalog.json` die Launcher-Version, den Asset-Eintrag und die Katalogrevision aktualisieren. Ab 1.1.0 ersetzt der Launcher nach Auswahl von „Launcher aktualisieren“ die bisherige EXE im Benutzerprofil und startet neu.
+Die aktuellen Quellen liegen in `module/`. Im Modulordner zuerst `./Resources.ps1` ausführen. Das Skript liest die Bilder und die gebündelten Pakete aus der geprüften Erstversion. Danach mit `./build.ps1` kompilieren. Bei einer neuen Version Dateiversion, Build und Manifest anpassen, die EXE in einen neuen Versionsordner unter `packages/` legen und `project.json` mit Version, Downloadlink, Größe und SHA-256 aktualisieren. Ältere Downloads erhalten.
 
-## Ältere Build-Werkzeuge
+Bei reinen Mod-Updates genügt der Mod-Katalog mit den neuen Paketen. Das Feld `launcher` in `catalog.json` dient dem Umstieg von 1.x auf 2.0.0 und bleibt erhalten. Der Hauptlauncher erhält seine Updates aus seinem eigenen Repository. Die alten Werkzeuge im Stammverzeichnis gehören zum früheren Launcher.
 
-`src/`, `Build.ps1` und `Publish-Mod.ps1` im Hauptverzeichnis gehören zum ursprünglichen Launcher mit separaten Setups. Die aktuelle Windows-Version ist oben direkt verlinkt.
-
-Mod-Pakete enthalten die Lizenztexte des jeweiligen Loaders. Dirt Town selbst ist nicht Bestandteil des Repositories. Der Launcher ist ein eigenständiges Community-Projekt von Starkins.
+Mod-Pakete enthalten die Lizenztexte des jeweiligen Loaders. Dirt Town selbst ist nicht Bestandteil des Repositories.
