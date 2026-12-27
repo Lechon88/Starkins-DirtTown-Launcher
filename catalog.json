@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "revision": 60,
+  "revision": 61,
   "launcher": {
-    "version": "1.4.0",
+    "version": "1.5.0",
     "asset": {
-      "file": "Starkins_DirtTown_Launcher_v1.4.0.exe",
-      "bytes": 5769216,
-      "sha256": "a8ddcd741a43285dd142ea43dba2cfcfd0fac3509f48332037c15ff5d80d0815",
-      "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.4.0/Starkins_DirtTown_Launcher_v1.4.0.exe"
+      "file": "Starkins_DirtTown_Launcher_v1.5.0.exe",
+      "bytes": 8162816,
+      "sha256": "067573a11c57e7b140d805dfc3454d4cd6c41dc6a6aba3a6136f3217f4b77579",
+      "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/launcher/1.5.0/Starkins_DirtTown_Launcher_v1.5.0.exe"
     }
   },
   "mods": [
@@ -16,8 +16,8 @@
       "name": "Leitplanken",
       "version": "1.0.0",
       "category": "STRASSENBAU",
-      "description": "13 Leitplanken-Bauteile: Geraden 2/4/6/8 m, sechs Kurven, Doppelplanke und beide Endstuecke.",
-      "notes": "WICHTIG: Betonwaende, Pfosten, Absperrungen und Hebetraversen vor dem Update ins Depot schicken und speichern. Diese vier Teile sind entfernt. F6 koppelt, F7 verankert, F9 Einrast-Automatik. Depot-Grundlimit 64 fuer alle Anbaugeraete. Alle Spieler aktualisieren.",
+      "description": "13 Leitplanken für deine Baustelle. Kombiniere gerade Abschnitte von 2 bis 8 m mit sechs Kurven, Doppelplanke und Endstücken.",
+      "notes": "WICHTIG: Betonwände, Pfosten, Absperrungen und Hebetraversen vor dem Update ins Depot schicken und speichern. Diese vier Teile sind entfernt. F6 koppelt, F7 verankert, F9 Einrast-Automatik. Depot-Grundlimit 64 für alle Anbaugeräte. Alle Spieler aktualisieren.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
