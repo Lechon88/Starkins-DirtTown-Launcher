@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 53,
+  "revision": 54,
   "launcher": {
     "version": "1.4.0",
     "asset": {
@@ -537,38 +537,41 @@
     {
       "id": "goldworks",
       "name": "GoldWorks",
-      "version": "0.6.4",
+      "version": "0.7.0",
       "category": "GOLDW\u00c4SCHE \u00b7 TEST",
-      "description": "GoldWorks: stationaere rote Trommel XL mit vier Kettenoesen, langem Restmaterialband, entnehmbaren Waschmatten, tragbarem Eimer, Feinwaschtisch und Goldglas. Alte Raupenanlage und Anhaenger bleiben kompatibel.",
-      "notes": "0.6.4: Native Wasser-Simulation wird bei schlafenden Kacheln automatisch aktiviert. Echte Sperren bleiben erhalten. Mengengetreuer Transfer, zwei native Schlaeuche (30 m), Ansaugende ins Wasser, Druckende frei am Boden oder an Station. Pumpe Alt+G EIN/AUS, bis 40 L/s. Station wartet ohne Wasser. Einzelspieler, Extended Luau, Hose Lab deaktivieren. Nach Neustart alte Schlaeuche neu von der Rolle auslegen. Spielstand sichern. Ingame noch pruefen.",
+      "description": "Goldw\u00e4sche von der ersten Schaufel bis zum Glas. Versorge die rote Station XL mit zwei Schl\u00e4uchen und einer Pumpe, sp\u00fcle die gr\u00fcnen Matten im Eimer aus und gewinne Feingold am Waschtisch. Anh\u00e4nger und Raupenanlage bleiben enthalten.",
+      "notes": "0.7.0 \u2013 Alle zehn Modelle \u00fcberarbeitet. Bewegte Wasser- und Erdspuren, sichtbare Goldstufen, senkrechte Mattenw\u00e4sche, Kippbewegung und Fortschrittsanzeige am Tisch. Leichtere Schlauchrolle, farbige Anschl\u00fcsse und pr\u00e4zisere Pumpenhinweise. Alt+G am jeweiligen Ger\u00e4t. Spielstand sichern. Einzelspieler mit Extended Luau, Hose Lab aus. Alte Schl\u00e4uche bei Bedarf neu auslegen. Im Spiel noch zu pr\u00fcfen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_GoldWorks_v0.6.4.zip",
-        "bytes": 2431096,
-        "sha256": "4b6c095568cd8dd791cae32fe86bcea41b4e34ca5e5020fdbdb1bd3ed9ac0dcf",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.6.4/Starkins_GoldWorks_v0.6.4.zip"
+        "file": "Starkins_GoldWorks_v0.7.0.zip",
+        "bytes": 2475144,
+        "sha256": "cfe7684a1fd304e41d791b43cbf000208825cf0712309c84fa6b25acd7cf3a71",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/goldworks/v0.7.0/Starkins_GoldWorks_v0.7.0.zip"
       },
       "preview": {
-        "file": "goldworks-0.4.0.png",
-        "bytes": 230898,
-        "sha256": "e8abc059ca181fba67b48aed6d8a4e9507505521ac947e8c329206b6d8c70742",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/goldworks-0.4.0.png"
+        "file": "goldworks-0.7.0.png",
+        "bytes": 294542,
+        "sha256": "a6ba7789f31bd4bd20c0fcca7d385c74c1afdd2931bbd9263e0740637259372a",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/goldworks-0.7.0.png"
       },
       "checks": [
         {
           "scope": "profile",
           "path": "mods/starkins_goldworks/gold_render.luau",
           "entry": "starkins_goldworks/gold_render.luau",
-          "sha256": "861bbfb09bf36350d1cfadd86476bcd5db24a5bf5c3f3d2290844aba42579b31",
-          "previous": []
+          "sha256": "327b841872e3c50c9bec2bba2c97351bf90c0be06de6c8503cf72a805c76c0b4",
+          "previous": [
+            "861bbfb09bf36350d1cfadd86476bcd5db24a5bf5c3f3d2290844aba42579b31"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_goldworks/jar.mesh",
           "entry": "starkins_goldworks/jar.mesh",
-          "sha256": "823027965764d059c8998aed6eb6a28084b3ac752ae7d8157c7adb13af41b872",
+          "sha256": "c2c84dc23471be92406292b4bb82ee6570653d36cb940f6f901c8514a0af5b5e",
           "previous": [
+            "823027965764d059c8998aed6eb6a28084b3ac752ae7d8157c7adb13af41b872",
             "2f960ef495419c818ca8e7473df7160df2e374ee0cbdce604152d488b1360889"
           ]
         },
@@ -593,8 +596,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mod.toml",
           "entry": "starkins_goldworks/mod.toml",
-          "sha256": "b36668701e82dbb6a9ad7653c04bb7f54d63bfe04489e1289881cfe96b6c57cf",
+          "sha256": "d92bd4a8d8eee6f57a232ac943f6bac90d42cce3ecfb2db45979f82548ae529c",
           "previous": [
+            "b36668701e82dbb6a9ad7653c04bb7f54d63bfe04489e1289881cfe96b6c57cf",
             "94cf700407ca46d6202f175ab44c90db61422d7ac76172428aa516ae383e38c8",
             "49da59a8303c840fac8dcfed7d14b1be00561f73bedd462e3352a8331f7e45a0",
             "b7b416b8d12c44889c9fb3446f2f691041ab9f1fde5f8d3b52636ce1e52f3c7b",
@@ -617,8 +621,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/wash.mesh",
           "entry": "starkins_goldworks/wash.mesh",
-          "sha256": "773896c67ca1909dd6c009e8bb8acf29d8d9c23eb524d166e4037e35c16ef093",
+          "sha256": "87cb8c848dca85fe6f8564dd91a53a946b4f0b946ece9fed88c0873f2965e89c",
           "previous": [
+            "773896c67ca1909dd6c009e8bb8acf29d8d9c23eb524d166e4037e35c16ef093",
             "ea2fac7d8fd137b1b478159e461296b6fc8b3666bb640726b1358d1bf33529dd"
           ]
         },
@@ -656,8 +661,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/mod.toml",
           "entry": "starkins_goldworks_native/mod.toml",
-          "sha256": "ded03ef5ee796a02311c927e44767859a99e655bda7b5e9593b83d063d48c320",
+          "sha256": "b6a1f91111c395b5737d803b3a294c86743607251385a4b7e12087c2bd6ef6e8",
           "previous": [
+            "ded03ef5ee796a02311c927e44767859a99e655bda7b5e9593b83d063d48c320",
             "098650e894f788c3f5e144a3474bfc3f347df69737a82c3116cd3e7177264019",
             "4e872caf7cb4103af2a26eef443f2000cc3317744302c6500d613f9295b06db0",
             "97e83f624312b3be27c5a59b612c626c1114493013ba0964036c1aad58d686c1",
@@ -680,8 +686,9 @@
           "scope": "game",
           "path": "mods/starkins_goldworks_native/starkins_goldworks_native.dll",
           "entry": "starkins_goldworks_native/starkins_goldworks_native.dll",
-          "sha256": "e2d6a1659c32bbbb9be81547ee8089477c3eb997f9bccc10cf5c297b1e28366a",
+          "sha256": "51e1dbff69212cc9a2bdac5f56902fc4b4f8889396e3105c2188ca85d99a203d",
           "previous": [
+            "e2d6a1659c32bbbb9be81547ee8089477c3eb997f9bccc10cf5c297b1e28366a",
             "98b8f0eb3d9d9fe9a736188f371022d7803d3c46f55dcb318b23bb78e01c3425",
             "84756a40559f593be9c9d82a2c6c2837773ef0351b8b304ce06b89ec8508ddae",
             "bc459e830abba44892b0aa80cfcc4702e86b2434078a19efa9701341472b0597",
@@ -711,8 +718,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/wash_render.luau",
           "entry": "starkins_goldworks/wash_render.luau",
-          "sha256": "136a268f4c8ceb53fa1cd48bf30202e3f7c9068244cb09a6aeee9934704446af",
-          "previous": []
+          "sha256": "3a9810c7b3bf89e7840d61508c2ccbe3aa74dde7370c62844bd352725617311f",
+          "previous": [
+            "136a268f4c8ceb53fa1cd48bf30202e3f7c9068244cb09a6aeee9934704446af"
+          ]
         },
         {
           "scope": "profile",
@@ -735,8 +744,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/trommel.mesh",
           "entry": "starkins_goldworks/trommel.mesh",
-          "sha256": "b1a0170aa8afd1d316b8e0dd1eb62e3cdaa6ad1e4f9a6530c00c133bc8f82243",
-          "previous": []
+          "sha256": "72c0d4e7d89923ab574e7512d7970de35547c7ddc0d43fc7ca0c1dbdd1deba22",
+          "previous": [
+            "b1a0170aa8afd1d316b8e0dd1eb62e3cdaa6ad1e4f9a6530c00c133bc8f82243"
+          ]
         },
         {
           "scope": "profile",
@@ -749,8 +760,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/trommel_step.luau",
           "entry": "starkins_goldworks/trommel_step.luau",
-          "sha256": "f9435f00960fd94a4a02c0b7a920b49b9aa49f28cf386c72f083baa2ee7f78d3",
+          "sha256": "e4f9a8ca0fa130b1fe2033eeba8bed31c0e3bc26755630c5c1da6ee40b728bb6",
           "previous": [
+            "f9435f00960fd94a4a02c0b7a920b49b9aa49f28cf386c72f083baa2ee7f78d3",
             "3df0609edfb779910befbb663d37ce3f53c2c3ac260021196d800fee2affc1c8"
           ]
         },
@@ -758,8 +770,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/trommel_render.luau",
           "entry": "starkins_goldworks/trommel_render.luau",
-          "sha256": "27e192a29502c5b3cdc6c85ca2735264690d9b22da777e9596234d6f86664ee9",
+          "sha256": "788db01bef2f5dd1b18b83f89bc276b06e02c368be303d13cc0b467739db5a45",
           "previous": [
+            "27e192a29502c5b3cdc6c85ca2735264690d9b22da777e9596234d6f86664ee9",
             "45741e9a404c2c52ca420907becdd4e2ab14940173aff7a9e3ce510a53f51a6b"
           ]
         },
@@ -767,8 +780,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/bucket.mesh",
           "entry": "starkins_goldworks/bucket.mesh",
-          "sha256": "3eae62db1e9049ef9ea037541c0cc6f0a0c05083c3a0691031d6d97fae27f87f",
-          "previous": []
+          "sha256": "49b555bb450c4ee9971d82a69ab4d13ba233fa25ccc4a72f0ec9d4da6bcc83f7",
+          "previous": [
+            "3eae62db1e9049ef9ea037541c0cc6f0a0c05083c3a0691031d6d97fae27f87f"
+          ]
         },
         {
           "scope": "profile",
@@ -781,8 +796,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/bucket_render.luau",
           "entry": "starkins_goldworks/bucket_render.luau",
-          "sha256": "6ec7728e75acd1363fc2f13f6a0acb6709d4c5938399d105abf3d8933ef83bc9",
+          "sha256": "aee5317e0e2c2e3b5bc3be0a6fb7650d11136fc71ed26b5d365c7ad068397057",
           "previous": [
+            "6ec7728e75acd1363fc2f13f6a0acb6709d4c5938399d105abf3d8933ef83bc9",
             "c6cdf0a9beb7996e0db2673cd443ce603b81140d80ebfe8f6d95303fe16802cf"
           ]
         },
@@ -790,8 +806,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/glass.mesh",
           "entry": "starkins_goldworks/glass.mesh",
-          "sha256": "67ec881578ec719fa8cff8e02a71c510b51bc3df8e4f2a84c50a9c379d9287ba",
-          "previous": []
+          "sha256": "1cce4a4b68db68639c0674f133506f3636ef2aba3372c7da9853f4b68729e7a7",
+          "previous": [
+            "67ec881578ec719fa8cff8e02a71c510b51bc3df8e4f2a84c50a9c379d9287ba"
+          ]
         },
         {
           "scope": "profile",
@@ -804,8 +822,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/glass_render.luau",
           "entry": "starkins_goldworks/glass_render.luau",
-          "sha256": "2304c6764a1b7fb0438a8a5cc1c3e6596a12fb5346f29fae42e6a3a89fdbc49a",
+          "sha256": "327b841872e3c50c9bec2bba2c97351bf90c0be06de6c8503cf72a805c76c0b4",
           "previous": [
+            "2304c6764a1b7fb0438a8a5cc1c3e6596a12fb5346f29fae42e6a3a89fdbc49a",
             "94b358a523c4d5b8ec45c68e3541cd2878694ecb5a5311e0f755e5e03eac4fdb"
           ]
         },
@@ -813,8 +832,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mat.mesh",
           "entry": "starkins_goldworks/mat.mesh",
-          "sha256": "369dbc557a1ea3285278103e1dd33813f5881fa272156635ac8557f2e5eed9cb",
+          "sha256": "48e421a2df7dbe04c612aed8c0a4825894e058210fecb86d7dc0cd884a8dd59e",
           "previous": [
+            "369dbc557a1ea3285278103e1dd33813f5881fa272156635ac8557f2e5eed9cb",
             "94fd0250499fe2ae5e522fca0c242aaddeef89f619c1c88b2b3fb333a1480d90",
             "60333b0dc21816aa312bfba50171a8d4deb2f9c9828503af2b2badcbb0618e84"
           ]
@@ -830,8 +850,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/mat_render.luau",
           "entry": "starkins_goldworks/mat_render.luau",
-          "sha256": "99cc390899e9aa56450a8012dee48c83c767d7bb706945725b1ca6476d47240a",
+          "sha256": "a36dbca5857456d3a027a1779d847a84e7ef28d1e93d60b27061262bb425aec1",
           "previous": [
+            "99cc390899e9aa56450a8012dee48c83c767d7bb706945725b1ca6476d47240a",
             "a58b2dc3128b006bf4be917acd1b22372fc294ff0c978ce1eabdbcf2a362b12c",
             "63756a35d91ea7c81ca1d6f7ea9f7bd60490402410a5b3b9516592f178c1db1f"
           ]
@@ -840,8 +861,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/table.mesh",
           "entry": "starkins_goldworks/table.mesh",
-          "sha256": "e8c063bfaf2e210d2580dffc7319e989b1e44a5dd620b51ebeb7a077f6dd94ac",
-          "previous": []
+          "sha256": "4c1bc87125a2a3e7ec0a688c21273d37cf7613fc3ab40158bd3be0ecb4f47308",
+          "previous": [
+            "e8c063bfaf2e210d2580dffc7319e989b1e44a5dd620b51ebeb7a077f6dd94ac"
+          ]
         },
         {
           "scope": "profile",
@@ -854,8 +877,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/table_render.luau",
           "entry": "starkins_goldworks/table_render.luau",
-          "sha256": "cc1f17efd4051257986637bf0f5f28feada09afc1a727becf18378c1b14be858",
+          "sha256": "08dcca3bc84866994f4db760930dccb93d22d630a1fa11747b2321d7f107f287",
           "previous": [
+            "cc1f17efd4051257986637bf0f5f28feada09afc1a727becf18378c1b14be858",
             "cfb192a870838c9ee68207e5172b73c04f359da94ced85a72f4d74bc2d4173a8"
           ]
         },
@@ -877,8 +901,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/station.mesh",
           "entry": "starkins_goldworks/station.mesh",
-          "sha256": "da3adf4fb0b3f6b85184a4dd6cd062cdd177bf22640ca147b2f35adaafc30e26",
-          "previous": []
+          "sha256": "bf0db4c72c4342450b62311e59da7f8354faad5845a7dd72613a24e8b4c41498",
+          "previous": [
+            "da3adf4fb0b3f6b85184a4dd6cd062cdd177bf22640ca147b2f35adaafc30e26"
+          ]
         },
         {
           "scope": "profile",
@@ -901,8 +927,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/station_step.luau",
           "entry": "starkins_goldworks/station_step.luau",
-          "sha256": "b4729e157293843b5f480248e3be83784e152c6b8671044c473a09d2d00449c8",
+          "sha256": "27f6f93b6858cee9bde26924c4badbcb1d4e2cd4eaacc74be8fc23b2833bb803",
           "previous": [
+            "b4729e157293843b5f480248e3be83784e152c6b8671044c473a09d2d00449c8",
             "9e3f3572f3d93594d65a7be53195b3090c7544ea093250666c2843be65d39093"
           ]
         },
@@ -910,8 +937,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/pump.mesh",
           "entry": "starkins_goldworks/pump.mesh",
-          "sha256": "94bc1196c9a8ceb812dc98ceb4e7423ea42c842a7f166e20d22a80124ccc523b",
-          "previous": []
+          "sha256": "575bd1536203b1dc167d6b1b6d2aeef405047bdd19bed9f906fa03e2a7d3519b",
+          "previous": [
+            "94bc1196c9a8ceb812dc98ceb4e7423ea42c842a7f166e20d22a80124ccc523b"
+          ]
         },
         {
           "scope": "profile",
@@ -926,8 +955,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/pump_render.luau",
           "entry": "starkins_goldworks/pump_render.luau",
-          "sha256": "50639758dd40752b055909c9d4e5723ac0726a92a928bd05e248c78742b69071",
-          "previous": []
+          "sha256": "dea9d26e8fde0ee833e7127e1ab1c26edbad047e3bdef94d254c2b2c580089d1",
+          "previous": [
+            "50639758dd40752b055909c9d4e5723ac0726a92a928bd05e248c78742b69071"
+          ]
         },
         {
           "scope": "profile",
@@ -940,8 +971,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel.mesh",
           "entry": "starkins_goldworks/reel.mesh",
-          "sha256": "17a0f6981836545b28bc2185eb23f897e65704fdd50baebde32f73dc65644aec",
+          "sha256": "001b301c4d4e8d9cd433ef036fed325a382799035953a667e470f9739682f724",
           "previous": [
+            "17a0f6981836545b28bc2185eb23f897e65704fdd50baebde32f73dc65644aec",
             "359c0de472f6a107ed486066445e551346cee6491c64bef9044aecd477c314bc",
             "55c63c6320e160983ab7a270b044eae0d1efa15815aba491e3147fb2e38c37f4",
             "40ac8783c95ea7146a73f110339a4f8a769a9c4ded33c26f9ac281e2cdfb2f1b",
@@ -962,8 +994,9 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/reel_render.luau",
           "entry": "starkins_goldworks/reel_render.luau",
-          "sha256": "8888d1c569a6af7f9f79726dc87a9802563cbcb0486e5a3b4bc9f701de00cce7",
+          "sha256": "0c87022c6b829ffbc02b0baff2b89ae15b2a0edfb5a0d0c0fdae5728251e410e",
           "previous": [
+            "8888d1c569a6af7f9f79726dc87a9802563cbcb0486e5a3b4bc9f701de00cce7",
             "ac92d5a904f704641c0be8c68c49e6d2d88d4ce4b01c40e8e1119338faf9656e",
             "d8044cd2ee196ae7cc9600a9e83d6ba8498ed7ad881d3a38f8b706b0f5cd00fd",
             "b2b64ea885fbaf8ef208d97d27ad050074cef9181658a236aa74a297c511d5fd"
@@ -980,8 +1013,10 @@
           "scope": "profile",
           "path": "mods/starkins_goldworks/station_render.luau",
           "entry": "starkins_goldworks/station_render.luau",
-          "sha256": "5bbcd8b090453aba7e6ddfa81855d064fd58924068f797dd69145a9ca953f659",
-          "previous": []
+          "sha256": "417c54516a6c08a24f7badb6baa6bf32c2e7f0b06d4c781aece2227b40f559fb",
+          "previous": [
+            "5bbcd8b090453aba7e6ddfa81855d064fd58924068f797dd69145a9ca953f659"
+          ]
         }
       ]
     },
