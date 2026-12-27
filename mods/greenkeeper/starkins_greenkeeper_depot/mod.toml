@@ -1,7 +1,12 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.1.4"
+version = "0.1.5"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 events = ["frame", "draw_item", "tick"]
-description = "Oak depot, automatic world anchoring, visual growth and read-only native tree registry discovery."
+description = "Oak depot, automatic world anchoring, visual growth and experimental native tree creation."
+
+[[setting]]
+name = "native_tree_test"
+default = "Alt+T"
+help = "Solo test: spawn one small native oak near a planted GreenKeeper tree, on clear ground."

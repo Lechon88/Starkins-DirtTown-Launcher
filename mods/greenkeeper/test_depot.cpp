@@ -43,7 +43,7 @@ int main(){
  remove_for_body(p,1);assert(removes==1&&anchors.empty());
  put(body,0x2c,float(0));put(body,0x20,float(1));assert(!anchor_one(p,a));
  put(body,0x80,uint32_t(3));assert(!root_body((uintptr_t)machine.data(),p,a));
- std::vector<uint8_t> site(NATIVE_SPECIES+sizeof(List)),species(SPECIES_STRIDE*2);
+ std::vector<uint8_t> site(NATIVE_STANDING+sizeof(List)),species(SPECIES_STRIDE*2);
  const char nameA[]="oak_test",nameB[]="pine_test";
  put(site,NATIVE_SPECIES,List{(uintptr_t)species.data(),2,2});
  put(species,0,(uintptr_t)nameA);put(species,8,uint64_t(strlen(nameA)));put(species,0x24,float(12));
@@ -53,6 +53,20 @@ int main(){
  put(species,SPECIES_STRIDE+0x24,float(-1));assert(!inspect_species((uintptr_t)site.data(),stock)&&stock.empty());
  put(species,SPECIES_STRIDE+0x24,float(18));put(site,NATIVE_SPECIES,List{(uintptr_t)species.data(),999,999});
  assert(!inspect_species((uintptr_t)site.data(),stock)&&stock.empty());
+ // Native creation request and exact postcondition. No actual game is called.
+ const auto request=make_native_request(2,31.f,44.f,16.f);
+ assert(request.species==2&&std::abs(request.scale-.125f)<.00001f&&request.unused==-1&&request.seed&&request.rotation[3]==1);
+ std::vector<uint8_t> live(TREE_STRIDE*2);
+ put(site,NATIVE_STANDING,List{(uintptr_t)live.data(),2,2});
+ put(live,TREE_STRIDE,request.species);put(live,TREE_STRIDE+4,request.scale);put(live,TREE_STRIDE+8,request.seed);
+ put(live,TREE_STRIDE+0xc0,double(request.x));put(live,TREE_STRIDE+0xc8,double(3));put(live,TREE_STRIDE+0xd0,double(request.z));
+ put(live,TREE_STRIDE+0x2c4,uint32_t(15));
+ assert(native_created((uintptr_t)site.data(),List{(uintptr_t)live.data(),1,2},request));
+ assert(!native_created((uintptr_t)site.data(),List{(uintptr_t)live.data(),2,2},request));
+ assert(!clear_native_trees(List{(uintptr_t)live.data(),2,2},31,44,2));
+ put(site,0x3a24,float(1));put(site,0x3a14,int32_t(100));put(site,0x3a18,int32_t(100));put(site,0x3a34,int32_t(0));put(site,0x3a38,int32_t(0));
+ assert(inside_terrain((uintptr_t)site.data(),31,44,2));assert(!inside_terrain((uintptr_t)site.data(),99,44,2));
+ std::cout<<"PASS original tree request ABI, size, bounds, duplicate and postcondition checks\n";
  std::cout<<"PASS native species registry discovery: exact names, height reference and invalid layout guards\n";
  std::cout<<"PASS fixed constraint identity, duplicate guard, upright check and cleanup\n";
  std::cout<<"PASS depot row: stock entries unchanged, duplicate and full-list guards, exact loaded oak identity\n";

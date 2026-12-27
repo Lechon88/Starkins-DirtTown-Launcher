@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <string>
+#include <cstddef>
 #include "modloader.h"
 namespace {
 constexpr char ID[]="starkins_greenkeeper_depot",BUILD[]="8bc760ee0dcf";
@@ -255,7 +256,7 @@ bool anchor_layout(){
 // Native vegetation registry discovery. The engine's own tree-species lookup
 // walks 0x138-byte records with a length-prefixed name. Its tree-list importer
 // divides absolute height by the definition's +0x24 scale reference.
-// No native instance is created, modified, deleted or copied into the mod.
+// Discover the native definitions without modifying or copying assets.
 constexpr uintptr_t NATIVE_SPECIES=0x10828;
 constexpr size_t SPECIES_STRIDE=0x138;
 struct NativeSpecies { std::string name;float height=0;uint32_t index=0; };
@@ -287,7 +288,7 @@ void probe_native_trees(uintptr_t site,bool solo,ULONGLONG now){
  nextVegetationProbe=now+2000;
  std::vector<NativeSpecies> defs{};
  if(!inspect_species(site,defs))return; // Registry may still be loading.
- api->Log(ID,"GK_NATIVE_SPECIES_OK count=%u; read-only; original render not enabled",(unsigned)defs.size());
+ api->Log(ID,"GK_NATIVE_SPECIES_OK count=%u; native tree test available when layout verified",(unsigned)defs.size());
  for(const auto& def:defs)api->Log(ID,"GK_NATIVE_SPECIES %u name=%s reference_height=%.3f",def.index,def.name.c_str(),def.height);
  vegetationReported=true;
 }
@@ -299,6 +300,145 @@ bool vegetation_layout(){
         eq(0x1237bdd,{0x49,0x03,0x87,0x28,0x08,0x01,0,0xc5,0xfa,0x5e,0x70,0x24})&&
         eq(0x10d51ee,{0x48,0x8d,0x8f,0x28,0x08,0x01,0});
 }
+// Native standing-tree constructor: the same path used by the original tree-list
+// loader. Test deliberately runs only once per site on explicit user input.
+// The game owns the new object and its collision. No stock trees are edited.
+constexpr uintptr_t NATIVE_STANDING=0x10960,NATIVE_CREATE=0x1215b80;
+constexpr size_t TREE_STRIDE=0x2e0;
+struct NativeTreeRequest{
+ uint32_t species;float x,z,scale;int32_t unused;uint32_t seed;
+ uint8_t customRotation,pad[3];float rotation[4];
+};
+static_assert(sizeof(NativeTreeRequest)==0x2c,"native tree placement record");
+static_assert(offsetof(NativeTreeRequest,seed)==0x14&&offsetof(NativeTreeRequest,rotation)==0x1c,"native field offsets");
+using NativeCreateFn=void(*)(uintptr_t,const NativeTreeRequest*);
+NativeCreateFn native_create=nullptr;
+bool nativeCreationLayout=false;
+uintptr_t testSite=0,testSystem=0;
+bool testIssued=false;
+bool native_standing(uintptr_t site,List& list){
+ if(!read(site+NATIVE_STANDING,list)||list.count>50000||list.capacity<list.count||list.capacity>100000)return false;
+ return !list.count||list.data>=0x10000;
+}
+bool inside_terrain(uintptr_t site,double x,double z,double margin){
+ float cell=0;int32_t width=0,length=0,ox=0,oz=0;
+ if(!read(site+0x3a24,cell)||!read(site+0x3a14,width)||!read(site+0x3a18,length)||
+    !read(site+0x3a34,ox)||!read(site+0x3a38,oz)||!std::isfinite(cell)||cell<.01f||cell>20.f||
+    width<4||length<4||width>250000||length>250000||!std::isfinite(x)||!std::isfinite(z))return false;
+ double gx=x/cell-ox,gz=z/cell-oz,m=margin/cell;
+ return gx>=m&&gz>=m&&gx<double(width)-m&&gz<double(length)-m;
+}
+bool clear_native_trees(const List& list,double x,double z,double radius){
+ // Read only a position from each native record, no engine object ownership changes.
+ for(uint64_t i=0;i<list.count;i++){
+  double pos[3]{};
+  if(!copy(list.data+i*TREE_STRIDE+0xc0,pos,sizeof pos))return false;
+  if(!std::isfinite(pos[0])||!std::isfinite(pos[2]))return false;
+  double dx=x-pos[0],dz=z-pos[2];if(dx*dx+dz*dz<radius*radius)return false;
+ }
+ return true;
+}
+bool clear_machines(const List& list,double x,double z,double radius){
+ for(uint64_t i=0;i<list.count;i++){
+  uintptr_t m=0,rec=0;uint64_t count=0;double pos[3]{};
+  if(!read(list.data+i*8,m)||!m)continue;
+  if(!read(m+0x1d80,rec)||!read(m+0x1d88,count)||!rec||!count||count>256)continue;
+  if(!copy(rec+0x60,pos,sizeof pos)||!std::isfinite(pos[0])||!std::isfinite(pos[2]))continue;
+  double dx=x-pos[0],dz=z-pos[2];if(dx*dx+dz*dz<radius*radius)return false;
+ }
+ return true;
+}
+bool walker_controlled(uintptr_t site,const List& list){
+ if(!api->Controlled)return false;
+ uintptr_t walker=0,c=api->Controlled(site);int64_t first=-1;int32_t player=-1;
+ return c&&read(site+0x15690,first)&&read(site+0x15c14,player)&&first>=0&&first<4096&&
+        player>=0&&player<256&&uint64_t(first+player)<list.count&&read(list.data+(first+player)*8,walker)&&walker==c;
+}
+bool nearest_planted(uintptr_t site,const List& list,const double player[3],double pos[3]){
+ double d2=9.0;bool found=false;
+ for(uint64_t i=0;i<list.count;i++){
+  uintptr_t m=0,rec=0;float planted=0,age=0;double p[3]{};
+  if(!read(list.data+i*8,m)||!oak_machine(m)||!age_values(m,planted,age)||!std::isfinite(planted)||planted<.99999f||
+     !read(m+0x1d80,rec)||!rec||!copy(rec+0x60,p,sizeof p))continue;
+  double d=0;for(int k=0;k<3;k++)d+=(player[k]-p[k])*(player[k]-p[k]);
+  if(!std::isfinite(d)||d>d2)continue;
+  d2=d;memcpy(pos,p,sizeof p);found=true;
+ }
+ return found;
+}
+NativeTreeRequest make_native_request(uint32_t index,float x,float z,float referenceHeight){
+ // Equal physical height (~2 m), independent of native species reference size.
+ // Stable nonzero variation seed, not a copied asset. Normal game constructor
+ // selects its existing procedural branch/leaf appearance for the species.
+ NativeTreeRequest r{};r.species=index;r.x=x;r.z=z;
+ r.scale=std::clamp(2.f/referenceHeight,.08f,.30f);r.unused=-1;
+ uint32_t ix=0,iz=0;memcpy(&ix,&x,4);memcpy(&iz,&z,4);
+ r.seed=(ix*0x9e3779b9u^iz*0x85ebca6bu^0x474b4f41u)|1u;
+ r.rotation[3]=1;return r;
+}
+bool native_created(uintptr_t site,const List& before,const NativeTreeRequest& r){
+ List after{};if(!native_standing(site,after)||after.count!=before.count+1)return false;
+ uintptr_t obj=after.data+before.count*TREE_STRIDE;
+ uint32_t species=0,seed=0,body=INVALID;float scale=0;double p[3]{};
+ return read(obj,species)&&species==r.species&&read(obj+4,scale)&&std::abs(scale-r.scale)<.00001f&&
+        read(obj+8,seed)&&seed==r.seed&&copy(obj+0xc0,p,sizeof p)&&std::abs(p[0]-r.x)<.05&&
+        std::abs(p[2]-r.z)<.05&&read(obj+0x2c4,body)&&body!=INVALID;
+}
+bool native_create_layout(){
+ const auto eq=[](uintptr_t r,std::initializer_list<uint8_t> v){return bytes(r,v.begin(),v.size());};
+ return eq(NATIVE_CREATE,{0x55,0x57,0x56,0x53,0x48,0x81,0xec,0x08,0x06,0,0})&&
+        eq(0x1211333,{0xc4,0x41,0x7a,0x10,0x68,0x04,0xc4,0x41,0x7a,0x10,0x60,0x08})&&
+        eq(0x1211342,{0xc4,0x41,0x7a,0x10,0x70,0x0c})&&
+        eq(0x1215bb7,{0x48,0x8b,0xb3,0x68,0x09,0x01,0})&&
+        eq(0x123afc6,{0xe8,0xb5,0xab,0xfd,0xff});
+}
+void test_message(const char* msg){if(api->Toast)api->Toast(msg);}
+void native_test_tick(uintptr_t site){
+ if(!site){testSite=testSystem=0;testIssued=false;return;}
+ if(!nativeCreationLayout||!native_create||!api->KeyPressed||!api->PlayerPos)return;
+ int player=-1;if(api->Session(&player)!=0)return;
+ Physics physics{};if(!physics_at(site+0x4a40,physics))return;
+ if(site!=testSite||testSystem!=physics.system){testSite=site;testSystem=physics.system;testIssued=false;}
+ if(!api->KeyPressed(ID,"native_tree_test"))return;
+ if(testIssued){test_message("GreenKeeper: Ein Originalbaum-Test pro Karte");return;}
+ if(!vegetationReported){test_message("GreenKeeper: Baumarten noch nicht bereit");return;}
+ List machines{},trees{};
+ if(!read(site+0x15760,machines)||!machines.data||machines.count>4096||machines.capacity<machines.count||
+    !native_standing(site,trees)||!walker_controlled(site,machines)){
+  test_message("GreenKeeper: Test nur zu Fuss auf einer geladenen Karte");return;
+ }
+ double playerPos[3]{},root[3]{};
+ if(!api->PlayerPos(site,playerPos)||!nearest_planted(site,machines,playerPos,root)){
+  test_message("GreenKeeper: Erst einen Setzling pflanzen und daneben stellen");return;
+ }
+ std::vector<NativeSpecies> defs{};
+ if(!inspect_species(site,defs))return;
+ const NativeSpecies* oak=nullptr;
+ for(const auto& d:defs)if(d.name=="oak"){oak=&d;break;}
+ if(!oak||oak->height<5||oak->height>40){test_message("GreenKeeper: Original-Eiche nicht verfuegbar");return;}
+ // A separate tree on the far side of the planted sample. Avoid overlapping its
+ // collider, nearby stock trees, vehicles, player and edges of the terrain.
+ double dx=root[0]-playerPos[0],dz=root[2]-playerPos[2],len=std::hypot(dx,dz);
+ if(len<.2){dx=1;dz=0;len=1;}
+ double x=root[0]+3.0*dx/len,z=root[2]+3.0*dz/len;
+ if(!inside_terrain(site,x,z,2)||!clear_native_trees(trees,x,z,2.0)||!clear_machines(machines,x,z,1.8)){
+  test_message("GreenKeeper: Originalbaum braucht freie Flaeche hinter dem Setzling");return;
+ }
+ auto r=make_native_request(oak->index,float(x),float(z),oak->height);
+ if(!inside_terrain(site,r.x,r.z,2))return;
+ testIssued=true; // Once even if native validation fails, never retry blindly.
+ api->Log(ID,"GK_NATIVE_CREATE_BEGIN oak=%u scale=%.4f x=%.3f z=%.3f seed=%08x count=%llu",
+          r.species,r.scale,r.x,r.z,r.seed,(unsigned long long)trees.count);
+ native_create(site,&r);
+ if(native_created(site,trees,r)){
+  api->Log(ID,"GK_NATIVE_CREATE_OK native oak approx 2m, game collider created");
+  test_message("GreenKeeper: Original-Eiche gepflanzt (2 m Test)");
+ }else{
+  api->Log(ID,"GK_NATIVE_CREATE_UNVERIFIED; test disabled until site reload");
+  test_message("GreenKeeper: Originalbaum-Test nicht bestaetigt");
+ }
+}
+void run_tick(uintptr_t site){tick(site);native_test_tick(site);}
 void frame(uintptr_t site){
  
  int player=0;
@@ -319,15 +459,17 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
  catalogOk=bytes(CATALOG_FN,catalogStart,sizeof catalogStart)&&bytes(0x5839C0,catalogFilter,sizeof catalogFilter);
  if(catalogOk){
   vegetationLayout=vegetation_layout();
+  nativeCreationLayout=vegetationLayout&&native_create_layout();
+  if(nativeCreationLayout)native_create=reinterpret_cast<NativeCreateFn>(api->game+NATIVE_CREATE);
   int ok=api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&frame));
   int draw=api->Subscribe(ID,ML_DRAW_ITEM,reinterpret_cast<void*>(&draw_item));
   int anchor=0;
   if(api->HookCall&&anchor_layout()){
    add_constraint=reinterpret_cast<AddFn>(api->game+ADD);remove_constraint=reinterpret_cast<RemoveFn>(api->game+REMOVE);
    int clean=api->HookCall(ID,DESTROY_CALL,DESTROY,reinterpret_cast<void*>(&on_destroy),reinterpret_cast<void**>(&original_destroy));
-   if(clean&&original_destroy)anchor=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&tick));
+   if(clean&&original_destroy)anchor=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   }
-  api->Log(ID,"GK_OAK_DEPOT 0.1.4 READY frame=%d growth_draw=%d anchor=%d species_probe=%d",ok,draw,anchor,vegetationLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.1.5 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_test=%d",ok,draw,anchor,vegetationLayout?1:0,nativeCreationLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
