@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 85,
+  "revision": 86,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1729,6 +1729,20 @@
       "notes": "TEST 0.3.9 • Kettensäge für Host und Gäste. Alle Spieler brauchen GreenKeeper 0.3.9. Alt+K zum Aufnehmen und Ablegen, J zum Fällen halten. Für liegende Stämme loslassen und erneut halten. Der Host prüft Ziel und Reichweite. Bitte zuerst mit einer Kopie des Spielstands testen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
+    }
+  ],
+  "news": [
+    {
+      "title": "Willkommen im neuen Modbereich",
+      "date": "2026-12-28",
+      "body": "Unter Projekte findest du die neue Dirt-Town-Bibliothek. Die farbigen Punkte zeigen dir, welche Mods aktiv sind und wo ein Update oder eine Reparatur ansteht.\r\n\r\nHier unter News erfährst du künftig, was sich bei Starkins ändert. Ideen oder einen Fehler gefunden? Schreib uns im Discord.",
+      "pinned": true
+    },
+    {
+      "title": "GreenKeeper 0.3.9 im Multiplayer testen",
+      "date": "2026-12-28",
+      "body": "Für die gemeinsame Runde brauchen Host und Gäste dieselbe Version. Probiert sie zuerst mit einer Kopie eures Spielstands aus.\r\n\r\nMit Alt+K nehmt ihr die Kettensäge auf und legt sie wieder ab. Haltet J zum Fällen gedrückt. Lasst die Taste los und haltet sie erneut gedrückt, wenn ihr den liegenden Stamm entfernen möchtet.",
+      "pinned": false
     }
   ]
 }

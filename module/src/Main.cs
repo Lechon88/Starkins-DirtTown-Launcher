@@ -14,8 +14,8 @@ using System.Collections.Generic;
 [assembly: AssemblyTitle("Starkins – Dirt Town")]
 [assembly: AssemblyProduct("Starkins – Dirt Town")]
 [assembly: AssemblyCompany("Starkins")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace StarkinsLauncher {
 internal sealed partial class MainWindow : Form {
@@ -46,7 +46,7 @@ internal sealed partial class MainWindow : Form {
  static Label L(Control parent,string text,int x,int y,int w,int h,float size,Color color,bool bold=false) {var l=new Label{Text=text,UseMnemonic=false,Font=Ft(size,bold),ForeColor=color,BackColor=Color.Transparent,Location=new Point(x,y),Size=new Size(w,h),TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true};parent.Controls.Add(l);return l;}
  static Button B(Control parent,string text,int x,int y,int w,int h,Color bg,Color fg,EventHandler click){
   var b=new Button{Text=text,UseMnemonic=false,Location=new Point(x,y),Size=new Size(w,h),Font=Ft(15,true),ForeColor=fg,BackColor=bg,FlatStyle=FlatStyle.Flat,UseVisualStyleBackColor=false,Cursor=Cursors.Hand};
-  b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=Color.FromArgb(Math.Min(255,bg.R+18),Math.Min(255,bg.G+18),Math.Min(255,bg.B+18));b.Click+=click;parent.Controls.Add(b);return b;
+  b.FlatAppearance.BorderSize=0;b.FlatAppearance.MouseOverBackColor=Color.FromArgb(Math.Min(255,bg.R+18),Math.Min(255,bg.G+18),Math.Min(255,bg.B+18));b.Click+=click;parent.Controls.Add(b);return bg==Side?b:Round(b);
  }
  internal MainWindow():this(Catalogs.StoreRoot,Catalogs.Profiles,Catalogs.Initial(Catalogs.StoreRoot),true){}
  internal MainWindow(string dataRoot,string profileRoot,Catalog c,bool autorefresh) {
@@ -61,23 +61,24 @@ internal sealed partial class MainWindow : Form {
 
   side=P(this,0,0,1096,74,Side);
   Picture(side,logo,23,10,49,53);
-  L(side,"STARKINS",81,12,168,29,21,Ink,true);L(side,"Dirt Town",82,38,172,23,13,Soft);
+  L(side,"STARKINS",81,12,168,29,21,Ink,true);L(side,"DIRT TOWN",82,38,172,23,12,Teal,true);
   libraryButton=B(side,"Mods",280,13,110,48,Side,Ink,delegate{if(!busy){settingsPage=false;DrawPage();}});
   settingsButton=B(side,"Einstellungen",400,13,151,48,Side,Soft,delegate{if(!busy){settingsPage=true;DrawPage();}});
-  B(side,"GitHub",563,13,100,48,Side,Soft,delegate{Open(Catalogs.RepoUrl);});
+
   tabLine=P(side,280,70,110,3,Gold);
   identity=B(side,"‹   Alle Projekte",863,16,205,42,Card,Ink,delegate{Close();});
   main=P(this,0,74,1096,606,Bg);
-  headline=L(main,"Mods",24,13,490,40,28,Ink,true);
-  sub=L(main,"",27,53,600,22,14,Soft);
+  headline=L(main,"Mods",27,11,490,40,29,Ink,true);
+  sub=L(main,"",29,52,600,22,14,Soft);
   onlineLabel=L(main,"",680,25,202,36,13,Teal);onlineLabel.TextAlign=ContentAlignment.MiddleRight;
+  updatesOnly=B(main,"Nur Updates",520,22,146,42,Card,Teal,delegate{if(!busy){filter=!filter;scrollY=0;DrawPage();}});
   refresh=B(main,"Updates prüfen",895,22,173,42,Edge,Ink,delegate{RefreshOnline();});
-  P(main,28,528,1040,1,Edge);
-  meter=P(main,28,529,1040,4,Edge);fill=P(meter,0,0,0,4,Gold);meter.Visible=false;
-  gameLabel=L(main,"",26,540,184,22,14,Ink,true);
-  profileLabel=L(main,"",214,540,262,22,13,Soft);
-  foot=L(main,"",26,564,834,34,13,Soft);
-  play=B(main,"Dirt Town starten",869,545,199,44,Gold,Side,delegate{Open("steam://rungameid/5275590");});
+  var footer=Round(P(main,28,526,1040,69,Card),13);
+  meter=P(main,39,526,1018,4,Edge);fill=P(meter,0,0,0,4,Gold);meter.Visible=false;meter.BringToFront();
+  gameLabel=L(footer,"",16,9,175,22,14,Ink,true);
+  profileLabel=L(footer,"",196,9,262,22,13,Soft);
+  foot=L(footer,"",16,31,790,30,13,Soft);
+  play=B(footer,"Dirt Town starten",823,12,201,45,Gold,Side,delegate{Open("steam://rungameid/5275590");});
   var pref=Catalogs.LoadSettings(root);
   var paths=Discover.FindGames();
   game=!String.IsNullOrWhiteSpace(pref.game)&&File.Exists(Path.Combine(pref.game,"dirttown.exe"))?pref.game:paths.FirstOrDefault()??"";
@@ -86,13 +87,15 @@ internal sealed partial class MainWindow : Form {
   gameHash=Catalogs.GameHash(game);
   selectedId=catalog.mods.FirstOrDefault()==null?null:catalog.mods[0].id;
 
-  DrawPage();
+  if(autorefresh){busy=true;State();busy=false;headline.Text="Mod-Bibliothek";sub.Text="Katalog wird abgerufen …";}else DrawPage();
   Shown+=delegate{if(!started){started=true;if(autorefresh)RefreshOnline();}};
  }
  Panel tabLine;
  Button identity;
  Image logo;
  bool checking;
+ Button updatesOnly;
+ bool filter;
  static Image AssetImage(string name){using(var s=new MemoryStream(Catalogs.Resource(name)))using(var i=Image.FromStream(s))return new Bitmap(i);}
  Image DefaultImage(Mod m){return m.id=="roadguard"?railImage:m.id=="goldworks"?goldImage:m.id=="ironworks-xl2"?machineImage:m.id=="greenkeeper"?greenImage:null;}
  static void Picture(Control p,Image i,int x,int y,int w,int h){p.Controls.Add(new PictureBox{Location=new Point(x,y),Size=new Size(w,h),Image=i,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent});}
@@ -102,10 +105,11 @@ internal sealed partial class MainWindow : Form {
  void Post(int n,string message){if(!IsDisposed&&IsHandleCreated)BeginInvoke((Action)(()=>Progress(n,message)));}
  void State() {
   gameLabel.Text=gameHash==""?"Nicht gefunden":"Dirt Town erkannt";
-  gameLabel.ForeColor=gameHash==""?Warn:Teal;
+  gameLabel.ForeColor=gameHash==""?Warn:Mint;
   profileLabel.Text=String.IsNullOrEmpty(profile)?"Spielprofil auswählen":"Steam-Profil   "+profile;
   onlineLabel.Text=online;tips.SetToolTip(onlineLabel,online);
-  onlineLabel.ForeColor=online.StartsWith("GitHub")?Teal:Soft;
+  onlineLabel.ForeColor=online.StartsWith("●")?Mint:Soft;
+  updatesOnly.Visible=!settingsPage;updatesOnly.Enabled=!busy;updatesOnly.Text=filter?"Alle Mods":"Nur Updates";updatesOnly.BackColor=filter?Edge:Card;
   identity.Enabled=!busy;tabLine.Left=settingsPage?400:280;tabLine.Width=settingsPage?151:110;refresh.Enabled=!busy;play.Enabled=!busy&&gameHash!="";libraryButton.Enabled=!busy;settingsButton.Enabled=!busy;
  }
  string Status(Mod m){return Catalogs.Status(m,game,profiles,profile,gameHash);}
@@ -123,76 +127,72 @@ internal sealed partial class MainWindow : Form {
   }catch{return null;}
  }
  void DrawPage() {
-  ClearPage();State();meter.Visible=false;libraryButton.BackColor=settingsPage?Side:Card;libraryButton.ForeColor=settingsPage?Soft:Gold;
-  settingsButton.BackColor=settingsPage?Card:Side;settingsButton.ForeColor=settingsPage?Gold:Soft;
+  ClearPage();State();meter.Visible=false;libraryButton.BackColor=Side;libraryButton.ForeColor=settingsPage?Soft:Ink;
+  settingsButton.BackColor=Side;settingsButton.ForeColor=settingsPage?Ink:Soft;
   if(settingsPage){Settings();return;}
   headline.Text="Mod-Bibliothek";
-  list=P(main,28,90,320,423,Bg);
+  
   var counts=catalog.mods.ToDictionary(m=>m.id,m=>Status(m));
   int updates=counts.Values.Count(s=>s.StartsWith("Update"));
-  sub.Text=counts.Count+" Mods    /    "+counts.Values.Count(x=>x=="Installiert")+" aktiv"+(updates==0?"":"    /    Update oder Reparatur bei "+updates+" Mods");
-  var scroll=new Panel{Location=new Point(0,0),Size=new Size(320,423),AutoScroll=true,BackColor=Bg};list.Controls.Add(scroll);
-  int y=0;
-  foreach(var m in catalog.mods){
-   var entry=m;string status=counts[m.id];bool selected=m.id==selectedId;
-   int wide=catalog.mods.Length>3?299:320;
-   var p=P(scroll,0,y,wide,109,selected?Color.FromArgb(49,37,71):Card);
-   P(p,0,0,4,109,selected?Gold:Card);
-   var pic=CachedPreview(m);
-   if(pic!=null)rowPreviews.Add(pic);else pic=DefaultImage(m);
-   if(pic!=null)Picture(p,pic,15,29,94,50);
-   L(p,m.name,120,14,wide-125,28,18,Ink,true);
-   L(p,"v"+m.version+(m.id=="goldworks"&&m.category.Contains("WIP")?"   ·   Testversion":""),121,44,wide-125,19,13,Soft);
-   L(p,status,121,68,wide-125,24,13,status=="Installiert"?Teal:status.StartsWith("Update")?Warn:Soft,true);
-   EventHandler click=delegate{if(!busy){selectedId=entry.id;DrawPage();}};
-   p.Cursor=Cursors.Hand;p.Click+=click;
-   foreach(Control child in p.Controls){child.Cursor=Cursors.Hand;child.Click+=click;}
-   y+=120;
-  }
-  var mod=catalog.mods.FirstOrDefault(m=>m.id==selectedId)??catalog.mods.FirstOrDefault();
-  detail=P(main,368,90,700,423,Card);
-  if(mod==null){L(detail,"Noch keine Mods verfügbar",22,22,435,35,24,Ink,true);return;}
+  sub.Text=counts.Count+" Mods    ·    "+counts.Values.Count(x=>x=="Installiert")+" aktiv"+(updates==0?"":"    ·    "+updates+" zu prüfen");
+  var available=catalog.mods.Where(m=>!filter||counts[m.id].StartsWith("Update")).ToArray();
+  var mod=available.FirstOrDefault(m=>m.id==selectedId)??available.FirstOrDefault();
+  selectedId=mod==null?null:mod.id;
+  Rows(counts,available);
+  detail=Round(P(main,381,90,687,422,Card),15);
+  if(mod==null&&filter){L(detail,"Alles aktuell",26,28,600,42,27,Ink,true);L(detail,"Es stehen keine Updates oder Reparaturen an.",27,79,620,42,16,Soft);Report("Mit Alle Mods kommst du zur kompletten Bibliothek.");return;}
+  if(mod==null){Report("Derzeit sind keine Mods freigegeben.");L(detail,"Noch keine Mods verfügbar",22,22,435,35,24,Ink,true);return;}
   selectedId=mod.id;
   catalogPreview=CachedPreview(mod);
   var img=catalogPreview??DefaultImage(mod);
   if(img!=null){
-    var banner=P(detail,0,0,700,215,Side);
+    var banner=P(detail,0,0,687,215,Side);
     banner.Paint+=delegate(object sender,PaintEventArgs e){
      var g=e.Graphics;g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-     int width=(int)(215.0*img.Width/img.Height),left=(700-width)/2;
+     int width=(int)(215.0*img.Width/img.Height),left=(687-width)/2;
      using(var b=new System.Drawing.Drawing2D.LinearGradientBrush(banner.ClientRectangle,((Bitmap)img).GetPixel(0,0),((Bitmap)img).GetPixel(0,img.Height-1),90f))g.FillRectangle(b,banner.ClientRectangle);
-     if(left>0){g.DrawImage(img,new Rectangle(0,0,left+1,215),0,0,2,img.Height,GraphicsUnit.Pixel);g.DrawImage(img,new Rectangle(left+width-1,0,701-left-width,215),img.Width-2,0,2,img.Height,GraphicsUnit.Pixel);}g.DrawImage(img,new Rectangle(Math.Max(0,left),0,Math.Min(700,width),215));
+     if(left>0){g.DrawImage(img,new Rectangle(0,0,left+1,215),0,0,2,img.Height,GraphicsUnit.Pixel);g.DrawImage(img,new Rectangle(left+width-1,0,688-left-width,215),img.Width-2,0,2,img.Height,GraphicsUnit.Pixel);}g.DrawImage(img,new Rectangle(Math.Max(0,left),0,Math.Min(687,width),215));
     };
   }
   else L(detail,mod.category,22,65,620,50,29,Gold,true);
-  L(detail,mod.name,19,223,360,39,26,Ink,true);
-  var cat=L(detail,mod.category+"   /   v"+mod.version,367,227,312,30,13,Gold,true);cat.TextAlign=ContentAlignment.MiddleRight;
-  var desc=L(detail,mod.description,21,264,658,50,15,Ink);desc.TextAlign=ContentAlignment.TopLeft;tips.SetToolTip(desc,mod.description);
+  P(detail,0,215,687,3,Gold);
+  var title=L(detail,mod.name,19,225,360,39,26,Ink,true);tips.SetToolTip(title,mod.name);
+  var cat=L(detail,mod.category+"   /   v"+mod.version,360,229,306,30,13,Teal,true);cat.TextAlign=ContentAlignment.MiddleRight;
+  var desc=L(detail,mod.description,21,266,645,49,15,Soft);desc.TextAlign=ContentAlignment.TopLeft;tips.SetToolTip(desc,mod.description);
   if(mod.id=="roadguard")L(detail,"F7  Einzelne Planke verankern oder lösen",21,315,470,25,14,Soft,true);
   else L(detail,mod.id=="goldworks"?"Entwicklung pausiert":"Steam-Build "+mod.gameBuild,21,315,455,25,14,Soft);
-  var help=B(detail,"Hinweise ansehen",510,310,170,34,Card,Gold,delegate{ShowNotes(mod);});help.Font=Ft(14,true);help.Enabled=!busy;
-  P(detail,22,354,656,1,Edge);
+  var help=B(detail,"Hinweise ansehen",496,310,170,34,Card,Gold,delegate{ShowNotes(mod);});help.Font=Ft(14,true);help.Enabled=!busy;
+  P(detail,22,354,643,1,Edge);
   string state=counts[mod.id];
+  bool reverted=mod.withdrawn!=null&&mod.withdrawn.Length!=0&&state.StartsWith("Update");
   bool off=state=="Deaktiviert"||state=="Teilweise deaktiviert";
   bool canChange=!busy&&gameHash==mod.gameHash&&Discover.ValidID(profile);
-  L(detail,state,21,369,267,37,14,state=="Installiert"?Teal:off?Soft:Gold,true);
-  toggleAction=B(detail,off?"Aktivieren":"Deaktivieren",311,368,167,41,off?Gold:Edge,off?Side:Ink,delegate{Toggle(mod,off);});
+  L(detail,state,21,369,267,37,14,state=="Installiert"?Mint:off?Soft:Gold,true);
+  toggleAction=B(detail,off?"Aktivieren":"Deaktivieren",297,368,167,41,off?Gold:Edge,off?Side:Ink,delegate{Toggle(mod,off);});
   toggleAction.Visible=off||state=="Installiert"||state.StartsWith("Update");toggleAction.Enabled=canChange;
-  action=B(detail,state=="Installiert"?"Dateien prüfen":state.StartsWith("Update")?"Aktualisieren":state=="Nicht installiert"?"Installieren":off?"Deaktiviert":"Prüfen",490,368,189,41,Gold,Side,delegate{Install(mod);});
+  action=B(detail,state=="Installiert"?"Dateien prüfen":reverted?"Freigabe installieren":state.StartsWith("Update")?"Aktualisieren":state=="Nicht installiert"?"Installieren":off?"Deaktiviert":"Prüfen",477,368,189,41,Gold,Side,delegate{Install(mod);});
   action.Enabled=canChange&&!off&&state!="Ordnerkonflikt";
   tips.SetToolTip(toggleAction,"Moddateien bleiben erhalten. Dirt Town muss geschlossen sein.");
   Report(gameHash==""?"Spielordner unter Einstellungen auswählen.":String.IsNullOrEmpty(profile)?"Profil unter Einstellungen auswählen.":gameHash!=mod.gameHash?"Spielversion passt nicht. Benötigter Steam-Build "+mod.gameBuild+".":"Schließe Dirt Town vor Änderungen. Aktiviere neue Mods im Spiel unter MODS.");
  }
+ void ReadingPane(string text,int size){
+  int height;
+  using(var f=Ft(size))height=TextRenderer.MeasureText(text,f,new Size(946,100000),TextFormatFlags.NoPrefix|TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl).Height+32;
+  var shelf=new Shelf(detail,24,24,991,307,height,0,n=>{});
+  shelf.AccessibleName="Hinweise";shelf.BackColor=shelf.items.BackColor=Card;
+  var body=L(shelf.items,text,0,0,965,height,size,Ink);body.TextAlign=ContentAlignment.TopLeft;body.AutoEllipsis=false;
+  B(detail,"Text kopieren",828,355,182,42,Edge,Ink,delegate{try{Clipboard.SetText(text);Report("Text kopiert.");}catch{Report("Zwischenablage ist belegt.");}});
+  shelf.Focus();
+ }
  void ShowNotes(Mod m){
-  ClearPage();headline.Text=m.name;sub.Text="Hinweise zu Version "+m.version;
-  detail=P(main,28,90,1040,423,Card);
-  var notes=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=Card,ForeColor=Ink,Font=Ft(17),BorderStyle=BorderStyle.None,Location=new Point(28,26),Size=new Size(984,308),Text=m.description+"\r\n\r\n"+m.notes};
-  detail.Controls.Add(notes);
+  ClearPage();updatesOnly.Visible=false;headline.Text=m.name;sub.Text="Hinweise zu Version "+m.version;
+  detail=Round(P(main,28,90,1040,423,Card),15);
+  ReadingPane(m.description+"\r\n\r\n"+m.notes,17);
   B(detail,"Zurück",27,355,145,42,Edge,Ink,delegate{DrawPage();});
  }
  void Settings(){
   headline.Text="Einstellungen";sub.Text="Steam-Installation und persönliches Spielprofil";
-  detail=P(main,28,90,1040,423,Card);
+  detail=Round(P(main,28,90,1040,423,Card),15);
   L(detail,"Dirt-Town-Spielordner",21,17,714,29,18,Ink,true);
   pathBox=new TextBox{Location=new Point(23,56),Size=new Size(591,32),Text=game,Font=Ft(14),BackColor=Side,ForeColor=Ink,BorderStyle=BorderStyle.FixedSingle};detail.Controls.Add(pathBox);
   B(detail,"Auswählen",626,52,115,34,Edge,Ink,delegate{using(var pick=new OpenFileDialog{Title="dirttown.exe auswählen",Filter="Dirt Town|dirttown.exe"}){if(Directory.Exists(game))pick.InitialDirectory=game;if(pick.ShowDialog(this)==DialogResult.OK){pathBox.Text=Path.GetDirectoryName(pick.FileName);}}});
@@ -212,9 +212,9 @@ internal sealed partial class MainWindow : Form {
   Report("Die Updatequelle ist auf das öffentliche Starkins-Repository festgelegt.");
  }
  void ShowLicenses(){
-  ClearPage();headline.Text="Hinweise & Lizenzen";sub.Text="Installationshinweise und Community Loader";
-  detail=P(main,28,90,1040,423,Card);
-  var text=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,BackColor=Side,ForeColor=Ink,Font=Ft(14),BorderStyle=BorderStyle.FixedSingle,Location=new Point(20,18),Size=new Size(995,310)};
+  ClearPage();updatesOnly.Visible=false;headline.Text="Hinweise & Lizenzen";sub.Text="Installationshinweise und Community Loader";
+  detail=Round(P(main,28,90,1040,423,Card),15);
+  string text;
   using(var a=new ZipArchive(new MemoryStream(Catalogs.Resource("ironworks-payload")),ZipArchiveMode.Read)){
    var lines=new List<string>();
    using(var rg=new ZipArchive(new MemoryStream(Catalogs.Resource("roadguard-payload")),ZipArchiveMode.Read))
@@ -222,20 +222,20 @@ internal sealed partial class MainWindow : Form {
    foreach(var f in a.Entries.Where(x=>x.FullName.StartsWith("docs/"))){
     using(var r=new StreamReader(f.Open(),Encoding.UTF8))lines.Add(Path.GetFileName(f.FullName)+"\r\n\r\n"+r.ReadToEnd());
    }
-   text.Text=String.Join("\r\n\r\n----------------------------------------\r\n\r\n",lines).Replace("\r\n","\n").Replace("\n","\r\n");
+   text=String.Join("\r\n\r\n----------------------------------------\r\n\r\n",lines).Replace("\r\n","\n").Replace("\n","\r\n");
   }
-  detail.Controls.Add(text);
+  ReadingPane(text,14);
   B(detail,"Zurück",20,360,147,37,Gold,Side,delegate{DrawPage();});
   Report("RoadGuard, Ironworks und Lizenzen des Community Loaders.");
  }
  async void RefreshOnline(){
   if(busy||checking)return;
   checking=true;
-  online="Prüfe Mods …";busy=true;DrawPage();
+  online="Suche nach Updates …";busy=true;State();if(list!=null)list.Enabled=false;if(detail!=null)detail.Enabled=false;
   try{
    var next=await Task.Run(()=>Catalogs.Refresh(root,catalog));
    if(IsDisposed)return;
-   catalog=next;online="GitHub verbunden";
+   catalog=next;online="●   Katalog aktuell";
   }catch{online="Offline-Katalog aktiv";}
   finally{checking=false;busy=false;}
   if(IsDisposed)return;
@@ -250,6 +250,7 @@ internal sealed partial class MainWindow : Form {
   if(busy)return;
   try{Discover.CheckClosed();}catch(Exception ex){Report(ex.Message);return;}
   if(gameHash!=m.gameHash)return;
+  if(m.withdrawn!=null&&m.withdrawn.Length>0&&Status(m).StartsWith("Update")&&MessageBox.Show(this,"Ein Update wurde zurückgezogen. Die freigegebene Version "+m.version+" installieren? Geänderte Mod-Dateien werden vorher gesichert.",m.name,MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
   busy=true;State();if(action!=null)action.Enabled=false;if(toggleAction!=null)toggleAction.Enabled=false;
   Progress(5,"Paket wird geladen und geprüft ...");
   string final="";
@@ -309,3 +310,6 @@ namespace StarkinsProject {
   public static System.Windows.Forms.Form Create(){return new StarkinsLauncher.MainWindow();}
  }
 }
+
+
+

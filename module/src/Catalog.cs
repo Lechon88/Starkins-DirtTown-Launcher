@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 namespace StarkinsLauncher {
 public class Asset { public string file {get;set;} public long bytes {get;set;} public string sha256 {get;set;} public string url {get;set;} }
 public class CheckFile { public string entry {get;set;} public string[] previous {get;set;}  public string scope {get;set;} public string path {get;set;} public string sha256 {get;set;} }
-public class Mod { public string id {get;set;} public string name {get;set;} public string version {get;set;} public string category {get;set;} public string description {get;set;} public string notes {get;set;} public string gameBuild {get;set;} public string gameHash {get;set;} public Asset asset {get;set;} public Asset preview {get;set;} public CheckFile[] checks {get;set;} }
+public class Mod { public string[] withdrawn {get;set;} public string id {get;set;} public string name {get;set;} public string version {get;set;} public string category {get;set;} public string description {get;set;} public string notes {get;set;} public string gameBuild {get;set;} public string gameHash {get;set;} public Asset asset {get;set;} public Asset preview {get;set;} public CheckFile[] checks {get;set;} }
 public class LauncherRelease { public string version {get;set;} public Asset asset {get;set;} }
 public class Catalog { public int schema {get;set;} public int revision {get;set;} public LauncherRelease launcher {get;set;} public Mod[] mods {get;set;} }
 public class Preferences { public string game {get;set;} public string profile {get;set;} }
@@ -23,7 +23,7 @@ internal static class Catalogs {
  internal const string Feed="https://raw.githubusercontent.com/"+Repo+"/main/catalog.json";
  internal const string RefFeed="https://raw.githubusercontent.com/"+Repo+"/refs/heads/main/catalog.json";
  internal const string ApiFeed="https://api.github.com/repos/"+Repo+"/contents/catalog.json?ref=main";
- internal static readonly Version Current=new Version("1.0.1");
+ internal static readonly Version Current=new Version("1.1.0");
  internal static string StoreRoot { get {return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Starkins","DirtTownLauncher");} }
  internal static string Profiles {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Dirt Town");}}
  internal static readonly JavaScriptSerializer Json=new JavaScriptSerializer{MaxJsonLength=1024*1024,RecursionLimit=32};
@@ -89,7 +89,7 @@ internal static class Catalogs {
   Uri next=new Uri(url);
   for(int tries=0;tries<6;tries++) {
    if(next.Scheme!="https"||!next.IsDefaultPort||next.UserInfo!=""||!(new[]{"github.com","api.github.com","raw.githubusercontent.com","release-assets.githubusercontent.com","objects.githubusercontent.com","github-releases.githubusercontent.com"}).Contains(next.Host))throw new IOException("Unzulässiges Download-Ziel.");
-   var req=(HttpWebRequest)WebRequest.Create(next);req.AllowAutoRedirect=false;req.Timeout=max==2097152?6500:15000;req.ReadWriteTimeout=max==2097152?6500:20000;req.UserAgent="Starkins-DirtTownLauncher/1.0.1";req.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
+   var req=(HttpWebRequest)WebRequest.Create(next);req.AllowAutoRedirect=false;req.Timeout=max==2097152?6500:15000;req.ReadWriteTimeout=max==2097152?6500:20000;req.UserAgent="Starkins-DirtTownLauncher/1.1.0";req.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
    using(var resp=(HttpWebResponse)req.GetResponse()) {
     int code=(int)resp.StatusCode;
     if(code>=300&&code<400){string dest=resp.Headers["Location"];if(String.IsNullOrEmpty(dest))throw new IOException("Download-Weiterleitung fehlt.");next=new Uri(next,dest);continue;}
@@ -117,7 +117,10 @@ internal static class Catalogs {
  }
  internal static bool NonRollback(Catalog c,Catalog old) {
   if(c.revision<old.revision)return false;
-  foreach(var m in c.mods){var before=old.mods.FirstOrDefault(x=>x.id==m.id);if(before!=null&&new Version(m.version)<new Version(before.version))return false;}
+  foreach(var m in c.mods){var before=old.mods.FirstOrDefault(x=>x.id==m.id);if(before!=null&&new Version(m.version)<new Version(before.version)){
+    // Only an explicit withdrawal of this exact asset in a newer revision permits a lower version.
+    if(c.revision<=old.revision||m.withdrawn==null||!m.withdrawn.Contains(before.asset.sha256)||m.withdrawn.Any(x=>!GoodHash(x)))return false;
+   }}
   return true;
  }
  internal static Catalog Choose(IEnumerable<byte[]> sources,Catalog old,out byte[] chosen) {
@@ -175,5 +178,6 @@ internal static class Catalogs {
  }
 }
 }
+
 
 
