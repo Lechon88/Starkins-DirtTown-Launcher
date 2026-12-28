@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 84,
+  "revision": 85,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1058,10 +1058,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.3.8.zip",
-        "bytes": 1685731,
-        "sha256": "21ac87dfd4167fb8c61f4a26f47717259ff1ef7413d1120634cfebcb886a10b9",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.8/Starkins_GreenKeeper_v0.3.8.zip"
+        "file": "Starkins_GreenKeeper_v0.3.9.zip",
+        "bytes": 1696388,
+        "sha256": "fd796f8ef8c465ae4fbe073c19d2c0d55603290ef02e3cc5ddc0664791ff42fe",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.9/Starkins_GreenKeeper_v0.3.9.zip"
       },
       "preview": {
         "file": "greenkeeper-v030.png",
@@ -1434,8 +1434,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "8ac8ff54285df1b956c2a3fb7c2ce83d71d95cb3a392b744bd00278a3142801b",
+          "sha256": "e03246ad2ce36cecc8be5c5ba1c726ef9f9970daa33f4957ebe94dc03d2737df",
           "previous": [
+            "8ac8ff54285df1b956c2a3fb7c2ce83d71d95cb3a392b744bd00278a3142801b",
             "5246454ffce13d9d61bacfe9df79cc04d019350f41fe1b0ac5161ca9efd7c7d9",
             "b7446685037351c9fdf6c8a510df7591f9583f7a451fe1b385c30073d97ddbe1",
             "cc6286ee5d636c828375fad5c057a25d1ec837dd973494ff3fc45af31b67ac50",
@@ -1653,8 +1654,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "648eeb73ee522d3c569e48175c38030a0cc857b5a6e156475021f6594f08ff7d",
+          "sha256": "93ddbf41d572c4faca651f2644ffab9f5d8091a51926ee4e42b5eecac4c7f192",
           "previous": [
+            "648eeb73ee522d3c569e48175c38030a0cc857b5a6e156475021f6594f08ff7d",
             "668f208707e693b07ac5a8450d7c3510f0fc9f9ac62d1749f4e0519e585e06c6",
             "662ffb738cf3b0e3b54dee71bf3fb699ef3e8eaba6eceaf54ab0b56acc5d4d2b",
             "601ca3748bb5b5f355c3bc34d0b1a7e1b6905efc66d9c56d27c5666f723690de",
@@ -1680,8 +1682,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "7f5dff1a19365e7ff30c6ff3bd4bab08b2451cf2fdc44005461340a4a019166e",
+          "sha256": "6cc12880f4aa869bf1f1dc5638054c23e4492eab785d8b0e80cf99099daebaba",
           "previous": [
+            "7f5dff1a19365e7ff30c6ff3bd4bab08b2451cf2fdc44005461340a4a019166e",
             "c0cbcb86a8b95ed726e5ae151ede8b04acfb6f7795e5f63f96ce0de41915e81b",
             "9db70fc3fb8c063b97f84f933b95790401e3e8629d44278ccd02752a2d75e837",
             "75ad39eb4350f640565ae8827ae42ced88c8b8a1394db23c124f14c221d7361e",
@@ -1719,11 +1722,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
-      "description": "Sieben Baumarten, Sträucher, Hecken, Blumen und Bodendecker. Mit der neuen Kettensäge kannst du im Einzelspieler Original- und GreenKeeper-Bäume fällen und liegende Stämme entfernen.",
-      "notes": "TEST 0.3.8 • Neuer aufgenommener Kettensägensound. Alt+K zum Aufnehmen und Starten, leiser Leerlauf beim Tragen, Gas beim Sägen mit J und Abtouren beim Loslassen oder nach dem Schnitt. Beim Ablegen mit Alt+K geht der Motor aus. Kettensäge weiterhin im Einzelspieler.",
+      "description": "Sieben Baumarten, Sträucher, Hecken, Blumen und Bodendecker. Mit der neuen Kettensäge kannst du im Einzelspieler und Multiplayer Original- und GreenKeeper-Bäume fällen und liegende Stämme entfernen.",
+      "notes": "TEST 0.3.9 • Kettensäge für Host und Gäste. Alle Spieler brauchen GreenKeeper 0.3.9. Alt+K zum Aufnehmen und Ablegen, J zum Fällen halten. Für liegende Stämme loslassen und erneut halten. Der Host prüft Ziel und Reichweite. Bitte zuerst mit einer Kopie des Spielstands testen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

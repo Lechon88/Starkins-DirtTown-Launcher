@@ -614,7 +614,7 @@ bool clear_other_machines(const List& list,uint64_t skip,uintptr_t player,double
 }
 bool set_state(uintptr_t addr,float value){return addr&&copyout(addr,&value,sizeof value);}
 // Host authority applies even if the request was issued on a guest.
-enum PlantResult:uint32_t { PLANTED=1, NO_TARGET, NO_AUTHORITY, NOT_UPRIGHT, TOO_FAR, BAD_GROUND, CHAIN_ATTACHED, OBSTRUCTED, NOT_READY, PLANT_ERROR, LIMIT_REACHED, POT_TAKEN, POT_DROPPED, PALLET_EMPTY, ONE_POT, PUT_DOWN_FIRST, POT_DEPOT, POT_NOT_REGISTERED, POT_SPAWN_REFUSED, DROP_BLOCKED };
+enum PlantResult:uint32_t { PLANTED=1, NO_TARGET, NO_AUTHORITY, NOT_UPRIGHT, TOO_FAR, BAD_GROUND, CHAIN_ATTACHED, OBSTRUCTED, NOT_READY, PLANT_ERROR, LIMIT_REACHED, POT_TAKEN, POT_DROPPED, PALLET_EMPTY, ONE_POT, PUT_DOWN_FIRST, POT_DEPOT, POT_NOT_REGISTERED, POT_SPAWN_REFUSED, DROP_BLOCKED, HANDS_FULL };
 const char* plant_feedback(uint32_t r){
  switch(r){
  case PLANTED:return "GreenKeeper: Gepflanzt! Waechst von selbst.";
@@ -631,6 +631,7 @@ const char* plant_feedback(uint32_t r){
  case POT_TAKEN:return "GreenKeeper: Pflanze aufgenommen - Alt+E abstellen";
  case POT_DROPPED:return "GreenKeeper: Abgestellt - F einpflanzen";
  case PALLET_EMPTY:return "GreenKeeper: Palette leer";
+ case HANDS_FULL:return "GreenKeeper: Erst die Kettensaege ablegen";
  case ONE_POT:return "GreenKeeper: Erst die getragene Pflanze abstellen";
  case PUT_DOWN_FIRST:return "GreenKeeper: Pflanze erst abstellen";
  case POT_DEPOT:return "GreenKeeper: Topf geliefert, bitte aufnehmen";
@@ -674,8 +675,6 @@ bool find_target(uintptr_t site,const List& list,const double player[3],PlantTar
  }
  return result.machine!=0;
 }
-// Validate a remote request against an actual remote walker in the host's world;
-// never exempt an arbitrary vehicle based solely on a client-supplied position.
 // Walkers are a different native class, not item machines. Their physics
 // body ID is stored at +0x12f4 (verified in the native walker update).
 bool walker_body_position(const Physics& ph,uintptr_t walker,double p[3]){
@@ -687,22 +686,6 @@ bool walker_position(uintptr_t site,const Physics& ph,const List& list,uintptr_t
  if(api->Controlled&&api->Controlled(site)==walker&&walker_controlled(site,list))
   return api->PlayerPos&&api->PlayerPos(site,p)&&valid_world_pos(p);
  return walker_body_position(ph,walker,p);
-}
-uintptr_t remote_walker(uintptr_t site,const List& list,const double claimed[3],double actual[3]){
- int64_t first=-1;int32_t local=-1;uintptr_t own=0,vt=0;
- if(!valid_world_pos(claimed)||!read(site+0x15690,first)||first<0||first>=4096||
-    !read(site+0x15c14,local)||local!=0||uint64_t(first)>=list.count||
-    !read(list.data+first*8,own)||!own||!read(own,vt)||!vt)return 0;
- Physics ph{};if(!physics_at(site+0x4a40,ph))return 0;
- uintptr_t nearest=0;double best=1.5;
- for(uint64_t i=0;i<list.count;i++){
-  uintptr_t m=0,t=0;double p[3]{};
-  if(!read(list.data+i*8,m)||!m||m==own||!read(m,t)||t!=vt||!walker_body_position(ph,m,p))continue;
-  double d=std::hypot(p[0]-claimed[0],p[2]-claimed[2]);
-  if(d>best||std::abs(p[1]-claimed[1])>2.0)continue;
-  best=d;nearest=m;memcpy(actual,p,sizeof p);
- }
- return nearest;
 }
 #include "ornamental.h"
 uint32_t plant_one(uintptr_t site,const Physics& physics,const List& machines,const List& trees,const std::vector<NativeSpecies>& defs,
@@ -719,6 +702,7 @@ uint32_t plant_one(uintptr_t site,const Physics& physics,const List& machines,co
  // Preserve the saved growth when replanting a dislodged specimen.
  const bool recovering=custom_plant(kind)&&(planted==4.f||(!is_pot(kind)&&std::isfinite(age)&&age>0));
  if(!set_state(state,recovering?4.f:0.f))return PLANT_ERROR;
+ if(saw::busy(walker))return HANDS_FULL;
  if(is_pallet(kind))return ornamental::take_from_pallet(site,physics,machines,i,m,kind,player,walker,age,ageAddr,session);
  if(ornamental::is_held(m))return PUT_DOWN_FIRST;
  if(!root_body(m,physics,a)||!upright(a.body)||!read(m+0x1d80,record)||!record||!copy(record+0x60,pos,sizeof pos)||!valid_world_pos(pos))return NOT_UPRIGHT;
@@ -816,8 +800,8 @@ void automatic_growth(uintptr_t site,const Physics& physics,const List& machines
  }
  growCursor=(growCursor+budget)%trees.count;
 }
-#include "network.h"
 #include "chainsaw.h"
+#include "network.h"
 void native_test_tick(uintptr_t site){
  if(!site){ornamental::origins.clear();testSite=testSystem=0;clocks.clear();plantAt=growAt=0;growCursor=0;growthFailed=plantFailed=false;gknet::reset(0,0,0);return;}
  if(!nativeCreationLayout||!native_create||!api->PlayerPos||!api->Controlled)return;
@@ -853,15 +837,13 @@ void native_test_tick(uintptr_t site){
 }
 void run_tick(uintptr_t site){
  if(original_destroy)tick(site);native_test_tick(site);ornamental::carry_tick(site);
- // Publish a small, guarded render snapshot rather than reading a mutating
- // carry vector from the game's animation callback.
- List list{};uintptr_t guestWalker=0;
+ if(!site){saw::tick(0,0);ornamental::publish_animation(0);return;}
  int player=-1;int session=api->Session(&player);
- if(site&&session==1&&player>0&&gknet::guest.holding&&gknet::guest.last_state&&GetTickCount64()-gknet::guest.last_state<3500&&ornamental::machines_at(site,list)&&walker_controlled(site,list))
-  guestWalker=api->Controlled(site);
- saw::tick(site,session);
- ornamental::publish_animation(saw::tool.walker?saw::tool.walker:guestWalker,
-                                 saw::tool.walker?&saw::grip:nullptr);
+ if(session==1&&player>=0)gknet::multiplayer_frame(site,player);
+ else{
+  saw::tick(site,session);
+  ornamental::publish_animation(saw::tool.walker,saw::tool.walker?&saw::grip:nullptr);
+ }
 }
 void frame(uintptr_t site){
  
@@ -904,7 +886,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.8 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.9 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

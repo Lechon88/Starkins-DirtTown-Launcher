@@ -386,9 +386,9 @@ bool lift_time(float start,float duration,ULONGLONG elapsed,float& t){
  t=start+duration*(1.f-blend);
  return true;
 }
-void publish_animation(uintptr_t guestWalker,const ToolGrip* sawGrip=nullptr){
+void publish_animation(uintptr_t guestWalker,const ToolGrip* sawGrip=nullptr,const std::vector<AnimTarget>& peers={}){
  if(!original_animation)return;
- std::vector<AnimTarget> next;
+ std::vector<AnimTarget> next=peers;
  for(const auto& c:held){uintptr_t vt=0;if(read(c.walker,vt)&&vt)next.push_back({c.walker,vt,c.started});}
  if(guestWalker){
   uintptr_t vt=0;if(read(guestWalker,vt)&&vt){

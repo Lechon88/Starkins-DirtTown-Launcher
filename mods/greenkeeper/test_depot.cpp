@@ -241,11 +241,83 @@ static void motorTests(){
  play(false,false,80);assert(!m.audible());
  std::cout<<"PASS saw recording: ignition, idle loop, cut, release, retrigger, stop and silence\n";
 }
+static int mpPlayer=0,placements=0;
+static void multiplayerTests(){
+ using namespace gknet;
+ MLApi fake{};fake.game=(uint8_t*)0x110000;fake.Log=quiet;fake.Simulator=simulated;
+ fake.Session=[](int* p){if(p)*p=mpPlayer;return 1;};
+ fake.MachineName=[](uintptr_t,char* out,int n){snprintf(out,n,"delivered_gk_saw_15");return 1;};
+ api=&fake;exerciseSimulator=0;
+ saw::move=[](uintptr_t,const uint32_t*,const double*,const float*,const float*,const float*,bool){++placements;};
+ ground_height=[](uintptr_t,float,float){return 0.f;};
+ saw::fell=dropStub;saw::erase=eraseStub;saw::transform=poseStub;
+ std::vector<uint8_t> site(0x18000),body(256),walkerBody(256),woodBody(256),obj(TREE_STRIDE),species(SPECIES_STRIDE);
+ std::vector<uint8_t> m(0x1f00),rec(0x90),host(0x1300),guest1(0x1300),guest2(0x1300),sys(256),table(64),inner(64);
+ auto put=[](auto& v,size_t n,auto x){memcpy(v.data()+n,&x,sizeof x);};
+ uintptr_t s=(uintptr_t)site.data(),sawM=(uintptr_t)m.data();
+ uintptr_t rows[]={(uintptr_t)body.data(),(uintptr_t)walkerBody.data(),(uintptr_t)woodBody.data()};
+ uintptr_t machines[]={(uintptr_t)host.data(),(uintptr_t)guest1.data(),(uintptr_t)guest2.data(),sawM};
+ List list{(uintptr_t)machines,4,4},trees{(uintptr_t)obj.data(),1,1};
+ put(site,0x15760,list);put(site,0x4a68,(uintptr_t)inner.data());put(inner,0x38,(uintptr_t)sys.data());
+ put(sys,0xc8,(uintptr_t)table.data());put(table,0,uint32_t(3));put(table,0x10,(uintptr_t)rows);
+ for(auto* w:{&host,&guest1,&guest2}){put(*w,0,uintptr_t(42));put(*w,0x12f4,uint32_t(1));}
+ put(walkerBody,0x80,uint32_t(1));put(walkerBody,8,.92);
+ put(m,0,(uintptr_t)fake.game+0x1f3f870);put(m,0x1d80,(uintptr_t)rec.data());put(m,0x1d88,uint64_t(1));
+ put(site,NATIVE_STANDING,trees);put(site,NATIVE_SPECIES,List{(uintptr_t)species.data(),1,1});
+ put(species,0,(uintptr_t)"pine");put(species,8,uint64_t(4));put(species,0x24,10.f);put(species,0x34,.4f);
+ put(obj,4,1.f);put(obj,8,uint32_t(88));put(obj,0xc,int32_t(-1));put(obj,0xd0,1.);put(obj,0xe0,uint8_t(1));
+ put(obj,0x2c4,uint32_t(2));put(woodBody,0x80,uint32_t(2));put(woodBody,0x2c,1.f);
+ put(site,0x3a24,1.f);put(site,0x3a14,100);put(site,0x3a18,100);put(site,0x3a34,-50);put(site,0x3a38,-50);
+ reset(s,(uintptr_t)sys.data(),1);host_peers.resize(2);auto& a=host_peers[0];auto& b=host_peers[1];a.token=77;b.token=78;
+ Command c{};c.h.kind=TOOL_INPUT;c.h.token=77;c.h.seq=1;c.h.code=TAKE;c.slot=1;c.pos[1]=.92;
+ strcpy(c.sawName,"delivered_gk_saw_15");assert(valid_input(a,c));
+ auto bad=c;bad.slot=0;assert(!valid_input(a,bad));bad=c;bad.pos[0]=NAN;assert(!valid_input(a,bad));
+ bad=c;bad.h.token=70;assert(!valid_input(a,bad));bad=c;bad.yaw=INFINITY;assert(!valid_input(a,bad));
+ bad=c;strcpy(bad.sawName,"gk_oak");assert(!valid_input(a,bad));
+ handle(a,c,s,1000);assert(a.op.tool.machine==sawM&&saw::busy(machines[1])&&!valid_input(a,c));
+ auto second=c;second.h.token=78;second.slot=2;handle(b,second,s,1000);
+ assert(b.result==BUSY&&!b.op.tool.machine&&!saw::busy(machines[2]));
+ uint64_t now=1000;
+ auto send=[&](uint32_t key,uint64_t dt=100){
+  c.h.code=key;c.h.seq++;assert(valid_input(a,c));handle(a,c,s,now+=dt);
+ };
+ int falls=nativeFalls,removals=nativeRemovals;
+ send(IDLE);c.target.seed=88;c.target.z=1;
+ for(int i=0;i<8;i++)send(RUN);
+ assert(a.op.cut.lock.valid()&&a.op.cut.elapsed==700);
+ send(IDLE);assert(!a.op.cut.lock.valid()&&nativeFalls==falls);
+ send(RUN);send(RUN,400);assert(a.op.cut.release&&nativeFalls==falls);
+ send(IDLE);c.target.seed=89;send(RUN);assert(a.result==MISSED);c.target.seed=88;
+ send(IDLE);for(int i=0;i<23;i++)send(RUN);
+ assert(a.result==FELLED&&nativeFalls==falls+1&&a.op.cut.release);
+ put(woodBody,0x20,.7071068f);put(woodBody,0x2c,.7071068f);
+ c.target.down=1;send(IDLE);for(int i=0;i<29;i++)send(RUN);
+ assert(a.result==REMOVED&&nativeRemovals==removals+1);
+ send(DROP);assert(!a.op.tool.machine&&!saw::busy(machines[1])&&placements==1);
+ send(TAKE);assert(a.op.tool.machine);broadcast(s,now+751);assert(!a.op.tool.machine&&a.result==LOST);
+ send(TAKE);assert(a.op.tool.machine);exerciseSimulator=1;send(IDLE);assert(!a.op.tool.machine);exerciseSimulator=0;
+ c.pos[0]=12;send(TAKE);assert(!a.op.tool.machine);
+ assert(live(1750,1000)&&!live(1751,1000)&&!live(900,1000));
+ assert(valid_crew({{0,2,70,0},{1,1,0,0}})&&!valid_crew({{1,1,0,0},{1,4,0,0}})&&!valid_crew({{1,2,101,0}}));
+ reset(s,(uintptr_t)sys.data(),2);mpPlayer=1;guest.token=99;guest.pending=3;
+ Update u{};u.h.kind=CREW;u.h.token=99;u.h.seq=1;u.h.count=1;u.ack=3;
+ Activity act{1,2,50,0};std::vector<unsigned char> data(sizeof u+sizeof act);
+ memcpy(data.data(),&u,sizeof u);memcpy(data.data()+sizeof u,&act,sizeof act);
+ assert(accept_crew(data,100)&&guest.equipped&&!guest.holding&&!guest.pending);
+ assert(!accept_crew(data,101));u.h.seq=2;act.action=4;
+ memcpy(data.data(),&u,sizeof u);memcpy(data.data()+sizeof u,&act,sizeof act);
+ assert(accept_crew(data,102)&&guest.holding&&!guest.equipped);
+ data.pop_back();assert(!accept_crew(data,103));
+ reset(0,0,0);assert(!guest.equipped&&!guest.holding&&host_peers.empty());
+ mpPlayer=0;api=nullptr;ground_height=nullptr;saw::move=nullptr;saw::fell=nullptr;saw::erase=nullptr;saw::transform=nullptr;
+ std::cout<<"PASS simulated host + two guests: contested saw, identity, release, interruption, fell/log removal, drop, timeout, simulator change and crew acknowledgements\n";
+}
 int main(){
  motorTests();
  toolPoseTests();
  sawTests();
  impactTests();
+ multiplayerTests();
  {
   for(int k=0;k<PLANT_COUNT;k++){
    assert(ornamental_scale(k,-1)==1.f&&ornamental_scale(k,NAN)==1.f);
@@ -443,6 +515,7 @@ int main(){
   strcpy(w.name,"gk_maple_4");w.kind=3;w.placed=1;w.age=1200;assert(good_plant(w));w.age=1201;assert(!good_plant(w));
   q={};q.h.kind=REQUEST;q.h.token=55;q.h.seq=9;q.h.code=1;strcpy(q.name,"gk_flower_r_1");assert(allowed_request(peer,q,1600));
   strcpy(q.name,"gk_oak");assert(!allowed_request(peer,q,1600));
+  q.h.code=2;assert(!allowed_request(peer,q,1600));q.name[0]=0;assert(allowed_request(peer,q,1600));q.slot=0;assert(!allowed_request(peer,q,1600));
   Tree t{1,2,plant_seed(2,31.2,44.1),1,31.2f,44.1f,.2f};
   assert(good_tree(t)&&valid_snapshot({t})&&!valid_snapshot({t,t}));
   Tree bad=t;bad.scale=2.f;assert(!good_tree(bad));bad=t;bad.seed++;assert(!good_tree(bad));
@@ -450,6 +523,7 @@ int main(){
   assert(valid_snapshot({t,other})&&!valid_snapshot({other,t}));
   std::vector<unsigned char> mock(TREE_STRIDE*3,0);
   List list{uintptr_t(mock.data()),1,3};uint64_t idx=99;
+  auto choose_mirror=[](const List& l,const Tree& t,uint64_t& i){MirrorIndex ix;assert(ix.build(l));return ix.lookup(l,t,i);};
   assert(choose_mirror(list,t,idx)==MirrorDecision::Append&&idx==1);
   bad=t;bad.index=2;assert(choose_mirror(list,bad,idx)==MirrorDecision::Wait);
   bad=t;bad.pristine=0;assert(choose_mirror(list,bad,idx)==MirrorDecision::Wait);

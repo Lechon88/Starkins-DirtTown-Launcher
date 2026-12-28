@@ -365,7 +365,7 @@ def chainsaw():
 for spec in PLANTS:build(spec)
 chainsaw()
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.8.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.9.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):
    if f.is_file() and f.suffix in {'.toml','.mesh','.luau','.dll'}:z.write(f,folder.name+'/'+f.name)

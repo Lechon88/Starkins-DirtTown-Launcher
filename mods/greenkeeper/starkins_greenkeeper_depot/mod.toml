@@ -1,5 +1,5 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.3.8"
+version = "0.3.9"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
@@ -9,7 +9,7 @@ description = "Nursery stock, seven tree species, hedges, shrubs, flowers and gr
 [[setting]]
 name = "carry_saw"
 default = "Alt+K"
-help = "Kettensaege aufnehmen oder ablegen (Einzelspieler)."
+help = "Kettensaege aufnehmen oder ablegen."
 
 [[setting]]
 name = "cut_tree"

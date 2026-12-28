@@ -114,7 +114,7 @@ struct Motor{
   failed=true;silence();
   if(api&&api->Log)api->Log(ID,"GK_SAW audio unavailable; saw remains usable");
  }
- void update(bool held,bool contact){
+ void update(bool held,bool contact,float gain=1.f){
   if(failed){if(!held){silence();failed=false;}return;}
   mix.input(held,contact);
   if(!mix.audible()){if(out&&!pending())close();return;}
@@ -124,6 +124,7 @@ struct Motor{
    auto& h=headers[next];
    if(h.dwFlags&WHDR_INQUEUE)break;
    mix.render(pcm[next]);
+   if(gain<1.f)for(auto& sample:pcm[next])sample=short(float(sample)*gain);
    if(waveOutWrite(out,&h,sizeof h)!=MMSYSERR_NOERROR){fail();return;}
    next=(next+1)%QUEUE;
   }

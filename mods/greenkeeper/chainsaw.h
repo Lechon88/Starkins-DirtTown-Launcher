@@ -1,6 +1,5 @@
 #pragma once
-// Solo only. Native tree removal compacts the registry, so index-based
-// multiplayer mirrors cannot safely reproduce a cut as a growth update.
+// World mutations belong exclusively to the host. Indices and physics IDs stay local.
 namespace saw {
 using FellFn=void(*)(uintptr_t,uint64_t,const float*);
 using EraseFn=void(*)(uintptr_t,uint64_t);
@@ -24,7 +23,7 @@ void init(){
  fell=reinterpret_cast<FellFn>(api->game+0x122c4e0);
  erase=reinterpret_cast<EraseFn>(api->game+0x1218fe0);
  transform=reinterpret_cast<TransformFn>(api->game+0x4b4180);
- api->Log(ID,"GK_SAW ready - solo");
+ api->Log(ID,"GK_SAW ready - host/solo");
 }
 struct Target{
  uintptr_t machine=0;
@@ -45,7 +44,7 @@ struct Cut{
  bool advance(const Target& t,ULONGLONG now){
   if(release)return false;
   if(!t.valid()||(lock.valid()&&(!t.same(lock)||now<last||now-last>350))){stop();return false;}
-  if(lock.valid())elapsed+=std::min<ULONGLONG>(now-last,100);
+  if(lock.valid())elapsed+=std::min<ULONGLONG>(now-last,150);
   lock=t;last=now;
   if(elapsed<duration())return false;
   stop();return true;
@@ -70,7 +69,8 @@ uintptr_t world=0,systemId=0;
 ULONGLONG nextHint=0,nextPreview=0;
 Target preview{};
 bool chained=false;
-bool busy(uintptr_t w){return w&&w==tool.walker;}
+bool remote_busy(uintptr_t walker,uintptr_t machine);
+bool busy(uintptr_t w){return w&&(w==tool.walker||remote_busy(w,0));}
 bool tree_item(int k){return valid_kind(k)&&rules[k].category==TREE;}
 void reset(){tool={};grip={};motion={};cut={};nextHint=nextPreview=0;preview={};chained=false;world=systemId=0;}
 bool aim(const double player[3],float yaw,const double base[3],const float up[3],double length,Target& t,double first=0){
@@ -163,7 +163,8 @@ Target pick(const Physics& ph,const List& list,const List& trees,const std::vect
  return best;
 }
 bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees,const Target& t,float yaw){
- if(!t.valid()||!std::isfinite(yaw)||!api->Session||api->Session(nullptr)!=0||!clear_chain(site,t))return false;
+ int user=-1,session=api&&api->Session?api->Session(&user):-1;
+ if(!world_owner(session,user)||!t.valid()||!std::isfinite(yaw)||!clear_chain(site,t))return false;
  alignas(16) float dir[]={std::sin(yaw),0,std::cos(yaw),0};
  if(!t.machine){
   List now{};uint32_t id=INVALID,seed=0,species=0;uint8_t standing=2;
@@ -182,7 +183,8 @@ bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees
  }
  Anchor a{};uint64_t index=0;uintptr_t state=0;float placed=0,age=0;double up=0;
  int k=seedling_kind(t.machine);
- if(!tree_item(k)||uint32_t(k)!=t.species||!ornamental::present(list,t.machine,&index)||index!=t.index||
+ if(!ornamental::present(list,t.machine,&index)||index!=t.index||!tree_item(k)||uint32_t(k)!=t.species||
+    !ornamental::can_move(site,t.machine,session)||
     !root_body(t.machine,ph,a)||a.id!=t.body||!read_up(a.body,up)||!age_values(t.machine,placed,age,&state)||
     (placed!=1&&placed!=4)||!move||!remove_machine)return false;
  if(t.down){
@@ -244,7 +246,7 @@ SawPose make_pose(const double centre[3],float yaw,float roll,float pitch,bool c
  }
  return out;
 }
-bool place_tool(const Physics& ph,const double xyz[3],float yaw,bool carried){
+bool place_tool(const Physics& ph,const double xyz[3],float yaw,bool carried,const ornamental::Carry& tool=saw::tool,const Motion& motion=saw::motion,ornamental::ToolGrip& grip=saw::grip){
  if(!move||!valid_world_pos(xyz)||!std::isfinite(yaw))return false;
  alignas(32) SawPose pose=make_pose(xyz,yaw,carried?motion.roll:0,carried?motion.pitch:0,carried);
  alignas(16) float zero[4]{};
@@ -253,7 +255,7 @@ bool place_tool(const Physics& ph,const double xyz[3],float yaw,bool carried){
  grip=pose.grip;
  return true;
 }
-bool carry_point(uintptr_t site,const double player[3],float yaw,ULONGLONG now,double dest[3]){
+bool carry_point(uintptr_t site,const double player[3],float yaw,ULONGLONG now,double dest[3],const ornamental::Carry& tool=saw::tool,Motion& motion=saw::motion,const Cut& cut=saw::cut){
  if(!inside_terrain(site,player[0],player[2],.30))return false;
  double floorY=ground_height(site,float(player[0]),float(player[2]));
  if(!std::isfinite(floorY)||fabs(player[1]-floorY)>3.)return false;
@@ -267,14 +269,16 @@ bool carry_point(uintptr_t site,const double player[3],float yaw,ULONGLONG now,d
  if(cut.lock.valid())dest[1]+=.003*sin(now*.21);
  return valid_world_pos(dest);
 }
-bool find_tool(const List& list,const Physics& ph,const double p[3],ornamental::Carry& found){
+bool find_tool(const List& list,const Physics& ph,const double p[3],ornamental::Carry& found,const char* wanted=nullptr){
  double best=1.85;
  for(uint64_t j=0;j<list.count;j++){
   uintptr_t m=0;double b[3]{};Anchor a{};
   if(!read(list.data+j*8,m)||machine_kind(m)!=SAW||!ornamental::root_pos(m,b)||!root_body(m,ph,a))continue;
   double d=std::hypot(b[0]-p[0],b[2]-p[2]);
   if(d>best||std::abs(p[1]-b[1])>1.8)continue;
-  best=d;found.machine=m;found.body=a.id;
+  char name[128]{};
+  if(remote_busy(0,m)||!api->MachineName(m,name,sizeof name)||!memchr(name,0,sizeof name)||(wanted&&strcmp(name,wanted)))continue;
+  best=d;found.machine=m;found.body=a.id;memcpy(found.name,name,sizeof name);
  }
  return found.machine!=0;
 }
@@ -288,7 +292,7 @@ void card(const char* label,const char* hint,bool equipped){
 }
 #include "saw_audio.h"
 void step(uintptr_t site,int session){
- if(!site||session!=0||!move||!api->KeyHeld||!api->KeyPressed||!api->PlayerPos||!api->Controlled||!ground_height){reset();return;}
+ if(!site||(session!=0&&session!=1)||!move||!api->KeyHeld||!api->KeyPressed||!api->PlayerPos||!api->Controlled||!ground_height){reset();return;}
  auto now=GetTickCount64();
  bool key=api->KeyPressed(ID,"carry_saw");
  if(!key&&!tool.machine&&site==world&&now<nextHint)return;
@@ -308,7 +312,7 @@ void step(uintptr_t site,int session){
   tool=found;tool.walker=walker;tool.started=now;cut.stop();key=false;
  }
  Anchor a{};uint64_t index=0;
- if(walker!=tool.walker||!ornamental::present(list,tool.machine,&index)||machine_kind(tool.machine)!=SAW||
+ if(walker!=tool.walker||!ornamental::present(list,tool.machine,&index)||machine_kind(tool.machine)!=SAW||!ornamental::can_move(site,tool.machine,session)||
     !root_body(tool.machine,ph,a)||a.id!=tool.body||!chain_clear(site,a.id,index)){reset();return;}
  double destination[3]{};
  if(key){

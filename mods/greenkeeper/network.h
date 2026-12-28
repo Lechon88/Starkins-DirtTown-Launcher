@@ -3,19 +3,19 @@
 namespace gknet {
 constexpr int CHANNEL=42732, RELIABLE=8, CONNECTED=3;
 constexpr uintptr_t MAP_FIRST=0x2096350,MAP_COUNT=0x2096358,HOST_HINT=0x1d19980;
-constexpr uint32_t MAGIC=0x474b4e31;
-enum Kind:uint32_t {STATE=1,REQUEST=2,REPLY=3,HELLO=4,ORNAMENTALS=5};
+constexpr uint32_t MAGIC=0x474b4e32;
+enum Kind:uint32_t {STATE=1,REQUEST=2,REPLY=3,HELLO=4,ORNAMENTALS=5,TOOL_INPUT=6,CREW=7};
 struct Identity {int32_t type,size;unsigned char data[128];};
 static_assert(sizeof(Identity)==136);
 struct MessageHead {void* data;int32_t size;uint32_t conn;Identity peer;};
 static_assert(offsetof(MessageHead,peer)==16);
 #pragma pack(push,1)
 struct Header {uint32_t magic=MAGIC,kind=0;uint64_t token=0,seq=0;uint32_t code=0,count=0;};
-struct Request {Header h;char name[128];double x,y,z;};
+struct Request {Header h;char name[128];double x,y,z;uint32_t slot=1;};
 struct PlantWire {char name[128];float x,y,z,placed,age;uint32_t kind;};
 struct Tree {uint32_t index,species,seed,pristine;float x,z,scale;};
 #pragma pack(pop)
-static_assert(sizeof(Header)==32&&sizeof(Request)==184&&sizeof(Tree)==28);
+static_assert(sizeof(Header)==32&&sizeof(Request)==188&&sizeof(Tree)==28);
 struct GamePeer {uint64_t id=0;uint32_t conn=0;};
 using Getter=void*(*)();
 using Info=bool(*)(void*,uint32_t,void*);
@@ -90,15 +90,55 @@ struct Steam {
 };
 
 Steam steam;
-struct HostPeer {GamePeer game{};uint64_t token=0,last_seq=0,next_state=0,last_request=0,state_seq=0,plant_seq=0;};
+enum Input:uint32_t {TAKE=1,IDLE,RUN,DROP};
+enum Result:uint32_t {OK=0,BUSY,LOST,BLOCKED,MISSED,CHAIN,FELLED,REMOVED,FAILED};
+struct Wood {
+ char name[128]{};
+ uint32_t species=0,seed=0,down=0;
+ float x=0,z=0,lo=0,hi=1;
+};
+struct Command {
+ Header h{};
+ double pos[3]{};
+ uint32_t slot=0;
+ float yaw=0;
+ char sawName[128]{};
+ Wood target{};
+ uint32_t reserved=0;
+};
+struct Activity {uint32_t slot=0,action=0,percent=0;float yaw=0;};
+struct Update {Header h{};uint64_t ack=0,event=0;uint32_t result=0,reserved=0;};
+static_assert(sizeof(Command)==352&&sizeof(Activity)==16&&sizeof(Update)==56);
+struct Operator {
+ ornamental::Carry tool{};
+ saw::Cut cut{};
+ saw::Motion motion{};
+ ornamental::ToolGrip grip{};
+ uint64_t last=0;
+ uint32_t slot=0;
+ float yaw=0;
+};
+struct HostPeer {GamePeer game{};uint64_t token=0,last_seq=0,next_state=0,last_request=0,state_seq=0,plant_seq=0;
+ Operator op{};
+ uint64_t ack=0,crew_seq=0,event=0;
+ uint32_t result=0,slot=0;
+ uintptr_t walker=0;
+ void report(Result value){result=value;++event;}
+};
 struct Observation{Tree tree;uint64_t since;};
 struct Guest {
  uint64_t host=0,token=0,seq=0,last_state=0,state_seq=0,next_hello=0,pending_seq=0,pending_at=0,first_state=0;
  std::vector<Tree> view;
  std::vector<Observation> waiting;
  size_t cursor=0;
- uint64_t plant_seq=0;bool holding=false;char last_target[128]{};
+ uint64_t plant_seq=0;bool holding=false;
  bool failed=false,logged=false;
+ std::vector<Activity> crew;
+ uint64_t crew_seq=0,event=0,updated=0,pending=0,sent=0,next_input=0,preview_at=0;
+ bool equipped=false,trigger=false;
+ saw::Target preview{};
+ Wood target{};
+ char sawName[128]{};
 };
 std::vector<HostPeer> host_peers;
 Guest guest;
@@ -109,11 +149,12 @@ uint64_t new_token(){
  uint64_t x=uint64_t(c.QuadPart)^(GetTickCount64()<<29)^(++token_counter*0x9e3779b97f4a7c15ull);
  return x?x:1;
 }
+void reset_tools();
 void reset(uintptr_t site,uintptr_t physics,int new_role){
  if(site_id==site&&physics_id==physics&&role==new_role)return;
- site_id=site;physics_id=physics;role=new_role;host_peers.clear();guest={};next_tick=0;
+ site_id=site;physics_id=physics;role=new_role;reset_tools();host_peers.clear();guest={};next_tick=0;
 }
-bool ok_header(const Header& h){return h.magic==MAGIC&&h.kind>=STATE&&h.kind<=ORNAMENTALS;}
+bool ok_header(const Header& h){return h.magic==MAGIC&&h.kind>=STATE&&h.kind<=CREW;}
 bool machine_list(uintptr_t site,List& list){
  return read(site+0x15760,list)&&list.data&&list.count<=4096&&list.capacity>=list.count;
 }
@@ -135,7 +176,8 @@ bool valid_snapshot(const std::vector<Tree>& v){
 bool allowed_request(const HostPeer& peer,const Request& q,uint64_t now){
  double pos[3]{q.x,q.y,q.z};
  return ok_header(q.h)&&q.h.kind==REQUEST&&q.h.token==peer.token&&q.h.seq>peer.last_seq&&
-        q.h.code<=1&&q.h.count==0&&memchr(q.name,0,sizeof q.name)&&seedling_name(q.name)>=0&&(q.h.code==0||is_pot(seedling_name(q.name))||is_pallet(seedling_name(q.name)))&&
+        q.slot>0&&q.slot<256&&q.h.code<=2&&q.h.count==0&&memchr(q.name,0,sizeof q.name)&&
+        (q.h.code==2?!q.name[0]:seedling_name(q.name)>=0&&(q.h.code==0||is_pot(seedling_name(q.name))||is_pallet(seedling_name(q.name))))&&
         valid_world_pos(pos)&&(!peer.last_request||now-peer.last_request>=500);
 }
 std::vector<Tree> snapshot(const List& trees){
@@ -203,20 +245,29 @@ void apply_plants(uintptr_t site,const List& list,const std::vector<PlantWire>& 
 void reply(HostPeer& peer,uint64_t seq,uint32_t code){
  Header h{};h.kind=REPLY;h.token=peer.token;h.seq=seq;h.code=code;steam.put(peer.game.id,&h,sizeof h);
 }
-uint32_t process_remote(uintptr_t site,const std::vector<NativeSpecies>& defs,const Request& q){
+#include "multiplayer.h"
+uint32_t process_remote(HostPeer& peer,uintptr_t site,const std::vector<NativeSpecies>& defs,const Request& q){
  Physics ph{};List machines{},trees{};
  if(!physics_at(site+0x4a40,ph)||!machine_list(site,machines)||!native_standing(site,trees))return NOT_READY;
  const double claimed[3]{q.x,q.y,q.z};double player[3]{};
- auto walker=remote_walker(site,machines,claimed,player);
+ auto walker=bind_walker(peer,site,ph,machines,q.slot,claimed,player);
  if(!walker)return TOO_FAR;
+ if(saw::busy(walker))return HANDS_FULL;
+ if(q.h.code==2){
+  if(ornamental::held_by(walker)==ornamental::held.end())return NO_TARGET;
+  return ornamental::carry_action(site,ph,machines,walker,player,1);
+ }
+ if(ornamental::held_by(walker)!=ornamental::held.end())return PUT_DOWN_FIRST;
  if(q.h.code==1)return ornamental::carry_action(site,ph,machines,walker,player,1,q.name);
  PlantTarget target{};if(!find_target(site,machines,player,target,q.name))return NO_TARGET;
  return plant_one(site,ph,machines,trees,defs,target.index,target.machine,player,walker,1,0);
 }
-void host_tick(uintptr_t site,const Physics&,const List& trees,const std::vector<NativeSpecies>& defs,uint64_t now){
+void host_tick(uintptr_t site,const Physics& ph,const List& trees,const std::vector<NativeSpecies>& defs,uint64_t now){
  auto peers=steam.peers();
  host_peers.erase(std::remove_if(host_peers.begin(),host_peers.end(),[&](const HostPeer& h){
-  return std::none_of(peers.begin(),peers.end(),[&](const GamePeer& v){return v.id==h.game.id&&v.conn==h.game.conn;});
+  bool gone=std::none_of(peers.begin(),peers.end(),[&](const GamePeer& v){return v.id==h.game.id&&v.conn==h.game.conn;});
+  if(gone)release_pot(h.walker);
+  return gone;
  }),host_peers.end());
  for(auto x:peers)if(std::none_of(host_peers.begin(),host_peers.end(),[&](const HostPeer& h){return h.game.id==x.id;})){
   HostPeer h{};h.game=x;h.token=new_token();host_peers.push_back(h);
@@ -228,39 +279,56 @@ void host_tick(uintptr_t site,const Physics&,const List& trees,const std::vector
   if(it==host_peers.end()||b.size()<sizeof(Header))return;
   Header h{};memcpy(&h,b.data(),sizeof h);if(!ok_header(h))return;
   if(h.kind==HELLO&&b.size()==sizeof h){it->next_state=0;return;}
+  if(h.kind==TOOL_INPUT&&b.size()==sizeof(Command)){
+   Command c{};memcpy(&c,b.data(),sizeof c);
+   if(valid_input(*it,c))handle(*it,c,site,now);
+   return;
+  }
   if(h.kind!=REQUEST||b.size()!=sizeof(Request))return;
   Request q{};memcpy(&q,b.data(),sizeof q);if(!allowed_request(*it,q,now))return;
   it->last_seq=q.h.seq;it->last_request=now;
-  auto result=process_remote(site,defs,q);reply(*it,h.seq,result);
+  auto result=process_remote(*it,site,defs,q);reply(*it,h.seq,result);
   if(result==PLANTED||result==POT_TAKEN||result==POT_DROPPED||result==POT_DEPOT){for(auto& p:host_peers)p.next_state=0;api->Log(ID,"GK_MP_REMOTE_ACTION %u",result);}
  });
+ if(!host_peers.empty())broadcast(site,now);
 }
 // Never append in a different index order or create a duplicate if the
 // vanilla network already propagated this record. Missing damaged trees
 // are left to the game's synchronization; never resurrect a felled tree.
 enum class MirrorDecision { Wait, Existing, Append, Ambiguous };
-MirrorDecision choose_mirror(const List& trees,const Tree& t,uint64_t& index){
- if(!good_tree(t))return MirrorDecision::Wait;
- bool found=false;
- for(uint64_t i=0;i<trees.count;i++){
-  uintptr_t obj=trees.data+i*TREE_STRIDE;uint32_t k=0,seed=0;double p[3]{};
-  if(!read(obj,k)||!read(obj+8,seed)||!copy(obj+0xc0,p,sizeof p))return MirrorDecision::Wait;
-  if(k==t.species&&seed==t.seed&&std::abs(p[0]-t.x)<.05&&std::abs(p[2]-t.z)<.05){
-   if(found)return MirrorDecision::Ambiguous;
-   found=true;index=i;
+struct MirrorIndex{
+ std::vector<Tree> entries;
+ bool build(const List& trees){
+  entries.clear();
+  for(uint64_t i=0;i<trees.count;i++){
+   uintptr_t obj=trees.data+i*TREE_STRIDE;Tree t{};double p[3]{};
+   if(!read(obj+8,t.seed))return false;
+   if((t.seed&0xfff00000u)!=0x47500000u)continue;
+   if(!read(obj,t.species)||!copy(obj+0xc0,p,sizeof p))return false;
+   t.x=float(p[0]);t.z=float(p[2]);t.index=uint32_t(i);entries.push_back(t);
   }
+  return true;
  }
- if(found)return MirrorDecision::Existing;
- if(t.pristine&&t.index==trees.count){index=trees.count;return MirrorDecision::Append;}
- return MirrorDecision::Wait;
-}
+ MirrorDecision lookup(const List& trees,const Tree& t,uint64_t& index)const{
+  if(!good_tree(t))return MirrorDecision::Wait;
+  bool found=false;
+  for(const auto& row:entries)if(same_tree(row,t)){
+   if(found)return MirrorDecision::Ambiguous;
+   found=true;index=row.index;
+  }
+  if(found)return MirrorDecision::Existing;
+  if(t.pristine&&t.index==trees.count){index=trees.count;return MirrorDecision::Append;}
+  return MirrorDecision::Wait;
+ }
+};
 void mirror_guest(uintptr_t site,const Physics& ph,const List& machines,const List& trees,const std::vector<NativeSpecies>& defs,uint64_t now){
- if(guest.failed||guest.view.empty()||!growthLayout||!guest.first_state||now-guest.first_state<1200)return;
+ if(guest.failed||guest.view.empty()||!growthLayout||!guest.first_state||now-guest.first_state<1200||now-guest.last_state>1450)return;
+ MirrorIndex lookup;if(!lookup.build(trees))return;
  size_t budget=std::min<size_t>(guest.view.size(),128);
  for(size_t j=0;j<budget;j++){
   size_t n=(guest.cursor+j)%guest.view.size();const Tree& t=guest.view[n];
   const auto* def=definition_for(defs,t.species);if(!def||!t.pristine)continue;
-  uint64_t i=0;auto decision=choose_mirror(trees,t,i);
+  uint64_t i=0;auto decision=lookup.lookup(trees,t,i);
   if(decision==MirrorDecision::Ambiguous){guest.failed=true;api->Log(ID,"GK_MP_AMBIGUOUS; mirror paused");test_message("GreenKeeper: Baum doppelt, bitte neu beitreten");return;}
   if(decision==MirrorDecision::Wait){
    if(t.index<trees.count&&!guest.logged&&now-guest.first_state>5000){
@@ -304,7 +372,7 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
  else if(!peers.empty()){
   uint64_t hint=0;if(read(reinterpret_cast<uintptr_t>(api->game)+HOST_HINT,hint)&&std::any_of(peers.begin(),peers.end(),[&](const GamePeer& p){return p.id==hint;}))host=hint;
  }
- if(host!=guest.host){guest={};guest.host=host;}
+ if(host!=guest.host){reset_tools();guest={};guest.host=host;}
  if(host&&now>=guest.next_hello){Header h{};h.kind=HELLO;steam.put(host,&h,sizeof h);guest.next_hello=now+1500;}
  steam.poll([&](uint64_t from,const std::vector<unsigned char>& b){
   if(!guest.host||from!=guest.host||b.size()<sizeof(Header))return;
@@ -314,22 +382,25 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
    std::vector<Tree> v(h.count);if(h.count)memcpy(v.data(),b.data()+sizeof h,v.size()*sizeof(Tree));
    if(!valid_snapshot(v))return;
    if(guest.token!=h.token){
-    guest.token=h.token;guest.seq=GetTickCount64()*1024;guest.pending_seq=0;guest.first_state=now;guest.cursor=0;
-    guest.failed=false;guest.logged=false;guest.waiting.clear();guest.plant_seq=0;guest.holding=false;guest.last_target[0]=0;api->Log(ID,"GK_MP_HOST_STATE received");
+    guest={};guest.host=host;guest.token=h.token;guest.seq=GetTickCount64()*1024;guest.pending_seq=0;guest.first_state=now;guest.cursor=0;
+    guest.failed=false;guest.logged=false;guest.waiting.clear();guest.plant_seq=0;guest.holding=false;api->Log(ID,"GK_MP_HOST_STATE received");
    }
    guest.last_state=now;guest.state_seq=h.seq;guest.view=std::move(v);
    guest.waiting.erase(std::remove_if(guest.waiting.begin(),guest.waiting.end(),[&](const Observation& a){
     return std::none_of(guest.view.begin(),guest.view.end(),[&](const Tree& t){return same_tree(a.tree,t);});
    }),guest.waiting.end());
+  }else if(h.kind==CREW&&h.token==guest.token){
+   accept_crew(b,now);
   }else if(h.kind==ORNAMENTALS&&h.token==guest.token&&h.seq>guest.plant_seq&&h.code==0&&
             h.count<=ornamental::MAX_PLANTS&&b.size()==sizeof h+h.count*sizeof(PlantWire)){
    std::vector<PlantWire> v(h.count);if(h.count)memcpy(v.data(),b.data()+sizeof h,v.size()*sizeof(PlantWire));
    if(valid_plants(v)){guest.plant_seq=h.seq;apply_plants(site,machines,v);}
   }else if(h.kind==REPLY&&b.size()==sizeof h&&h.token==guest.token&&guest.pending_seq&&h.seq==guest.pending_seq){
-   guest.pending_seq=0;if(h.code==POT_TAKEN||h.code==ONE_POT||h.code==PUT_DOWN_FIRST)guest.holding=true;else if(h.code==POT_DROPPED||h.code==NO_TARGET)guest.holding=false;test_message(plant_feedback(h.code));
+   guest.pending_seq=0;if(h.code==POT_TAKEN)guest.holding=true;else if(h.code==POT_DROPPED||h.code==NO_TARGET)guest.holding=false;test_message(plant_feedback(h.code));
   }
  });
  bool online=host&&guest.token&&guest.last_state&&now-guest.last_state<3500;
+ if(guest.updated&&now-guest.updated>1500){guest.equipped=guest.holding=guest.trigger=false;guest.crew.clear();}
  if(online)mirror_guest(site,ph,machines,trees,defs,now);
  if(guest.pending_seq&&now-guest.pending_at>3500){guest.pending_seq=0;test_message("GreenKeeper: Keine Antwort vom Host");}
  // The native panel key belongs to a host-simulated item; guest uses the same
@@ -338,6 +409,7 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
  bool carry=api->KeyPressed&&api->KeyPressed(ID,"carry_pot");
  double xyz[3]{};PlantTarget target{};
  if(!walker_controlled(site,machines)||!api->PlayerPos(site,xyz))return;
+ if(guest.equipped||guest.pending)return;
  bool found=find_target(site,machines,xyz,target,nullptr,carry);
  if(!found&&!guest.holding)return;
  if(api->Card){
@@ -359,10 +431,15 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
  if(guest.pending_at&&now-guest.pending_at<550){test_message("GreenKeeper: Bitte kurz warten");return;}
  if(!guest.holding&&!found)return;
  Request q{};q.h.kind=REQUEST;q.h.token=guest.token;q.h.seq=++guest.seq;q.h.code=carry?1:0;
- if(guest.holding)memcpy(q.name,guest.last_target,sizeof q.name);
- else {memcpy(q.name,target.name,sizeof q.name);memcpy(guest.last_target,q.name,sizeof q.name);}
+ if(guest.holding)q.h.code=2;
+ else memcpy(q.name,target.name,sizeof q.name);
+ int user=-1;if(api->Session(&user)!=1||user<=0)return;q.slot=user;
  q.x=xyz[0];q.y=xyz[1];q.z=xyz[2];
  if(steam.put(host,&q,sizeof q)){guest.pending_seq=q.h.seq;guest.pending_at=now;test_message("GreenKeeper: Anfrage an Host gesendet");}
  else test_message("GreenKeeper: Steam-Nachricht nicht gesendet");
 }
 } // namespace gknet
+bool saw::remote_busy(uintptr_t walker,uintptr_t machine){
+ for(const auto& h:gknet::host_peers)if((walker&&walker==h.op.tool.walker)||(machine&&machine==h.op.tool.machine))return true;
+ return false;
+}
