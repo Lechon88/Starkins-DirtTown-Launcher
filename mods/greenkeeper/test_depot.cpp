@@ -111,6 +111,37 @@ int main(){
  put(chain,0,uint8_t(2));put(chain,0x30,uint32_t(42));assert(!chain_clear((uintptr_t)chainSite.data(),42,7));
  put(chain,0x30,uint32_t(99));put(chain,0xc,int32_t(7));assert(!chain_clear((uintptr_t)chainSite.data(),42,7));
  put(chain,0xc,int32_t(8));assert(chain_clear((uintptr_t)chainSite.data(),42,7));
+ // Host-only authority and simulator handover.
+ assert(world_owner(0,-1)&&world_owner(1,0)&&!world_owner(1,1)&&!world_owner(1,-1));
+ assert(can_plant_on(0,-1,0)&&can_plant_on(1,0,0)&&!can_plant_on(1,0,1)&&!can_plant_on(1,1,0));
+ {
+  using namespace gknet;
+  HostPeer peer{};peer.token=55;peer.last_seq=8;peer.last_request=1000;
+  Request q{};q.h.kind=REQUEST;q.h.token=55;q.h.seq=9;strcpy(q.name,"delivered_gk_pine_12");q.x=31.2;q.y=0;q.z=44.1;
+  assert(allowed_request(peer,q,1600)&&!allowed_request(peer,q,1250));
+  q.h.seq=8;assert(!allowed_request(peer,q,1600));q.h.seq=9;
+  q.h.token=56;assert(!allowed_request(peer,q,1600));q.h.token=55;
+  strcpy(q.name,"truck");assert(!allowed_request(peer,q,1600));strcpy(q.name,"gk_oak");
+  q.x=INFINITY;assert(!allowed_request(peer,q,1600));q.x=31.2;
+  memset(q.name,'x',sizeof q.name);assert(!allowed_request(peer,q,1600));
+  Tree t{1,2,plant_seed(2,31.2,44.1),1,31.2f,44.1f,.2f};
+  assert(good_tree(t)&&valid_snapshot({t})&&!valid_snapshot({t,t}));
+  Tree bad=t;bad.scale=2.f;assert(!good_tree(bad));bad=t;bad.seed++;assert(!good_tree(bad));
+  Tree other{2,2,plant_seed(2,50,60),1,50,60,.3f};
+  assert(valid_snapshot({t,other})&&!valid_snapshot({other,t}));
+  std::vector<unsigned char> mock(TREE_STRIDE*3,0);
+  List list{uintptr_t(mock.data()),1,3};uint64_t idx=99;
+  assert(choose_mirror(list,t,idx)==MirrorDecision::Append&&idx==1);
+  bad=t;bad.index=2;assert(choose_mirror(list,bad,idx)==MirrorDecision::Wait);
+  bad=t;bad.pristine=0;assert(choose_mirror(list,bad,idx)==MirrorDecision::Wait);
+  auto put_record=[&](size_t k){double p[3]{t.x,0,t.z};memcpy(mock.data()+k*TREE_STRIDE,&t.species,4);
+   memcpy(mock.data()+k*TREE_STRIDE+8,&t.seed,4);memcpy(mock.data()+k*TREE_STRIDE+0xc0,p,sizeof p);};
+  put_record(1);list.count=2;assert(choose_mirror(list,t,idx)==MirrorDecision::Existing&&idx==1);
+  put_record(2);list.count=3;assert(choose_mirror(list,t,idx)==MirrorDecision::Ambiguous);
+  reset(1,2,2);guest.token=17;guest.view={t};reset(1,2,2);assert(guest.token==17);
+  reset(1,3,2);assert(guest.token==0&&guest.view.empty());
+  std::cout<<"PASS multiplayer authority, Steam-message validation, ordered snapshots, duplicate protection and session reset\n";
+ }
  std::cout<<"PASS all three verified depot rows, chain-detach guard, persistent native marker and bounded automatic growth\n";
  std::cout<<"PASS native species selection, object identity, pristine check, guarded resize hook\n";
  std::cout<<"PASS original tree request ABI, size, bounds, duplicate and postcondition checks\n";

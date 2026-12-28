@@ -1,7 +1,12 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.2.0"
+version = "0.2.1"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 events = ["frame", "draw_item", "tick"]
 description = "Transportable crane-lifted seedlings; original native oak, birch and pine planting and automatic growth."
+
+[[setting]]
+name = "plant_peer"
+default = "F"
+help = "Multiplayer: Setzling pflanzen (Gast sendet Anfrage an Host)."
