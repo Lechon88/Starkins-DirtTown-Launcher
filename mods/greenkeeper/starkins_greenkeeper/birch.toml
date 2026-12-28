@@ -1,0 +1,61 @@
+name = "GREENKEEPER BIRKE - SETZLING"
+
+[model]
+file = "birch.mesh"
+axes = ["left", "up", "forward"]
+frames = [{ body = "frame", at = [0, 0, 0] }]
+
+[[body]]
+name = "frame"
+part = "frame"
+mass = 55
+center_of_mass = [0, 0.14, 0]
+inertia_box = [0.34, 0.45, 0.34]
+damping = { linear = 0.8, angular = 1.4 }
+friction = 0.95
+shape = [{ box = [0.27, 0.15, 0.27], at = [0, 0.15, 0], grains = false }, { box = [0.045, 0.45, 0.045], at = [0, 0.75, 0], grains = false }]
+
+[scripts]
+step = "oak_step.luau"
+render = "oak_render.luau"
+
+[[value]]
+name = "gk_planted"
+
+[[value]]
+name = "gk_age"
+
+[[value]]
+name = "gk_water"
+
+[[control]]
+name = "plant"
+kind = "press"
+key = "F"
+label = "Einpflanzen"
+
+[[panel]]
+name = "tree"
+body = "frame"
+at = [0, 0.65, 0]
+reach = 1.5
+reach_up = 1.6
+controls = ["plant"]
+
+[[recovery]]
+body = "frame"
+name = "Hebe-oese rechts"
+side = "right"
+at = [-0.24, 0.28, 0]
+through = [0, 0, 1]
+face = [0, 1, 0]
+drawn = false
+
+[[recovery]]
+body = "frame"
+name = "Hebe-oese links"
+side = "left"
+at = [0.24, 0.28, 0]
+through = [0, 0, 1]
+face = [0, 1, 0]
+drawn = false

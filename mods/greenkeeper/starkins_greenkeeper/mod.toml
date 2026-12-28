@@ -2,8 +2,16 @@ format = 2
 id = "starkins_greenkeeper"
 name = "STARKINS GREENKEEPER"
 author = "Starkins"
-version = 7
+version = 8
 
 [[item]]
 id = "gk_oak"
 file = "oak.toml"
+
+[[item]]
+id = "gk_birch"
+file = "birch.toml"
+
+[[item]]
+id = "gk_pine"
+file = "pine.toml"

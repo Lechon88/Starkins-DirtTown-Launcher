@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 70,
+  "revision": 71,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1057,10 +1057,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.1.6.zip",
-        "bytes": 173052,
-        "sha256": "12e620ddf18c4c77909f07622a238b4bf2185aa14d31061ef6de61efcf6b91be",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.6/Starkins_GreenKeeper_v0.1.6.zip"
+        "file": "Starkins_GreenKeeper_v0.1.7.zip",
+        "bytes": 294855,
+        "sha256": "c0bc8df9de3f671737dc66f5f82a568c08301f5e72f31d2e2c41cd3bcd4689a2",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.7/Starkins_GreenKeeper_v0.1.7.zip"
       },
       "preview": {
         "file": "greenkeeper_v012.png",
@@ -1071,10 +1071,23 @@
       "checks": [
         {
           "scope": "profile",
+          "path": "mods/starkins_greenkeeper/birch.mesh",
+          "entry": "starkins_greenkeeper/birch.mesh",
+          "sha256": "c081d410a30f9123fea7392277a718e2dd45037cf55cb75ac82812b414afeb2b"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_greenkeeper/birch.toml",
+          "entry": "starkins_greenkeeper/birch.toml",
+          "sha256": "77ac06c1433d3d70357ee1a13dd18e679eedcb63873c76a11abbb32425f3268b"
+        },
+        {
+          "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "aa2fa9f47468bb87b28c88349c4978df156f625fa77057f419a400a79427fcf4",
+          "sha256": "578366e921926ce28f82f9f68febd983f79d2036db1a0a181eae419ba8c2c07b",
           "previous": [
+            "aa2fa9f47468bb87b28c88349c4978df156f625fa77057f419a400a79427fcf4",
             "0eb18269cfb4e6a63b4dc5756f660e85497ce92e2b389bb91eab4e92b10b6aab",
             "2d770118537e1ab7a9b023d86df746d618093664ec8f1aaccdce289c9ac2f913",
             "6b56dc61fe47011e1edb8b1a98552994218bac1ad34a31870ec7a9755033a2cc",
@@ -1096,8 +1109,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak.toml",
           "entry": "starkins_greenkeeper/oak.toml",
-          "sha256": "dbbe8b5815f19c84968a61e4b6b558c309d7d0e08cc0c7a1a6120fa298607672",
+          "sha256": "a4b47e0ed78a207f34083828afaba8a07531d7189392b46cfeddab55a07f73f7",
           "previous": [
+            "dbbe8b5815f19c84968a61e4b6b558c309d7d0e08cc0c7a1a6120fa298607672",
             "ef009f0bb0045aa9c452c36cf260f05c2365757909bc9f9d91ad4773e6ee9b97",
             "31db38c319d6a1956350048b3dd2f139ec2a50dbad2d38b71b385a28d8d87410"
           ]
@@ -1106,8 +1120,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak_render.luau",
           "entry": "starkins_greenkeeper/oak_render.luau",
-          "sha256": "8699624df225a2f091f8c43fb77305c9b3f0577954a50dbbab3cba1259dd8695",
+          "sha256": "7feaa5b4c099c0b607c762f8040b15d3bcc149914e3e14de3156eb763954d790",
           "previous": [
+            "8699624df225a2f091f8c43fb77305c9b3f0577954a50dbbab3cba1259dd8695",
             "b408d959604915828f07082628895d595c385797969af26e75214052ec65a18c",
             "95d997c88b062e41d43d85fdc562494bcbe01c1a9e91635c2daf3b6db27b115e"
           ]
@@ -1116,19 +1131,33 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak_step.luau",
           "entry": "starkins_greenkeeper/oak_step.luau",
-          "sha256": "272ebe471c19f5391e1ae6336008f98cb7f1b8253d3658f3d3d7e7cfef037184",
+          "sha256": "a1cc110459cdca250343536cad186f1daa66572c4553fe1b195c6e6030593f3d",
           "previous": [
+            "272ebe471c19f5391e1ae6336008f98cb7f1b8253d3658f3d3d7e7cfef037184",
             "2e3d65e53c4eb995b4001534c8b167676f69546e288ab6d2569675395ee48784",
             "447619867f2496732c30d5773d2a34eef316d0c2fe4c29dcbe2145e64b93b89b",
             "2cbff30f9be1d2bbf394c7dd9e9adfbe3440ce468c1acb4e96b37aa38753addf"
           ]
         },
         {
+          "scope": "profile",
+          "path": "mods/starkins_greenkeeper/pine.mesh",
+          "entry": "starkins_greenkeeper/pine.mesh",
+          "sha256": "36048226fa186a8df123eee6f143616484f4c167d8537dc43bd412592c49f203"
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_greenkeeper/pine.toml",
+          "entry": "starkins_greenkeeper/pine.toml",
+          "sha256": "c22ada4e6b2e272a98ec34d92fc4fc0086263187a35cd96aa2756cf49d081bfb"
+        },
+        {
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "713961db1b94c345c7eec191afa87284ee05d2719f8d78968c332b708a4c4199",
+          "sha256": "763e28cf27ab94f0ac5fe44f4e0ea60a4052193346004670b24fbfd8e0943908",
           "previous": [
+            "713961db1b94c345c7eec191afa87284ee05d2719f8d78968c332b708a4c4199",
             "d6abd74567e6777729a753f01c898000860984107fb23d7f85bafd0f43b06bf7",
             "636abec6a0c020166ad6c64572143e2d948f61be10aad8881f6feaaf9cc0033e",
             "a1aeb63995aa143a254903bc7dbb1a6fd32bdbdeec1b93204240e40d6df6632d",
@@ -1140,8 +1169,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "b5b3574d0a11e221a650be699acf6737a5aa3fedcbb4b34eaaaa3777518d80cc",
+          "sha256": "31d6791c671ec9b30dbe624e1a7166a212ef34934ef2d90f402d3c4e9bc022bb",
           "previous": [
+            "b5b3574d0a11e221a650be699acf6737a5aa3fedcbb4b34eaaaa3777518d80cc",
             "bb70b82b041326c918df7e844fda90115cd01b8858c86ae6c1b4dbf53da8e5df",
             "3e549319a317f80e7aaf20c6cc84b84321e2934f0f4ac725223e339f5e04c24e",
             "a4e45170ab918eb84c1b1ea9e76e3eafa5d5b7c1804128c1f76cc18f2b78eb82",
@@ -1151,11 +1181,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Pflanze eine Eiche per Knopfdruck, gieße sie und beobachte ihr Wachstum. Ein einziges Baummodell wächst aus dem gepflanzten Setzling.",
-      "notes": "0.1.6: Original-Baeume Eiche, Birke und Kiefer im Einzelspieler. Alt+P Pflanzmodus, Alt+B Baumart, F Pflanzstelle markieren, 2.5 m zuruecktreten. Originalbaum ca. 2 m. Alt+W experimenteller einmaliger Groessentest (2 auf 3 m) an einem neu gepflanzten Baum, aus 2.3-4 m Entfernung. Bitte Testkarte benutzen. Automatisches Wachstum und Giessen fuer Originalbaeume noch offen; bisherige Setzlinge bleiben in alten Saves kompatibel.",
+      "notes": "0.1.7: Eiche, Birke und Kiefer im Depot spawnen, mit Kette und Bagger transportieren, aufrecht absetzen, Kette abhaengen, neben den Ballen stellen und F druecken. Native Baum-Erzeugung und Entfernung des Transportballens. Automatisches Wachstum in kleinen 0.25-m-Schritten (etwa alle 4 s bei freier Umgebung), Groesse und Zuordnung im nativen Baumdatensatz. Beschaedigte/umgefallene Baeume wachsen nicht weiter. Testversion fuer Einzelspieler; bitte Pflanzung, Wachstum und erneutes Laden pruefen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

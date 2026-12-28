@@ -79,6 +79,27 @@ int main(){
  put(live,TREE_STRIDE+0xf4,float(.1));assert(!tree_pristine(o));
  std::vector<NativeSpecies> types{{"pine",14,0},{"birch",11,1},{"oak",16,2}};
  assert(named_species(types,0)->index==2&&named_species(types,1)->index==1&&named_species(types,2)->index==0&&named_species(types,3)==nullptr);
+ // The original engine stores the tree's scale and variance seed; recover
+ // the belonging only when species and position produce the exact signature.
+ uint32_t tag=plant_seed(2,31.2,44.1);
+ assert(tagged_tree(2,tag,31.2,44.1)&&tagged_tree(2,tag,31.200001,44.099998));
+ assert(!tagged_tree(1,tag,31.2,44.1)&&!tagged_tree(2,tag,32.2,44.1)&&!tagged_tree(2,0,31.2,44.1));
+ assert(growth_height(2,16)==2.25f&&growth_height(15.9f,16)==16.f);
+ assert(seedling_name("gk_oak")==0&&seedling_name("delivered_gk_birch_12")==1&&seedling_name("gk_pine_4")==2);
+ assert(seedling_name("gk_oak_fork")==-1&&seedling_name("truck")==-1);
+ std::array<CatalogRow,6> all{};all[0]={"stock","Stock","stock",0,1,{}};
+ List stockList{(uintptr_t)all.data(),1,6};
+ for(int k=0;k<3;k++)assert(add_oak_row((uintptr_t)&stockList,{stockList.data,stockList.count},k)==CatalogResult::Added);
+ assert(stockList.count==4);for(int k=0;k<3;k++)assert(add_oak_row((uintptr_t)&stockList,{stockList.data,stockList.count},k)==CatalogResult::Present);
+ for(int k=0;k<3;k++)remove_own_oak_row((uintptr_t)&stockList,k);assert(stockList.count==1&&all[0].id==std::string("stock"));
+ std::vector<uint8_t> chainSite(0x10f70+sizeof(List)),chain(0x420);
+ put(chainSite,0x10f70,List{(uintptr_t)chain.data(),1,1});
+ for(int j=0;j<2;j++){put(chain,j*0x60,uint8_t(1));put(chain,j*0x60+0xc,int32_t(-1));put(chain,j*0x60+0x30,uint32_t(INVALID));}
+ assert(chain_clear((uintptr_t)chainSite.data(),42,7));
+ put(chain,0,uint8_t(2));put(chain,0x30,uint32_t(42));assert(!chain_clear((uintptr_t)chainSite.data(),42,7));
+ put(chain,0x30,uint32_t(99));put(chain,0xc,int32_t(7));assert(!chain_clear((uintptr_t)chainSite.data(),42,7));
+ put(chain,0xc,int32_t(8));assert(chain_clear((uintptr_t)chainSite.data(),42,7));
+ std::cout<<"PASS all three verified depot rows, chain-detach guard, persistent native marker and bounded automatic growth\n";
  std::cout<<"PASS native species selection, object identity, pristine check, guarded resize hook\n";
  std::cout<<"PASS original tree request ABI, size, bounds, duplicate and postcondition checks\n";
  std::cout<<"PASS native species registry discovery: exact names, height reference and invalid layout guards\n";

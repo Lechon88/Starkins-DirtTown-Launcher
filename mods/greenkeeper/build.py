@@ -57,15 +57,6 @@ def eye(p,x):
   q=(x+.055*math.cos(a),.28+.055*math.sin(a),0)
   r=(x+.055*math.cos(b),.28+.055*math.sin(b),0)
   taper(p,q,r,.009,.009,6,[(185,159,108)])
-frame=part("frame")
-
-root=part("oak_visual",frame)
-cluster(root,(0,.145,0),(.32,.147,.31),[(107,82,49),(128,99,62),(145,115,74),(88,68,46)],12)
-for i in range(9):
- a=i*math.tau/9
- pts=[(.25*math.cos(a),.05,.25*math.sin(a)),(.324*math.cos(a),.15,.314*math.sin(a)),(.26*math.cos(a),.235,.26*math.sin(a)),(.06*math.cos(a),.29,.06*math.sin(a))]
- for q,r in zip(pts,pts[1:]):taper(root,q,r,.007,.006,5,[(177,148,101),(151,127,81)])
-eye(root,-.24);eye(root,.24)
 def oak(p,stage,h,rad):
  # Oak trunk, spreading limbs and smaller twig groups; deterministic per stage.
  base=(0,.28,0)
@@ -95,8 +86,55 @@ def oak(p,stage,h,rad):
   sz=spread*rng.uniform(.25,.42)
   at=add(levels[-1],(rng.uniform(-.30,.30)*spread,rng.uniform(-.09,.04)*h,rng.uniform(-.30,.30)*spread))
   cluster(p,at,(sz,sz*.78,sz*.91),greens,9)
-oak(root,2,1.35,.044)
-def mesh():
+def birch(p):
+ white=[(211,205,186),(232,225,209),(156,151,134),(202,193,171)]
+ dark=[(62,58,50),(88,82,70)]
+ base=(0,.28,0)
+ levels=[base,(.012,.72,-.01),(-.035,1.1,.018),(.015,1.53,.031),(.02,1.91,.02)]
+ for k,(a,b) in enumerate(zip(levels,levels[1:])):taper(p,a,b,.035-k*.006,.029-k*.006,11,white)
+ for j,y in enumerate((.58,.85,1.19,1.46)):
+  angle=j*2.4;dx,dz=math.cos(angle),math.sin(angle)
+  a=(0,y,0);b=(dx*.31,y+.24,dz*.31);c=(dx*.52,y+.45,dz*.52)
+  taper(p,a,b,.014,.009,7,white);taper(p,b,c,.009,.004,7,white)
+  for t in range(3):
+   at=add(c,(rng.uniform(-.13,.13),rng.uniform(-.07,.15),rng.uniform(-.13,.13)))
+   cluster(p,at,(.19,.25,.19),[(90,137,49),(118,158,57),(72,113,39),(137,170,65)],9)
+ for j in range(6):
+  y=.39+j*.215
+  ang=j*2.4
+  a=(.03*math.cos(ang),y,.03*math.sin(ang))
+  b=(.035*math.cos(ang+.55),y+.035,.035*math.sin(ang+.55))
+  taper(p,a,b,.005,.004,5,dark)
+ cluster(p,(.02,1.81,.02),(.24,.26,.23),[(98,143,45),(117,156,53),(70,111,39)],9)
+def pine(p):
+ trunk=[(102,79,56),(123,96,63),(87,68,46)]
+ taper(p,(0,.28,0),(0,1.98,0),.044,.011,12,trunk)
+ colors=[(39,81,48),(54,104,57),(66,119,63),(34,71,43),(83,130,68)]
+ for j in range(6):
+  y=.68+j*.205;r=.53-j*.075
+  for k in range(5):
+   a=k*math.tau/5+j*.42
+   tip=(math.cos(a)*r,y+.12,math.sin(a)*r)
+   taper(p,(0,y,0),tip,.014,.004,6,trunk)
+   cluster(p,(tip[0]*.78,y+.075,tip[2]*.78),(r*.55,.16,r*.55),colors,8)
+ cluster(p,(0,1.83,0),(.145,.26,.145),colors,8)
+def create_seedling(species):
+ global parts,geom
+ parts=[];geom=defaultdict(list)
+ frame=part("frame")
+ 
+ root=part("oak_visual",frame)
+ cluster(root,(0,.145,0),(.32,.147,.31),[(107,82,49),(128,99,62),(145,115,74),(88,68,46)],12)
+ for i in range(9):
+  a=i*math.tau/9
+  pts=[(.25*math.cos(a),.05,.25*math.sin(a)),(.324*math.cos(a),.15,.314*math.sin(a)),(.26*math.cos(a),.235,.26*math.sin(a)),(.06*math.cos(a),.29,.06*math.sin(a))]
+  for q,r in zip(pts,pts[1:]):taper(root,q,r,.007,.006,5,[(177,148,101),(151,127,81)])
+ eye(root,-.24);eye(root,.24)
+ if species=="oak":oak(root,2,1.35,.044)
+ elif species=="birch":birch(root)
+ else:pine(root)
+ mesh(species)
+def mesh(species):
  vertices=[];indices=[];groups=[]
  for pid in range(len(parts)):
   data=geom[pid]
@@ -111,11 +149,11 @@ def mesh():
  for g in groups:buf+=struct.pack('<5I',*g)
  for v in vertices:buf+=struct.pack('<6f4B',*v)
  buf+=struct.pack(f'<{len(indices)}I',*indices)
- (OUT/'oak.mesh').write_bytes(buf)
+ (OUT/(species+'.mesh')).write_bytes(buf)
  print(len(parts),'parts',len(indices)//3,'triangles',len(buf),'bytes')
  assert len(parts)==2 and len(groups)==1 and len(vertices)<100000
-mesh()
+for species in ("oak","birch","pine"):create_seedling(species)
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.6.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.7.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)

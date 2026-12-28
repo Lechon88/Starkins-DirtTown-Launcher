@@ -32,7 +32,7 @@ name = "gk_water"
 name = "plant"
 kind = "press"
 key = "F"
-label = "Pflanzen / Giessen / Status"
+label = "Einpflanzen"
 
 [[panel]]
 name = "tree"

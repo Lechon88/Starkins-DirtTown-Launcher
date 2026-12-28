@@ -23,6 +23,12 @@ using CatalogFn=CatalogSpan*(*)(CatalogSpan*);
 constexpr char oakId[]="gk_oak";
 constexpr char oakName[]="GREENKEEPER EICHE - SETZLING";
 constexpr char oakSearch[]="greenkeeper eiche - setzling";
+struct SeedRow{const char* id;const char* name;const char* search;};
+constexpr SeedRow seedlings[]={
+ {oakId,oakName,oakSearch},
+ {"gk_birch","GREENKEEPER BIRKE - SETZLING","greenkeeper birke - setzling"},
+ {"gk_pine","GREENKEEPER KIEFER - SETZLING","greenkeeper kiefer - setzling"}
+};
 bool catalogOk=false; ULONGLONG nextCatalog=0; bool registeredNotice=false, catalogWarn=false;
 bool copyout(uintptr_t dest,const void* source,size_t len) {
  SIZE_T n=0;return dest>=0x10000&&WriteProcessMemory(GetCurrentProcess(),reinterpret_cast<void*>(dest),source,len,&n)&&n==len;
@@ -31,41 +37,43 @@ bool text_is(const char* addr,const char* expected){
  char buf[128]{};size_t n=strlen(expected)+1;
  return n<=sizeof buf&&copy(reinterpret_cast<uintptr_t>(addr),buf,n)&&!memcmp(buf,expected,n);
 }
-bool oak_loaded(uintptr_t registry){
+bool oak_loaded(uintptr_t registry,int kind=0){
+ const auto& seed=seedlings[kind];
  List items{};if(!registry||!read(registry+0x30,items)||!items.data||items.count>4096||items.capacity<items.count)return false;
  for(uint64_t i=0;i<items.count;i++){
   uintptr_t row=items.data+i*0x70,cfg=0;const char* id=nullptr,*name=nullptr;uint64_t len=0,nlen=0;
-  if(!read(row,id)||!read(row+8,len)||len!=sizeof(oakId)-1||!text_is(id,oakId))continue;
+  if(!read(row,id)||!read(row+8,len)||len!=strlen(seed.id)||!text_is(id,seed.id))continue;
   if(!read(row+0x60,cfg)||!cfg||!read(cfg,name)||!read(cfg+8,nlen))return false;
   // A different or incompatible item with the same id must not be registered.
-  return nlen==sizeof(oakName)-1&&text_is(name,oakName);
+  return nlen==strlen(seed.name)&&text_is(name,seed.name);
  }
  return false;
 }
 enum class CatalogResult { Present, Added, Invalid, Full };
-CatalogResult add_oak_row(uintptr_t listAddress,const CatalogSpan& span){
+CatalogResult add_oak_row(uintptr_t listAddress,const CatalogSpan& span,int kind=0){
+ const auto& seed=seedlings[kind];
  List list{};
  if(!read(listAddress,list)||list.data!=span.data||list.count!=span.count||!list.data||list.count<1||list.count>4096||list.capacity<list.count||list.capacity>8192)return CatalogResult::Invalid;
  bool sample=false;
  for(uint64_t i=0;i<list.count;i++){
   CatalogRow r{};if(!read(list.data+i*sizeof r,r)||!r.id||!r.name||r.category>3||r.spawnable>1)return CatalogResult::Invalid;
-  if(text_is(r.id,oakId))return CatalogResult::Present;
+  if(text_is(r.id,seed.id))return CatalogResult::Present;
   if(r.spawnable==1&&r.category<=2)sample=true;
  }
  if(!sample)return CatalogResult::Invalid; // assert the live registry matches our tested row layout
  if(list.count==list.capacity)return CatalogResult::Full;
- CatalogRow entry{oakId,oakName,oakSearch,0,1,{}};
+ CatalogRow entry{seed.id,seed.name,seed.search,0,1,{}};
  // Write inside the game's already allocated row buffer; do not reallocate or free it.
  if(!copyout(list.data+list.count*sizeof entry,&entry,sizeof entry))return CatalogResult::Invalid;
  uint64_t count=list.count+1;
  return copyout(listAddress+8,&count,sizeof count)?CatalogResult::Added:CatalogResult::Invalid;
 }
-void remove_own_oak_row(uintptr_t listAddress){
+void remove_own_oak_row(uintptr_t listAddress,int kind=0){
  List list{};if(!read(listAddress,list)||!list.data||list.count<1||list.count>4096||list.capacity<list.count)return;
  // The only row we remove is ours (pointer identity). Preserve all other mod entries.
  for(uint64_t i=0;i<list.count;i++){
   CatalogRow r{};if(!read(list.data+i*sizeof r,r))return;
-  if(r.id!=oakId)continue;
+  if(r.id!=seedlings[kind].id)continue;
   std::vector<CatalogRow> suffix(size_t(list.count-i-1));
   if(!suffix.empty()&&(!copy(list.data+(i+1)*sizeof r,suffix.data(),suffix.size()*sizeof r)||!copyout(list.data+i*sizeof r,suffix.data(),suffix.size()*sizeof r)))return;
   uint64_t count=list.count-1;copyout(listAddress+8,&count,sizeof count);return;
@@ -74,16 +82,22 @@ void remove_own_oak_row(uintptr_t listAddress){
 bool register_oak(bool solo,ULONGLONG now){
  if(!catalogOk)return false;
  uintptr_t base=reinterpret_cast<uintptr_t>(api->game),listAddress=base+CATALOG_LIST,registry=0;
- if(!solo){if(registeredNotice)remove_own_oak_row(listAddress);registeredNotice=false;nextCatalog=0;return false;}
+ if(!solo){for(int k=0;k<3;k++)remove_own_oak_row(listAddress,k);registeredNotice=false;nextCatalog=0;return false;}
  if(now<nextCatalog)return registeredNotice;
  nextCatalog=now+1000;
- if(!read(base+MOD_REGISTRY,registry)||!oak_loaded(registry)){if(registeredNotice)remove_own_oak_row(listAddress);registeredNotice=false;return false;}
+ if(!read(base+MOD_REGISTRY,registry)||!oak_loaded(registry)){for(int k=0;k<3;k++)remove_own_oak_row(listAddress,k);registeredNotice=false;return false;}
  CatalogSpan span{};auto getter=reinterpret_cast<CatalogFn>(base+CATALOG_FN);
  if(getter(&span)!=&span)return false;
- auto result=add_oak_row(listAddress,span);
- if(result==CatalogResult::Added){api->Log(ID,"GK_OAK_DEPOT registered in vehicle depot");registeredNotice=true;catalogWarn=false;}
- else if(result==CatalogResult::Present)registeredNotice=true;
- else {registeredNotice=false;if(!catalogWarn){api->Log(ID,"GK_OAK_DEPOT unavailable (%d); use editor",int(result));catalogWarn=true;}}
+ int available=0;
+ for(int k=0;k<3;k++){
+  if(!oak_loaded(registry,k))continue;
+  auto result=add_oak_row(listAddress,span,k);
+  if(result==CatalogResult::Added){api->Log(ID,"GK_SEEDLING_DEPOT registered %s",seedlings[k].id);++span.count;}
+  if(result==CatalogResult::Added||result==CatalogResult::Present)++available;
+ }
+ registeredNotice=available==3;
+ if(!registeredNotice&&!catalogWarn){api->Log(ID,"GK_SEEDLING_DEPOT %d/3 available",available);catalogWarn=true;}
+ if(registeredNotice)catalogWarn=false;
  return registeredNotice;
 }
 
@@ -94,23 +108,28 @@ struct OakVisual{uintptr_t object;float scale;double pos[3];};
 SRWLOCK visualLock=SRWLOCK_INIT;
 std::vector<OakVisual> visuals;
 std::atomic<bool> drawReported{false};
-bool oak_machine(uintptr_t object){
- uintptr_t vt=0;char name[128]{};
- if(!read(object,vt)||vt!=reinterpret_cast<uintptr_t>(api->game)+0x1f3f870||!api->MachineName(object,name,sizeof name))return false;
- name[127]=0;const char* n=name;
- if(!strncmp(n,"delivered_",10))n+=10;
- constexpr size_t len=sizeof(oakId)-1;
- if(strncmp(n,oakId,len))return false;
- n+=len;if(!*n)return true;
- if(*n++!='_'||!*n)return false;
- while(*n>='0'&&*n<='9')++n;
- return !*n;
+int seedling_name(const char* name){
+ const char* n=name;if(!strncmp(n,"delivered_",10))n+=10;
+ for(int k=0;k<3;k++){
+  size_t len=strlen(seedlings[k].id);if(strncmp(n,seedlings[k].id,len))continue;
+  const char* suffix=n+len;if(!*suffix)return k;
+  if(*suffix++!='_'||!*suffix)continue;
+  while(*suffix>='0'&&*suffix<='9')++suffix;
+  if(!*suffix)return k;
+ }
+ return -1;
 }
+int seedling_kind(uintptr_t object){
+ uintptr_t vt=0;char name[128]{};
+ if(!read(object,vt)||vt!=reinterpret_cast<uintptr_t>(api->game)+0x1f3f870||!api->MachineName||!api->MachineName(object,name,sizeof name))return -1;
+ name[127]=0;return seedling_name(name);
+}
+bool oak_machine(uintptr_t object){return seedling_kind(object)==0;}
 float tree_scale(float planted,float age){
- if(!std::isfinite(planted)||planted<.999f||!std::isfinite(age))return 1;
+ if(!std::isfinite(planted)||planted<.999f||planted>1.001f||!std::isfinite(age))return 1;
  return 1+3.f*std::clamp(age/135.f,0.f,1.f);
 }
-bool age_values(uintptr_t m,float& planted,float& age){
+bool age_values(uintptr_t m,float& planted,float& age,uintptr_t* stateAddress=nullptr){
  uintptr_t cfg=0;List defs{},vals{};uint64_t total=0;
  if(!read(m+0x1d70,cfg)||!cfg||!read(cfg+0xdb8,defs)||!defs.data||defs.count<3||defs.count>128||
     defs.capacity<defs.count||!read(cfg+0xdd8,total)||total<3||total>512||!read(m+0x1e50,vals)||vals.count!=total||vals.capacity<total||!vals.data)return false;
@@ -122,6 +141,7 @@ bool age_values(uintptr_t m,float& planted,float& age){
   int which=!strcmp(label,"gk_planted")?1:!strcmp(label,"gk_age")?2:0;
   if(!which)continue;
   if((found&which)||!read(def+0x20,index)||index<0||uint64_t(index)>=total||!read(vals.data+index*4,which==1?planted:age))return false;
+  if(which==1&&stateAddress)*stateAddress=vals.data+index*4;
   found|=which;
  }
  return found==3;
@@ -242,7 +262,7 @@ void tick(uintptr_t site){
  List list{};if(!read(site+0x15760,list)||!list.data||list.count>4096||list.capacity<list.count)return;
  for(uint64_t i=0;i<list.count;i++){
   uintptr_t m=0;float planted=0,age=0;Anchor a{};
-  if(!read(list.data+i*8,m)||!oak_machine(m)||!age_values(m,planted,age)||!std::isfinite(planted)||planted<.99999f||!root_body(m,p,a))continue;
+  if(!read(list.data+i*8,m)||!oak_machine(m)||!age_values(m,planted,age)||!std::isfinite(planted)||std::abs(planted-1.f)>.00001f||!root_body(m,p,a))continue;
   if(anchor_one(p,a)){api->Log(ID,"GK_TREE_ANCHORED body=%u",a.id);if(api->Toast)api->Toast("GreenKeeper: Baum fest verwurzelt");}
  }
 }
@@ -400,10 +420,7 @@ void test_message(const char* msg){if(api->Toast)api->Toast(msg);}
 // The legacy gk_oak item remains loadable for old saves, but is no longer
 // inserted into the depot for new planting.
 struct NativePlant {uint32_t species,seed;float x,z;};
-std::vector<NativePlant> plantedHere;
-bool plantMode=false,marked=false,growIssued=false,growthLayout=false;
-float markX=0,markZ=0;
-int selected=0;
+bool growthLayout=false;
 constexpr const char* speciesNames[]={"oak","birch","pine"};
 constexpr const char* speciesLabels[]={"Eiche","Birke","Kiefer"};
 constexpr uintptr_t NATIVE_REFRESH=0x1215d00,NATIVE_REBUILD_CALL=0x1215dbd,NATIVE_REBUILD=0x12155a0;
@@ -451,122 +468,188 @@ const NativeSpecies* named_species(const std::vector<NativeSpecies>& defs,int k)
  for(const auto& d:defs)if(d.name==speciesNames[k]&&d.height>=5&&d.height<=40)return &d;
  return nullptr;
 }
-void native_growth_test(uintptr_t site,const Physics& physics,const List& machines,const List& trees,const double player[3]){
- if(!growthLayout||!native_refresh||!original_rebuild){test_message("GreenKeeper: Groessentest nicht verfuegbar");return;}
- if(growIssued){test_message("GreenKeeper: Ein Groessentest pro Kartenladung");return;}
- std::vector<NativeSpecies> defs{};
- if(!inspect_species(site,defs))return;
- uint64_t index=trees.count;float oldScale=0,newScale=0;uint32_t oldBody=INVALID;NativePlant chosen{};
- double best=16.0,root[3]{};
- // Only trees planted by this very session, never stock trees / old saves.
- for(uint64_t j=0;j<trees.count;j++){
-  const auto addr=trees.data+j*TREE_STRIDE;
-  for(const auto& p:plantedHere){
-   float scale=0;uint32_t id=INVALID;double pos[3]{};
-   if(!native_identity(addr,p,scale,id,pos)||!tree_pristine(addr))continue;
-   double dx=pos[0]-player[0],dz=pos[2]-player[2],d=dx*dx+dz*dz;
-   if(d<5.29||d>best||!clear_machines(machines,pos[0],pos[2],2.2))continue;
-   bool clear=true;for(uint64_t other=0;other<trees.count;other++){if(other==j)continue;double q[3]{};if(!copy(trees.data+other*TREE_STRIDE+0xc0,q,sizeof q)||!std::isfinite(q[0])||!std::isfinite(q[2])||std::hypot(q[0]-pos[0],q[2]-pos[2])<3.){clear=false;break;}}
-   if(!clear)continue;
-   uintptr_t body=body_for(physics,id);if(!body||!upright(body))continue;
-   float ref=0;for(auto& def:defs)if(def.index==p.species)ref=def.height;
-   if(ref<5||ref>40||std::abs(scale*ref-2.f)>.15f)continue;
-   index=j;oldScale=scale;newScale=3.f/ref;oldBody=id;chosen=p;best=d;memcpy(root,pos,sizeof root);
-  }
+// Native game removal and terrain sampling are the same interfaces that
+// GoldWorks already uses for consuming a mat and placing portable equipment.
+constexpr uintptr_t REMOVE_MACHINE=0x10b6440,GROUND=0xd19d00;
+using RemoveMachineFn=void(*)(uintptr_t,uint64_t);
+using GroundFn=float(*)(uintptr_t,float,float);
+RemoveMachineFn remove_machine=nullptr;
+GroundFn ground_height=nullptr;
+bool carrierLayout=false;
+bool carrier_layout(){
+ const auto eq=[](uintptr_t r,std::initializer_list<uint8_t> v){return bytes(r,v.begin(),v.size());};
+ return eq(REMOVE_MACHINE,{0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xec,0x08,0x04,0,0})&&
+        eq(GROUND,{0xc5,0xe0,0x57,0xdb,0x44,0x8b,0x81,0x20,0x2c,0,0})&&
+        eq(0xe2f5a8,{0x4c,0x8b,0x88,0x70,0x0f,0x01,0,0x49,0x01,0xe9})&&
+        eq(0xe17e9a,{0x4c,0x8d,0x04,0x5b,0x49,0xc1,0xe0,0x05,0x49,0x01,0xf8,0x41,0x80,0x38,0x02})&&
+        eq(0xe147f2,{0x45,0x8b,0x40,0x30})&&eq(0xe2541c,{0xc6,0x06,0x02,0xc5,0xf9,0xd6,0x46,0x0c});
+}
+bool chain_clear(uintptr_t site,uint32_t body,uint64_t machine){
+ List l{};if(!read(site+0x10f70,l)||l.count>1024||l.capacity<l.count||l.capacity>4096||(l.count&&!l.data))return false;
+ for(uint64_t j=0;j<l.count;j++)for(int k=0;k<2;k++){
+  uintptr_t e=l.data+j*0x420+k*0x60;uint8_t type=255;uint32_t id=INVALID;int32_t m=-1;
+  if(!read(e,type)||!read(e+0x30,id)||!read(e+0xc,m)||type>2)return false;
+  if(type==2&&(id==body||(m>=0&&uint64_t(m)==machine)))return false;
  }
- if(index==trees.count){test_message("GreenKeeper: Ein frisch gepflanzter Baum in 2.3-4 m Abstand noetig");return;}
- // Resize only a clear undamaged 2m native tree. The game refresh keeps its
- // own collision registry, constraints, body identity mapping and dirty list.
+ return true;
+}
+// Persist ownership in the native tree's existing variation seed. A keyed
+// coordinate/species checksum distinguishes our own plantings after reload;
+// no game-owned native tree from the original map is explicitly enrolled.
+// Coordinates snap to centimetres before placement to survive float roundtrip.
+uint32_t plant_seed(uint32_t species,double x,double z){
+ uint32_t ix=uint32_t(int64_t(std::llround(x*10))),iz=uint32_t(int64_t(std::llround(z*10)));
+ uint32_t h=ix*0x9e3779b9u^iz*0x85ebca6bu^species*0x27d4eb2du^0x474b71bdu;
+ h^=h>>16;h*=0x7feb352du;h^=h>>15;h*=0x846ca68bu;h^=h>>16;
+ return (h&0x000fffffu)|0x47500000u;
+}
+bool tagged_tree(uint32_t species,uint32_t seed,double x,double z){
+ return species<128&&std::isfinite(x)&&std::isfinite(z)&&std::abs(x)<1e7&&std::abs(z)<1e7&&
+        (seed&0xfff00000u)==0x47500000u&&seed==plant_seed(species,x,z);
+}
+float growth_height(float current,float reference){return std::min(reference,current+.25f);}
+struct GrowthClock{uint32_t seed,species;float x,z;ULONGLONG next=0;};
+std::vector<GrowthClock> clocks;
+ULONGLONG plantAt=0,growAt=0;
+bool growthFailed=false,plantFailed=false;
+size_t growCursor=0;
+float reference_for(const std::vector<NativeSpecies>& defs,uint32_t k){
+ for(auto& d:defs)if(d.index==k&&(d.name=="oak"||d.name=="birch"||d.name=="pine")&&d.height>=5&&d.height<=40)return d.height;
+ return 0;
+}
+bool clear_other_machines(const List& list,uint64_t skip,uintptr_t player,double x,double z,double radius){
+ for(uint64_t i=0;i<list.count;i++){
+  if(i==skip)continue;
+  uintptr_t m=0,rec=0;uint64_t count=0;double pos[3]{};
+  if(!read(list.data+i*8,m)||!m||m==player)continue;
+  if(!read(m+0x1d80,rec)||!read(m+0x1d88,count)||!rec||!count||count>256)continue;
+  if(!copy(rec+0x60,pos,sizeof pos)||!std::isfinite(pos[0])||!std::isfinite(pos[2]))continue;
+  if(std::hypot(x-pos[0],z-pos[2])<radius)return false;
+ }
+ return true;
+}
+bool set_state(uintptr_t addr,float value){return addr&&copyout(addr,&value,sizeof value);}
+void plant_requested(uintptr_t site,const Physics& physics,const List& machines,const List& trees,const std::vector<NativeSpecies>& defs){
+ if(plantFailed||!carrierLayout||!native_create||!remove_machine||!ground_height)return;
+ for(uint64_t i=0;i<machines.count;i++){
+  uintptr_t m=0,state=0,record=0;float planted=0,age=0;double pos[3]{};Anchor a{};
+  if(!read(machines.data+i*8,m)||!m)continue;
+  int kind=seedling_kind(m);if(kind<0||!age_values(m,planted,age,&state)||planted!=2.f)continue;
+  // Consume every request once. A rejected request leaves the carrier untouched.
+  if(!set_state(state,0.f))return;
+  if(!walker_controlled(site,machines)||!root_body(m,physics,a)||!upright(a.body)||
+     !read(m+0x1d80,record)||!record||!copy(record+0x60,pos,sizeof pos)){
+   test_message("GreenKeeper: Setzling aufrecht abstellen und zu Fuss pflanzen");return;
+  }
+  double player[3]{};if(!api->PlayerPos(site,player)||!std::isfinite(player[0])||!std::isfinite(player[1])||!std::isfinite(player[2])||
+    std::hypot(player[0]-pos[0],player[2]-pos[2])>2.5||std::abs(player[1]-pos[1])>2.8){
+   test_message("GreenKeeper: Neben Setzling stellen");return;
+  }
+  if(!inside_terrain(site,pos[0],pos[2],2.5)){test_message("GreenKeeper: Freien Boden waehlen");return;}
+  if(!chain_clear(site,a.id,i)){test_message("GreenKeeper: Erst Kette komplett abhaengen");return;}
+  float g=ground_height(site,float(pos[0]),float(pos[2]));
+  if(!std::isfinite(g)||std::abs(pos[1]-g)>.40){test_message("GreenKeeper: Wurzelballen auf dem Boden absetzen");return;}
+  uintptr_t walker=api->Controlled(site);
+  if(!clear_native_trees(trees,pos[0],pos[2],2.5)||!clear_other_machines(machines,i,walker,pos[0],pos[2],1.2)){
+   test_message("GreenKeeper: Pflanzstelle nicht frei");return;
+  }
+  const auto* def=named_species(defs,kind);if(!def){test_message("GreenKeeper: Baumart nicht bereit");return;}
+  float x=float(std::round(pos[0]*10)/10),z=float(std::round(pos[2]*10)/10);
+  auto r=make_native_request(def->index,x,z,def->height);
+  r.seed=plant_seed(r.species,r.x,r.z);
+  // Mark the carrier consumed before creating a tree to prevent duplicate
+  // planting even if removal unexpectedly fails. Native removal is only
+  // performed after the original tree record has been verified.
+  if(!set_state(state,3.f))return;
+  api->Log(ID,"GK_PLANT_BEGIN %s index=%llu at %.3f %.3f seed=%08x",def->name.c_str(),(unsigned long long)i,r.x,r.z,r.seed);
+  native_create(site,&r);
+  if(!native_created(site,trees,r)){
+   plantFailed=true;api->Log(ID,"GK_PLANT_UNVERIFIED; stopped, carrier retained");test_message("GreenKeeper: Pflanzung nicht bestaetigt");return;
+  }
+  List now{};uintptr_t same=0;
+  if(!read(site+0x15760,now)||!now.data||i>=now.count||!read(now.data+i*8,same)||same!=m||seedling_kind(same)!=kind){
+   plantFailed=true;api->Log(ID,"GK_PLANT_CARRIER_CHANGED; removal not attempted");return;
+  }
+  remove_machine(site,i);
+  List after{};bool missing=read(site+0x15760,after)&&after.data&&after.count<=4096;
+  if(missing)for(uint64_t j=0;j<after.count;j++){uintptr_t v=0;if(!read(after.data+j*8,v)||v==m){missing=false;break;}}
+  if(missing){
+   clocks.push_back({r.seed,r.species,r.x,r.z,GetTickCount64()+4000});
+   api->Log(ID,"GK_PLANT_OK %s; carrier consumed; automatic growth",def->name.c_str());
+   test_message("GreenKeeper: Gepflanzt! Baum waechst von selbst.");
+  }else{
+   plantFailed=true;api->Log(ID,"GK_PLANT_REMOVE_UNVERIFIED; no retry");test_message("GreenKeeper: Baum gepflanzt; Transportballen bitte manuell entfernen");
+  }
+  return; // Native removal invalidates machine indices and body table.
+ }
+}
+bool resize_native(uintptr_t site,const List& trees,uint64_t index,const NativePlant& chosen,float newScale,uint32_t oldBody,const double root[3]){
+ if(index>=trees.count)return false;
  const auto obj=trees.data+index*TREE_STRIDE;
- growIssued=true;resizeApplied=false;resizingObject=obj;resizingSite=site;resizingScale=newScale;resizingThread=GetCurrentThreadId();
- api->Log(ID,"GK_NATIVE_GROW_BEGIN index=%llu species=%u seed=%08x scale %.5f -> %.5f",(unsigned long long)index,chosen.species,chosen.seed,oldScale,newScale);
+ resizeApplied=false;resizingObject=obj;resizingSite=site;resizingScale=newScale;resizingThread=GetCurrentThreadId();
  native_refresh(site,index);
- resizingObject=resizingSite=0;resizingThread=0;
+ resizingThread=0;resizingObject=resizingSite=0;
  List after{};Physics updated{};float actual=0;uint32_t id=INVALID;double pos[3]{};
- if(resizeApplied&&native_standing(site,after)&&after.count==trees.count&&index<after.count&&
+ return resizeApplied&&native_standing(site,after)&&after.count==trees.count&&index<after.count&&
     native_identity(after.data+index*TREE_STRIDE,chosen,actual,id,pos)&&std::abs(actual-newScale)<.00001f&&
-    std::abs(pos[1]-root[1])<.25&&physics_at(site+0x4a40,updated)&&body_for(updated,id)&&id!=oldBody){
-  api->Log(ID,"GK_NATIVE_GROW_OK old_body=%u new_body=%u height=3.0",oldBody,id);
-  test_message("GreenKeeper: Originalbaum auf 3 m gewachsen (Test)");
- }else{
-  api->Log(ID,"GK_NATIVE_GROW_UNVERIFIED applied=%d; no automatic retry",resizeApplied?1:0);
-  test_message("GreenKeeper: Groessentest nicht bestaetigt");
+    std::abs(pos[1]-root[1])<.25&&physics_at(site+0x4a40,updated)&&body_for(updated,id)&&id!=oldBody;
+}
+void automatic_growth(uintptr_t site,const Physics& physics,const List& machines,const List& trees,const std::vector<NativeSpecies>& defs,ULONGLONG now){
+ if(growthFailed||!growthLayout||!native_refresh||!original_rebuild||!trees.count)return;
+ // At most one native collision rebuild per 400 ms globally. Rotate fairly
+ // through the tree registry so multiple planted trees grow concurrently.
+ for(uint64_t j=0;j<trees.count;j++){
+  uint64_t i=(growCursor+j)%trees.count;uintptr_t obj=trees.data+i*TREE_STRIDE;
+  uint32_t species=0,seed=0,id=INVALID;float scale=0;double p[3]{};
+  if(!read(obj,species)||!read(obj+8,seed)||(seed&0xfff00000u)!=0x47500000u||
+     !copy(obj+0xc0,p,sizeof p)||!tagged_tree(species,seed,p[0],p[2]))continue;
+  NativePlant t{species,seed,float(p[0]),float(p[2])};
+  if(!native_identity(obj,t,scale,id,p)||!tree_pristine(obj))continue;
+  float ref=reference_for(defs,species),h=ref*scale;
+  if(ref<=0||h<1.8f||h>=ref-.001f)continue;
+  auto it=std::find_if(clocks.begin(),clocks.end(),[&](const GrowthClock& c){return c.seed==seed&&c.species==species&&std::abs(c.x-p[0])<.05&&std::abs(c.z-p[2])<.05;});
+  if(it==clocks.end()){clocks.push_back({seed,species,t.x,t.z,now+4000});continue;}
+  if(now<it->next)continue;
+  uintptr_t body=body_for(physics,id);
+  if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.8)){it->next=now+1000;continue;}
+  // Respect damage/felling and do not resurrect or grow a tilted tree.
+  float next=growth_height(h,ref)/ref;
+  if(!resize_native(site,trees,i,t,next,id,p)){
+   growthFailed=true;api->Log(ID,"GK_AUTO_GROW_UNVERIFIED seed=%08x; stopped for current map",seed);
+   test_message("GreenKeeper: Wachstum fuer diese Karte pausiert");return;
+  }
+  it->next=now+4000;growCursor=i+1;
+  api->Log(ID,"GK_AUTO_GROW_OK seed=%08x height=%.2f/%.2f",seed,next*ref,ref);
+  return;
  }
 }
 void native_test_tick(uintptr_t site){
- if(!site){testSite=testSystem=0;plantMode=marked=growIssued=false;plantedHere.clear();return;}
- if(!nativeCreationLayout||!native_create||!api->KeyPressed||!api->PlayerPos)return;
- int player=-1;if(api->Session(&player)!=0){plantMode=marked=false;return;}
+ if(!site){testSite=testSystem=0;clocks.clear();plantAt=growAt=0;growCursor=0;growthFailed=plantFailed=false;return;}
+ if(!nativeCreationLayout||!native_create||!api->PlayerPos||!api->Controlled)return;
+ int player=-1;if(api->Session(&player)!=0)return;
+ auto now=GetTickCount64();if(now<plantAt&&now<growAt)return;
  Physics physics{};if(!physics_at(site+0x4a40,physics))return;
  if(site!=testSite||testSystem!=physics.system){
-  testSite=site;testSystem=physics.system;plantMode=marked=growIssued=false;plantedHere.clear();
+  testSite=site;testSystem=physics.system;clocks.clear();plantAt=growAt=0;growCursor=0;growthFailed=plantFailed=false;
  }
- bool toggle=api->KeyPressed(ID,"plant_mode");
- bool cycle=api->KeyPressed(ID,"plant_species");
- bool place=api->KeyPressed(ID,"plant_confirm");
- bool grow=api->KeyPressed(ID,"native_growth_test");
- if(!plantMode&&!toggle&&!grow)return;
+ if(!vegetationReported)return;
  List machines{},trees{};
- if(!read(site+0x15760,machines)||!machines.data||machines.count>4096||machines.capacity<machines.count||
-    !walker_controlled(site,machines)){
-  if(toggle||grow)test_message("GreenKeeper: Nur zu Fuss auf einer Einzelspieler-Karte");
-  plantMode=marked=false;return;
- }
- if(toggle){plantMode=!plantMode;marked=false;test_message(plantMode?"GreenKeeper: Pflanzmodus aktiv":"GreenKeeper: Pflanzmodus beendet");}
- if(!plantMode&&!grow)return;
- if(!vegetationReported||!native_standing(site,trees))return;
- double pos[3]{};if(!api->PlayerPos(site,pos)||!std::isfinite(pos[0])||!std::isfinite(pos[1])||!std::isfinite(pos[2]))return;
- if(grow){native_growth_test(site,physics,machines,trees,pos);return;}
- if(cycle&&!marked)selected=(selected+1)%3;
- if(place){
-  if(marked){marked=false;test_message("GreenKeeper: Pflanzstelle verworfen");return;}
-  if(plantedHere.size()>=128){test_message("GreenKeeper: 128 Pflanzen pro Kartenladung");return;}
-  if(!inside_terrain(site,pos[0],pos[2],3)||!clear_native_trees(trees,pos[0],pos[2],3)){
-   test_message("GreenKeeper: Freien Boden mit Abstand zu anderen Baeumen waehlen");return;
-  }
-  markX=float(pos[0]);markZ=float(pos[2]);marked=true;
-  test_message("GreenKeeper: Jetzt 2.5 m zuruecktreten");
-  return;
- }
- if(!marked)return;
- double dx=pos[0]-markX,dz=pos[2]-markZ;
- if(dx*dx+dz*dz<6.25)return;
- marked=false; // Never retry an issued creation automatically.
- if(!inside_terrain(site,markX,markZ,3)||!clear_native_trees(trees,markX,markZ,3)||!clear_machines(machines,markX,markZ,2.2)){
-  test_message("GreenKeeper: Pflanzstelle blockiert");return;
- }
+ if(!read(site+0x15760,machines)||!machines.data||machines.count>4096||machines.capacity<machines.count||!native_standing(site,trees))return;
  std::vector<NativeSpecies> defs{};if(!inspect_species(site,defs))return;
- const auto* def=named_species(defs,selected);
- if(!def){test_message("GreenKeeper: Original-Baumart nicht verfuegbar");return;}
- auto r=make_native_request(def->index,markX,markZ,def->height);
- api->Log(ID,"GK_NATIVE_PLANT_BEGIN species=%s scale=%.4f x=%.3f z=%.3f seed=%08x",def->name.c_str(),r.scale,r.x,r.z,r.seed);
- native_create(site,&r);
- if(native_created(site,trees,r)){
-  plantedHere.push_back({r.species,r.seed,r.x,r.z});
-  api->Log(ID,"GK_NATIVE_PLANT_OK species=%s",def->name.c_str());
-  test_message("GreenKeeper: Original-Setzling gepflanzt");
- }else{
-  plantMode=false;
-  api->Log(ID,"GK_NATIVE_PLANT_UNVERIFIED; mode closed");
-  test_message("GreenKeeper: Pflanzen nicht bestaetigt");
+ if(now>=plantAt){plantAt=now+100;plant_requested(site,physics,machines,trees,defs);}
+ // Native consumption may have changed both arrays; acquire them anew.
+ if(now>=growAt){
+  growAt=now+400;
+  if(physics_at(site+0x4a40,physics)&&read(site+0x15760,machines)&&machines.data&&machines.count<=4096&&machines.capacity>=machines.count&&native_standing(site,trees))
+   automatic_growth(site,physics,machines,trees,defs,now);
  }
-}
-void native_card(uintptr_t site){
- if(!site||!plantMode||!api->Card)return;
- int player=-1;if(api->Session(&player)!=0)return;
- char state[100]{},k1[32]="F",k2[32]="Alt+B",k3[32]="Alt+P";
- if(api->KeyName){api->KeyName(ID,"plant_confirm",k1,sizeof k1);api->KeyName(ID,"plant_species",k2,sizeof k2);api->KeyName(ID,"plant_mode",k3,sizeof k3);}
- snprintf(state,sizeof state,"%s | %s",speciesLabels[selected],marked?"Pflanzstelle markiert":"Setzling 2 m");
- MLCard card{"GREENKEEPER | PFLANZEN",state,3,{k1,k2,k3},{marked?"Abbrechen":"Stelle markieren","Baumart","Beenden"},marked?"2.5 m zuruecktreten":"Auf freien Boden stellen; Original-Baum"};
- api->Card(&card);
 }
 void run_tick(uintptr_t site){if(original_destroy)tick(site);native_test_tick(site);}
 void frame(uintptr_t site){
  
  int player=0;
  const bool solo=api->Session(&player)==0;
- // Legacy oak stays loadable but is no longer registered in the depot.
- native_card(site);
+ if(carrierLayout&&nativeCreationLayout)register_oak(solo,GetTickCount64());
  collect_visuals(solo?site:0);
  probe_native_trees(site,solo,GetTickCount64());
 }
@@ -584,6 +667,8 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   vegetationLayout=vegetation_layout();
   nativeCreationLayout=vegetationLayout&&native_create_layout();
   if(nativeCreationLayout)native_create=reinterpret_cast<NativeCreateFn>(api->game+NATIVE_CREATE);
+  carrierLayout=nativeCreationLayout&&carrier_layout();
+  if(carrierLayout){remove_machine=reinterpret_cast<RemoveMachineFn>(api->game+REMOVE_MACHINE);ground_height=reinterpret_cast<GroundFn>(api->game+GROUND);}
   if(nativeCreationLayout&&api->HookCall&&refresh_layout()){
    native_refresh=reinterpret_cast<RefreshFn>(api->game+NATIVE_REFRESH);
    growthLayout=api->HookCall(ID,NATIVE_REBUILD_CALL,NATIVE_REBUILD,reinterpret_cast<void*>(&on_native_rebuild),reinterpret_cast<void**>(&original_rebuild))&&original_rebuild;
@@ -598,7 +683,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.1.6 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d native_grow_test=%d",ok,draw,anchor,vegetationLayout?1:0,nativeCreationLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.1.7 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
