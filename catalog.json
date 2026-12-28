@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 73,
+  "revision": 74,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1057,16 +1057,16 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.1.9.zip",
-        "bytes": 295780,
-        "sha256": "de320609a603f14ac4248725fbbdd52ef5a3ca0f912ee1c827a0e8390cded207",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.9/Starkins_GreenKeeper_v0.1.9.zip"
+        "file": "Starkins_GreenKeeper_v0.2.0.zip",
+        "bytes": 295182,
+        "sha256": "e74f35b1992969c415e49a7524b1a5640d18066fffa80f85995d5573d9d358b8",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.2.0/Starkins_GreenKeeper_v0.2.0.zip"
       },
       "preview": {
-        "file": "greenkeeper-v019.png",
-        "bytes": 1948535,
-        "sha256": "13f147d2456f74ea5c15e2b140fbcaf24a212062ce461a4b0c9061545f97d290",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/greenkeeper-v019.png"
+        "file": "greenkeeper-v020.png",
+        "bytes": 122005,
+        "sha256": "b9a2da9e54a9cd67ea7e12627f1598db7e145edf5f13c890a1d79872bf72cb58",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/greenkeeper-v020.png"
       },
       "checks": [
         {
@@ -1085,8 +1085,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "50cc0adaaecd6d87cc8f320f93864fafbf58c0e7c08f8bebcf013eaf33e87225",
+          "sha256": "feecc65363994ab2d55c813d817eac81f0c12519c7a78392e4117cb7ec786a23",
           "previous": [
+            "50cc0adaaecd6d87cc8f320f93864fafbf58c0e7c08f8bebcf013eaf33e87225",
             "5c6ed20bd77f483e820859b680bdf0f5d44d62d1d425dd3d8616927ec3623e2f",
             "578366e921926ce28f82f9f68febd983f79d2036db1a0a181eae419ba8c2c07b",
             "aa2fa9f47468bb87b28c88349c4978df156f625fa77057f419a400a79427fcf4",
@@ -1157,8 +1158,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "9eb57dc0db46747658726f29133e7a7ba45229152cec27acfc5cdef06b26594c",
+          "sha256": "d7b736ff6f61f6db5a13a7e8a0395bf5e010567bc313e55632a786cf1962dbe9",
           "previous": [
+            "9eb57dc0db46747658726f29133e7a7ba45229152cec27acfc5cdef06b26594c",
             "5ce5636d53b57d5e2cd8c28f028428b460d8c55904536bd0857593f111335781",
             "763e28cf27ab94f0ac5fe44f4e0ea60a4052193346004670b24fbfd8e0943908",
             "713961db1b94c345c7eec191afa87284ee05d2719f8d78968c332b708a4c4199",
@@ -1173,8 +1175,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "430d5927bee6d6bcfe1d66d4b32f14ad7a834c1ad635f75c8371d02e2181c688",
+          "sha256": "16241c89043ed09d3b895397d0c3d765d058a873ec925b02b3e4b4a9aee0a29a",
           "previous": [
+            "430d5927bee6d6bcfe1d66d4b32f14ad7a834c1ad635f75c8371d02e2181c688",
             "4ed3da2d52b232faf19ce57471cdcfa9e9bef5fe518276aa6337cac938318a8c",
             "31d6791c671ec9b30dbe624e1a7166a212ef34934ef2d90f402d3c4e9bc022bb",
             "b5b3574d0a11e221a650be699acf6737a5aa3fedcbb4b34eaaaa3777518d80cc",
@@ -1187,11 +1190,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.1.9",
+      "version": "0.2.0",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Transportiere Setzlinge mit Bagger und Kette. Nach dem Pflanzen mit F wachsen echte Dirt-Town-Bäume in rund 20 Minuten heran.",
-      "notes": "0.1.9: Eiche, Birke und Kiefer wachsen automatisch in kleinen Schritten ueber ca. 20 Minuten aktiver Spielzeit bei freier Umgebung und wenigen Baeumen. Viel gleichzeitig gepflanzte Baeume oder Hindernisse koennen das Wachstum verlangsamen. Bereits begonnene Baeume behalten ihre Groesse und wachsen mit dem neuen Tempo weiter. Native Baumgrafik nach dem Pflanzen, separate Transportsetzlinge davor. Einzelspieler-Testversion.",
+      "notes": "0.2.0: Feste maximale Hoehe: Eiche 6 m, Birke 7 m, Kiefer 8 m (oder die kleinere native Referenzgroesse). Automatisches Wachstum ueber ca. 20 Minuten aktiver Spielzeit bei freier Umgebung. Bereits zu grosse, unbeschaedigte, aufrechte GreenKeeper-Baeume werden auf das Limit korrigiert, wenn ausreichend Platz vorhanden ist. Normale Kartenbaeume sind von dieser Korrektur ausgenommen. Vorschaubild rendert die drei echten Transportsetzlings-Modelle der Mod. Einzelspieler-Testversion.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

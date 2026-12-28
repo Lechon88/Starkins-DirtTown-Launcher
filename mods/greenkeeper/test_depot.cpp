@@ -84,14 +84,19 @@ int main(){
  uint32_t tag=plant_seed(2,31.2,44.1);
  assert(tagged_tree(2,tag,31.2,44.1)&&tagged_tree(2,tag,31.200001,44.099998));
  assert(!tagged_tree(1,tag,31.2,44.1)&&!tagged_tree(2,tag,32.2,44.1)&&!tagged_tree(2,0,31.2,44.1));
- for(float ref:{8.f,14.f,16.f,25.f,40.f}){
+ for(const char* species:speciesNames)for(float ref:{8.f,14.f,16.f,25.f,40.f}){
+  float target=mature_height(species,ref);
   float h=ref*std::clamp(2.f/ref,.08f,.30f),initial=h;
-  assert(growth_height(h,ref)>h&&growth_height(h,ref)-h<.02f);
-  for(int n=0;n<2250;n++)h=growth_height(h,ref);
-  assert(h<ref-.05f&&std::abs(h-(initial+(ref-initial)*.75f))<.01f);
-  for(int n=2250;n<3005;n++)h=growth_height(h,ref);
-  assert(std::abs(h-ref)<.01f);
+  assert(target<=8.f&&target>=6.f);
+  assert(growth_height(h,ref,target)>h&&growth_height(h,ref,target)-h<.02f);
+  for(int n=0;n<900;n++)h=growth_height(h,ref,target);
+  assert(h<target-.05f&&std::abs(h-(initial+(target-initial)*.75f))<.01f);
+  for(int n=900;n<60000;n++)h=growth_height(h,ref,target);
+  assert(h==target);
+  assert(growth_height(target+2.f,ref,target)==target);
  }
+ assert(mature_height("oak",14)==6&&mature_height("birch",14)==7&&mature_height("pine",14)==8);
+ assert(mature_height("other",14)==0);
  assert(seedling_name("gk_oak")==0&&seedling_name("delivered_gk_birch_12")==1&&seedling_name("gk_pine_4")==2);
  assert(seedling_name("gk_oak_fork")==-1&&seedling_name("truck")==-1);
  std::array<CatalogRow,6> all{};all[0]={"stock","Stock","stock",0,1,{}};

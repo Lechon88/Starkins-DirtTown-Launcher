@@ -507,21 +507,28 @@ bool tagged_tree(uint32_t species,uint32_t seed,double x,double z){
  return species<128&&std::isfinite(x)&&std::isfinite(z)&&std::abs(x)<1e7&&std::abs(z)<1e7&&
         (seed&0xfff00000u)==0x47500000u&&seed==plant_seed(species,x,z);
 }
-// Twenty minutes of active unobstructed growth for each species.
-constexpr ULONGLONG GROW_INTERVAL=400,GROW_BUDGET=100,GROW_DURATION=20*60*1000;
-float growth_height(float current,float reference){
+// Absolute game-sized caps, independent of the model's full-size reference.
+constexpr ULONGLONG GROW_INTERVAL=1000,GROW_BUDGET=100,GROW_DURATION=20*60*1000;
+float mature_height(const std::string& species,float reference){
+ if(!std::isfinite(reference)||reference<5.f||reference>40.f)return 0.f;
+ const float cap=species=="oak"?6.f:species=="birch"?7.f:species=="pine"?8.f:0.f;
+ return std::min(cap,reference);
+}
+float growth_height(float current,float reference,float target){
+ if(!std::isfinite(current)||!std::isfinite(reference)||!std::isfinite(target)||reference<=0||target<=0)return current;
+ if(current>=target-.001f)return target;
  const float initial=reference*std::clamp(2.f/reference,.08f,.30f);
- const float step=(reference-initial)*(float(GROW_INTERVAL)/float(GROW_DURATION));
- return std::min(reference,current+step);
+ const float step=std::max(0.f,target-initial)*(float(GROW_INTERVAL)/float(GROW_DURATION));
+ return std::min(target,current+step);
 }
 struct GrowthClock{uint32_t seed,species;float x,z;ULONGLONG next=0;};
 std::vector<GrowthClock> clocks;
 ULONGLONG plantAt=0,growAt=0;
 bool growthFailed=false,plantFailed=false;
 size_t growCursor=0;
-float reference_for(const std::vector<NativeSpecies>& defs,uint32_t k){
- for(auto& d:defs)if(d.index==k&&(d.name=="oak"||d.name=="birch"||d.name=="pine")&&d.height>=5&&d.height<=40)return d.height;
- return 0;
+const NativeSpecies* definition_for(const std::vector<NativeSpecies>& defs,uint32_t k){
+ for(auto& d:defs)if(d.index==k&&mature_height(d.name,d.height)>0)return &d;
+ return nullptr;
 }
 bool clear_other_machines(const List& list,uint64_t skip,uintptr_t player,double x,double z,double radius){
  for(uint64_t i=0;i<list.count;i++){
@@ -612,22 +619,27 @@ void automatic_growth(uintptr_t site,const Physics& physics,const List& machines
      !copy(obj+0xc0,p,sizeof p)||!tagged_tree(species,seed,p[0],p[2]))continue;
   NativePlant t{species,seed,float(p[0]),float(p[2])};
   if(!native_identity(obj,t,scale,id,p)||!tree_pristine(obj))continue;
-  float ref=reference_for(defs,species),h=ref*scale;
-  if(ref<=0||h<1.8f||h>=ref-.001f)continue;
+  const auto* def=definition_for(defs,species);if(!def)continue;
+  float ref=def->height,target=mature_height(def->name,ref),h=ref*scale;
+  if(h<1.0f||std::abs(h-target)<.001f)continue;
+  // Only tagged GreenKeeper trees may be resized; never touch ordinary map trees.
   auto it=std::find_if(clocks.begin(),clocks.end(),[&](const GrowthClock& c){return c.seed==seed&&c.species==species&&std::abs(c.x-p[0])<.05&&std::abs(c.z-p[2])<.05;});
   if(it==clocks.end()){clocks.push_back({seed,species,t.x,t.z,now+GROW_INTERVAL});continue;}
   if(now<it->next)continue;
   uintptr_t body=body_for(physics,id);
   if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.8)){it->next=now+1000;continue;}
   // Respect damage/felling and do not resurrect or grow a tilted tree.
-  float next=growth_height(h,ref)/ref;
+  const bool correction=h>target;
+  const float next=std::min(target,growth_height(h,ref,target))/ref;
+  if(!std::isfinite(next)||next<=0||next>1.f||next*ref>target+.001f)continue;
   if(!resize_native(site,trees,i,t,next,id,p)){
    growthFailed=true;api->Log(ID,"GK_AUTO_GROW_UNVERIFIED seed=%08x; stopped for current map",seed);
    test_message("GreenKeeper: Wachstum fuer diese Karte pausiert");return;
   }
   it->next=now+GROW_INTERVAL;growCursor=i+1;
   // Log milestones instead of every tiny collider rebuild.
-  if(int(h*2)!=int(next*ref*2)||next>=.9999f)api->Log(ID,"GK_AUTO_GROW_OK seed=%08x height=%.2f/%.2f",seed,next*ref,ref);
+  if(correction)api->Log(ID,"GK_HEIGHT_CORRECTED seed=%08x height=%.2f -> %.2f",seed,h,next*ref);
+  else if(int(h*2)!=int(next*ref*2)||next*ref>=target-.001f)api->Log(ID,"GK_AUTO_GROW_OK seed=%08x height=%.2f/%.2f",seed,next*ref,target);
   return;
  }
  growCursor=(growCursor+budget)%trees.count;
@@ -692,7 +704,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.1.9 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.2.0 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
