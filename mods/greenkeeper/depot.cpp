@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <mmsystem.h>
 #include <vector>
 #include <cstdint>
 #include <cstring>
@@ -85,21 +86,21 @@ void remove_own_oak_row(uintptr_t listAddress,int kind=0){
 bool register_oak(bool enabled,ULONGLONG now){
  if(!catalogOk)return false;
  uintptr_t base=reinterpret_cast<uintptr_t>(api->game),listAddress=base+CATALOG_LIST,registry=0;
- if(!enabled){for(int k=0;k<PLANT_COUNT;k++)remove_own_oak_row(listAddress,k);registeredNotice=false;nextCatalog=0;return false;}
+ if(!enabled){for(int k=0;k<ITEM_COUNT;k++)remove_own_oak_row(listAddress,k);registeredNotice=false;nextCatalog=0;return false;}
  if(now<nextCatalog)return registeredNotice;
  nextCatalog=now+1000;
- if(!read(base+MOD_REGISTRY,registry)||!oak_loaded(registry)){for(int k=0;k<PLANT_COUNT;k++)remove_own_oak_row(listAddress,k);registeredNotice=false;return false;}
+ if(!read(base+MOD_REGISTRY,registry)||!oak_loaded(registry)){for(int k=0;k<ITEM_COUNT;k++)remove_own_oak_row(listAddress,k);registeredNotice=false;return false;}
  CatalogSpan span{};auto getter=reinterpret_cast<CatalogFn>(base+CATALOG_FN);
  if(getter(&span)!=&span)return false;
  int available=0;
- for(int k=0;k<PLANT_COUNT;k++){
-  if(!depot_item(k)||!oak_loaded(registry,k))continue;
+ for(int k=0;k<ITEM_COUNT;k++){
+  if((k!=SAW&&!depot_item(k))||!oak_loaded(registry,k))continue;
   auto result=add_oak_row(listAddress,span,k);
   if(result==CatalogResult::Added){api->Log(ID,"GK_SEEDLING_DEPOT registered %s",seedlings[k].id);++span.count;}
   if(result==CatalogResult::Added||result==CatalogResult::Present)++available;
  }
- registeredNotice=available==PLANT_COUNT;
- if(!registeredNotice&&!catalogWarn){api->Log(ID,"GK_SEEDLING_DEPOT %d/%d available",available,PLANT_COUNT);catalogWarn=true;}
+ registeredNotice=available==ITEM_COUNT;
+ if(!registeredNotice&&!catalogWarn){api->Log(ID,"GK_SEEDLING_DEPOT %d/%d available",available,ITEM_COUNT);catalogWarn=true;}
  if(registeredNotice)catalogWarn=false;
  return registeredNotice;
 }
@@ -114,9 +115,9 @@ std::atomic<bool> drawReported{false};
 std::atomic<bool> haveVisuals{false};
 ULONGLONG nextVisual=0;
 uintptr_t visualSite=0;
-int seedling_name(const char* name){
+int item_kind(const char* name){
  const char* n=name;if(!strncmp(n,"delivered_",10))n+=10;
- for(int k=0;k<PLANT_COUNT;k++){
+ for(int k=0;k<ITEM_COUNT;k++){
   size_t len=strlen(seedlings[k].id);if(strncmp(n,seedlings[k].id,len))continue;
   const char* suffix=n+len;if(!*suffix)return k;
   if(*suffix++!='_'||!*suffix)continue;
@@ -125,11 +126,13 @@ int seedling_name(const char* name){
  }
  return -1;
 }
-int seedling_kind(uintptr_t object){
+int seedling_name(const char* name){int k=item_kind(name);return valid_kind(k)?k:-1;}
+int machine_kind(uintptr_t object){
  uintptr_t vt=0;char name[128]{};
  if(!read(object,vt)||vt!=reinterpret_cast<uintptr_t>(api->game)+0x1f3f870||!api->MachineName||!api->MachineName(object,name,sizeof name))return -1;
- name[127]=0;return seedling_name(name);
+ name[127]=0;return item_kind(name);
 }
+int seedling_kind(uintptr_t m){int k=machine_kind(m);return valid_kind(k)?k:-1;}
 bool oak_machine(uintptr_t object){return seedling_kind(object)==0;}
 float tree_scale(float planted,float age){
  if(!std::isfinite(planted)||planted<.999f||planted>1.001f||!std::isfinite(age))return 1;
@@ -814,6 +817,7 @@ void automatic_growth(uintptr_t site,const Physics& physics,const List& machines
  growCursor=(growCursor+budget)%trees.count;
 }
 #include "network.h"
+#include "chainsaw.h"
 void native_test_tick(uintptr_t site){
  if(!site){ornamental::origins.clear();testSite=testSystem=0;clocks.clear();plantAt=growAt=0;growCursor=0;growthFailed=plantFailed=false;gknet::reset(0,0,0);return;}
  if(!nativeCreationLayout||!native_create||!api->PlayerPos||!api->Controlled)return;
@@ -855,7 +859,8 @@ void run_tick(uintptr_t site){
  int player=-1;int session=api->Session(&player);
  if(site&&session==1&&player>0&&gknet::guest.holding&&gknet::guest.last_state&&GetTickCount64()-gknet::guest.last_state<3500&&ornamental::machines_at(site,list)&&walker_controlled(site,list))
   guestWalker=api->Controlled(site);
- ornamental::publish_animation(guestWalker);
+ saw::tick(site,session);
+ ornamental::publish_animation(saw::tool.walker?saw::tool.walker:guestWalker);
 }
 void frame(uintptr_t site){
  
@@ -882,6 +887,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   carrierLayout=nativeCreationLayout&&carrier_layout();
   ornamental::motion_ok=carrierLayout&&ornamental::check_layout();
   ornamental::init_animation();
+  saw::init();
   if(carrierLayout){remove_machine=reinterpret_cast<RemoveMachineFn>(api->game+REMOVE_MACHINE);ground_height=reinterpret_cast<GroundFn>(api->game+GROUND);}
   if(nativeCreationLayout&&api->HookCall&&refresh_layout()){
    native_refresh=reinterpret_cast<RefreshFn>(api->game+NATIVE_REFRESH);
@@ -897,7 +903,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.4 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.5 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

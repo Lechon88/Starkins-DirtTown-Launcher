@@ -1,0 +1,16 @@
+name = "GREENKEEPER KETTENSAEGE"
+
+[model]
+file = "saw.mesh"
+axes = ["left", "up", "forward"]
+frames = [{ body = "frame", at = [0, 0, 0] }]
+
+[[body]]
+name = "frame"
+part = "frame"
+mass = 7
+center_of_mass = [0, 0.095, 0.015]
+inertia_box = [0.19, 0.18, 0.47]
+damping = { linear = 0.82, angular = 1.10 }
+friction = 1.0
+shape = [{ box = [0.105, 0.095, 0.155], at = [0, 0.095, 0], grains = false }, { box = [0.035, 0.035, 0.08], at = [0, 0.065, -0.22], grains = false }]

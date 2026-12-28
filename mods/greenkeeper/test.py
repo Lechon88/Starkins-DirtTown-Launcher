@@ -4,7 +4,7 @@ root=Path(__file__).parent
 d=root/'starkins_greenkeeper'
 from plant_defs import PLANTS
 manifest=tomllib.loads((d/'mod.toml').read_text())
-assert manifest['item']==[{'id':'gk_'+name,'file':name+'.toml'} for name,*_ in PLANTS]
+assert manifest['item']==[{'id':'gk_'+name,'file':name+'.toml'} for name,*_ in PLANTS]+[{'id':'gk_saw','file':'saw.toml'}]
 for species in ('oak','birch','pine'):
  config=tomllib.loads((d/(species+'.toml')).read_text('utf8'))
  assert [c["name"] for c in config["control"]]==config["panel"][0]["controls"]==["plant"]
@@ -47,7 +47,15 @@ for name,label,category,depth,scale,spacing in PLANTS[3:]:
   pid,mat,start,count,base=struct.unpack_from('<5I',b,off+20*j)
   assert pid<n and count%3==0 and base+max(index[start:start+count])<v
  assert 1<=scale<=4 and spacing>=0
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.4.zip') as z:
+saw=tomllib.loads((d/'saw.toml').read_text())
+assert saw["name"]=="GREENKEEPER KETTENSAEGE" and saw["body"][0]["mass"]>=5
+buf=(d/saw["model"]["file"]).read_bytes()
+magic,version,n,g,v,i=struct.unpack_from("<4s5I",buf)
+assert (magic,version,n,g)==(b"DIGM",2,1,1) and len(buf)==108+v*28+i*4
+assert struct.unpack_from("<32s",buf,24)[0].rstrip(b"\0")==b"frame"
+assert max(struct.unpack_from(f"<{i}I",buf,108+v*28))<v
+assert all(math.isfinite(x) for vertex in struct.iter_unpack("<6f4B",buf[108:108+v*28]) for x in vertex[:6])
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.5.zip') as z:
  assert z.testzip() is None
  assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.
@@ -101,7 +109,7 @@ try:
  status=lua.luaL_loadstring(L,src.encode()) or lua.lua_pcall(L,0,0,0)
  if status:raise RuntimeError(lua.lua_tolstring(L,-1,None).decode())
 finally:lua.lua_close(L)
-print('PASS mesh, TOML references and ZIP')
+print('PASS saw mesh, TOML references and ZIP')
 
 for name,step_file,checks in [
  ('pallet_fl_render.luau','pallet_step.luau','run(1);assert(parts.slot0==0 and parts.slot5==0);press("plant");assert(get("planted")==2);values.gk_planted=0;values.gk_age=1;run(1);assert(parts.slot0<0 and parts.slot1==0);values.gk_age=6;run(1);assert(parts.slot5<0);press("plant");assert(get("planted")==0 and toast=="GreenKeeper: Palette leer")'),

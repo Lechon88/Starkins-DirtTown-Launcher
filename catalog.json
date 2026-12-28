@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 80,
+  "revision": 81,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1058,10 +1058,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.3.4.zip",
-        "bytes": 1268799,
-        "sha256": "438b42ab4ca88390b7288a7fa3111898b746e71ed05cd8f4693171db845f3ce4",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.4/Starkins_GreenKeeper_v0.3.4.zip"
+        "file": "Starkins_GreenKeeper_v0.3.5.zip",
+        "bytes": 1303140,
+        "sha256": "c40e6f76814f5bb23e931b3207a0f68e8334a505e33599cf4f569d068c1b7396",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.5/Starkins_GreenKeeper_v0.3.5.zip"
       },
       "preview": {
         "file": "greenkeeper-v030.png",
@@ -1434,8 +1434,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "5246454ffce13d9d61bacfe9df79cc04d019350f41fe1b0ac5161ca9efd7c7d9",
+          "sha256": "8ac8ff54285df1b956c2a3fb7c2ce83d71d95cb3a392b744bd00278a3142801b",
           "previous": [
+            "5246454ffce13d9d61bacfe9df79cc04d019350f41fe1b0ac5161ca9efd7c7d9",
             "b7446685037351c9fdf6c8a510df7591f9583f7a451fe1b385c30073d97ddbe1",
             "cc6286ee5d636c828375fad5c057a25d1ec837dd973494ff3fc45af31b67ac50",
             "5ba774d7ae34bba9b6089705c265d19c0e766b5dfceaa79642e17e7f6d47a7de",
@@ -1652,8 +1653,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "68c354fa026ed4b0346e948f4b1067a3c7489834d9cc0c79ce95b2d68d68e431",
+          "sha256": "601ca3748bb5b5f355c3bc34d0b1a7e1b6905efc66d9c56d27c5666f723690de",
           "previous": [
+            "68c354fa026ed4b0346e948f4b1067a3c7489834d9cc0c79ce95b2d68d68e431",
             "92567f5f32d195b348861b7be83121e02beda56a98e0fa8b6f1c99710d00b35a",
             "8ae300a959a2b40191e3bf78266daad4ee088fc6971860a94b49efd220477a7f",
             "7c657ccf3db1c96d8b81ac66c522cf13c1948d90d3c8e43d790c5bb390338e31",
@@ -1675,8 +1677,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "bb1159157fb6448dfcb46a23724e54cff50a17c855b05679c086f472d4f9e7ce",
+          "sha256": "75ad39eb4350f640565ae8827ae42ced88c8b8a1394db23c124f14c221d7361e",
           "previous": [
+            "bb1159157fb6448dfcb46a23724e54cff50a17c855b05679c086f472d4f9e7ce",
             "78b8939f17f16fa7b8612f2f63aa9a465fcc783e42b6b4a07953224f3457f708",
             "37042c7c955957bef7d5d92177140034b9cb2580803337ba6ecf30e4b114010b",
             "319bae53e722c10688d39ff26a9487a6e1be3b19472a2d3dcc39df9c13bc2402",
@@ -1693,14 +1696,28 @@
             "21855148ea0fe000d6f22fb77fd776992c09b07fb27314d68ee951afbecd5b9d",
             "134cc8ee37a86fa7c51c594e10dc7af18144d769394de8b6f06098fb8b29ccad"
           ]
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_greenkeeper/saw.mesh",
+          "entry": "starkins_greenkeeper/saw.mesh",
+          "sha256": "a3ab60757665964de472689d63748072bb3aaf89be2d8a90c782a7b08ef9de1e",
+          "previous": []
+        },
+        {
+          "scope": "profile",
+          "path": "mods/starkins_greenkeeper/saw.toml",
+          "entry": "starkins_greenkeeper/saw.toml",
+          "sha256": "5dc88536ca1594414eeeb585b6d79efbc1c1baf4410bb0a9b0ddfe5f41732b99",
+          "previous": []
         }
       ],
       "id": "greenkeeper",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
-      "description": "Sieben Baumarten, zwei Sträucher, Hecken in 2 und 4 m sowie Paletten mit je sechs Pflanzen. Vier Blütenformen und Bodendecker wachsen nach dem Einpflanzen zu kleinen Gruppen heran.",
-      "notes": "TEST 0.3.4 • Ahorn, Buche, Linde, Tanne, beide Sträucher und Hecken, vier Blumen und Bodendecker sind jetzt umfahrbar. Starke Schräglage oder Verschieben stoppt das Wachstum. Mit Kette aufrichten und abhängen, Töpfe mit Alt+E aufnehmen und abstellen. F pflanzt erneut, der bisherige Wachstumsstand bleibt erhalten. Eigene Fahrzeugkollision über bewegliche Pflanzenkörper, keine native Holzzerlegung. Eiche, Birke und Kiefer verwenden weiterhin die Originalbäume. Alle 18 Artikel unter Anbaugeräte. Depotlimit 128. Multiplayer im Test, auf allen PCs auf 0.3.4 aktualisieren.",
+      "description": "Sieben Baumarten, Sträucher, Hecken, Blumen und Bodendecker. Mit der neuen Kettensäge kannst du im Einzelspieler Original- und GreenKeeper-Bäume fällen und liegende Stämme entfernen.",
+      "notes": "TEST 0.3.5 • Kettensäge im Einzelspieler unter Anbaugeräte > GREENKEEPER KETTENSAEGE. Alt+K zum Aufnehmen und Ablegen. Zu Fuß dicht vor den Stamm stellen und J 1,8 Sekunden halten. Loslassen, auf den liegenden Stamm schauen und J erneut 2,4 Sekunden halten, um ihn dauerhaft zu entfernen. Ketten vorher lösen. Funktioniert auch bei bereits umgefallenen Bäumen. Keine Holzproduktion. Säge im Multiplayer inaktiv. Vor dem Test Spielstand sichern.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

@@ -326,9 +326,46 @@ def build(spec):
    hook=tomllib.loads((OUT/(k+'.toml')).read_text('utf8'))['recovery']
    for anchor in hook:loop(rig,anchor['at'][0])
  mesh(k)
+def chainsaw():
+ global parts,geom
+ parts=[];geom=defaultdict(list);p=part("frame")
+ rubber=(29,34,41);steel=(174,183,187);orange=(231,83,18);black=(17,22,25)
+ def block(at,size,c):box(p,at,size,c)
+ def pipe(points,r,c):
+  for a,b in zip(points,points[1:]):branch(p,a,b,r,r,c,10,True)
+ # Rear grip, starter cover, cooling fins and wrap-around tubular handle.
+ block((0,.039,-.055),(.193,.078,.215),rubber)
+ block((0,.122,-.012),(.20,.135,.258),orange)
+ block((0,.183,-.028),(.156,.065,.187),(249,106,26))
+ block((0,.214,-.078),(.134,.018,.074),rubber)
+ for j in range(7):
+  block((.101,.086+j*.014,-.062),(.012,.006,.102),black)
+  block((0,.101+j*.012,.121),(.128,.006,.019),black)
+ pipe([(0,.026,-.112),(0,.03,-.302),(0,.066,-.323),(0,.151,-.289),(0,.16,-.117)],.022,rubber)
+ block((0,.131,-.19),(.018,.035,.038),orange)
+ pipe([(-.093,.055,.03),(-.137,.087,.033),(-.137,.225,.02),(-.102,.267,.008),(.111,.267,.008),(.143,.212,.025),(.132,.065,.055),(.09,.036,.055)],.016,rubber)
+ for i in (-1,1):
+  pipe([(i*.074,.158,.09),(i*.081,.264,.14)],.011,black)
+  branch(p,(i*.092,.093,.027),(i*.113,.093,.027),.061,.061,rubber,18,True)
+  branch(p,(i*.113,.093,.027),(i*.119,.093,.027),.036,.036,orange,16,True)
+  for z in (.012,.042):branch(p,(i*.119,.093,z),(i*.125,.093,z),.008,.008,steel,6,True)
+ block((0,.267,.145),(.195,.047,.015),black)
+ block((0,.276,.154),(.147,.01,.004),(244,159,38))
+ # Rounded guide bar, dark chain, alternating cutters and oiler port.
+ block((0,.082,.321),(.014,.093,.423),rubber)
+ branch(p,(-.007,.082,.532),(.007,.082,.532),.0465,.0465,rubber,20,True)
+ block((0,.082,.322),(.016,.076,.421),steel)
+ branch(p,(-.008,.082,.532),(.008,.082,.532),.038,.038,steel,20,True)
+ branch(p,(-.01,.082,.532),(.01,.082,.532),.011,.011,rubber,10,True)
+ for j in range(20):
+  for y in (.033,.131):block(((-1)**j*.004,y,.145+.02*j),(.015,.008,.012),(97,105,110))
+ block((0,.082,.32),(.017,.027,.185),rubber)
+ for j in range(3):block((0,.082,.249+j*.017),(.018,.022,.009),orange)
+ mesh('saw')
 for spec in PLANTS:build(spec)
+chainsaw()
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.4.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.5.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):
    if f.is_file() and f.suffix in {'.toml','.mesh','.luau','.dll'}:z.write(f,folder.name+'/'+f.name)

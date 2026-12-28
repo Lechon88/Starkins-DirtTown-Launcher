@@ -1,4 +1,5 @@
 #pragma once
+namespace saw {bool busy(uintptr_t walker);}
 namespace ornamental {
 constexpr uintptr_t SPAWN=0xD52C60,BODY_POSE=0x1703450,PLACE=0xFA56B0;
 constexpr size_t MAX_CARRY=32,MAX_PLANTS=128;
@@ -149,7 +150,7 @@ bool put_down(uintptr_t site,const Physics& ph,const List& list,Carry& c,const d
 }
 uint32_t begin_carry(uintptr_t site,const Physics& ph,const List& machines,uintptr_t m,uintptr_t walker,const double player[3],int session){
  if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;growAt=nextHint=0;}
- if(held_by(walker)!=held.end()||held.size()>=MAX_CARRY)return ONE_POT;
+ if(saw::busy(walker)||held_by(walker)!=held.end()||held.size()>=MAX_CARRY)return ONE_POT;
  if(is_held(m)||!can_move(site,m,session))return NO_AUTHORITY;
  float state=0,age=0;Anchor a{};double target[3]{};
  if(!age_values(m,state,age)||state==1.f||!root_body(m,ph,a)||!ground_point(site,player,yaw_for(walker),true,target))return NO_TARGET;
@@ -209,7 +210,7 @@ uintptr_t spawn_fresh_pot(uintptr_t site,int kind,const List& before,uint32_t& s
 uint32_t take_from_pallet(uintptr_t site,const Physics& ph,const List& before,uint64_t index,uintptr_t m,int kind,
                           const double player[3],uintptr_t walker,float age,uintptr_t,int session){
  if(!motion_ok)return NOT_READY;
- if(held_by(walker)!=held.end())return ONE_POT;
+ if(saw::busy(walker)||held_by(walker)!=held.end())return ONE_POT;
  int used=used_count(age),pot=pallet_pot(kind,used);
  if(used<0)return PLANT_ERROR;
  if(pot<0)return PALLET_EMPTY;
@@ -267,6 +268,7 @@ void carry_tick(uintptr_t site){
  double p[3]{};PlantTarget nearby{};
  if(!walker_controlled(site,machines)||!api->PlayerPos(site,p))return;
  uintptr_t walker=api->Controlled(site);
+ if(saw::busy(walker))return;
  if(key&&(held_by(walker)!=held.end()||find_target(site,machines,p,nearby,nullptr,true))){
   test_message(plant_feedback(carry_action(site,ph,machines,walker,p,session)));
   if(!machines_at(site,machines))return;

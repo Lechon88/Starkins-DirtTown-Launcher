@@ -17,6 +17,67 @@ static int sampleName(uintptr_t,char* out,int n){std::snprintf(out,n,"%s",seedli
 static void quiet(const char*,const char*,...){}
 static int exerciseSimulator=0;
 static int simulated(uintptr_t,uintptr_t){return exerciseSimulator;}
+static int mode=0,nativeFalls=0,nativeRemovals=0,modFalls=0,modRemovals=0;
+static int sessionStub(int*){return mode;}
+static void dropStub(uintptr_t s,uint64_t i,const float* dir){
+ assert(dir[2]>.99&&i==0);
+ List trees{};assert(native_standing(s,trees));
+ *reinterpret_cast<uint8_t*>(trees.data+0xe0)=0;
+ nativeFalls++;
+}
+static void eraseStub(uintptr_t s,uint64_t i){
+ assert(!i);uint64_t count=0;memcpy((void*)(s+NATIVE_STANDING+8),&count,8);nativeRemovals++;
+}
+static saw::Transform* poseStub(saw::Transform* tr,uintptr_t,uint32_t){
+ tr->pos[0]=-3;tr->pos[2]=1;tr->axis[1][0]=1;return tr;
+}
+static void tipStub(uintptr_t,const uint32_t*,const double*,const float* q,const float*,const float* spin,bool){
+ assert(q[0]>.4&&spin[0]>2);modFalls++;
+}
+static void removeStub(uintptr_t site,uint64_t i){
+ assert(i==0);uint64_t count=0;memcpy((void*)(site+0x15760+8),&count,8);modRemovals++;
+}
+static void sawTests(){
+ using namespace saw;
+ assert(item_kind("delivered_gk_saw_15")==SAW&&seedling_name("gk_saw")==-1&&item_kind("gk_saw_foo")==-1);
+ for(int k=0;k<ITEM_COUNT;k++)assert(tree_item(k)==(k>=3&&k<=6));
+ Target test{};test.body=0;
+ double pos[]={0,.92,0},b[]={.1,0,1};float up[]={0,1,0};
+ assert(aim(pos,0,b,up,0,test));b[2]=-1;assert(!aim(pos,0,b,up,0,test));
+ b[2]=1.9;assert(!aim(pos,0,b,up,0,test));
+ Cut c{};Target other=test;other.body=1;
+ assert(!c.advance(test,1)&&!c.advance(other,10)&&c.release);
+ c={};assert(!c.advance(test,1)&&!c.advance({},90)&&c.release);
+ c={};assert(!c.advance(test,1)&&!c.advance(test,500)&&c.release);
+ for(int down=0;down<2;down++){
+  test.down=down;c={};int fired=0;
+  for(int n=0;n<100;n++)if(c.advance(test,n*100)){assert(n==(down?24:18));fired++;}
+  assert(fired==1&&c.release);
+ }
+ std::vector<uint8_t> site(0x18000),body(256),obj(TREE_STRIDE),chain(0x420);
+ auto put=[](auto& buf,size_t o,auto v){memcpy(buf.data()+o,&v,sizeof v);};
+ uintptr_t s=(uintptr_t)site.data(),bodyPtr=(uintptr_t)body.data();
+ List trees{(uintptr_t)obj.data(),1,1};put(site,NATIVE_STANDING,trees);
+ put(obj,4,1.f);put(obj,8,uint32_t(88));put(obj,0xd0,1.);put(obj,0xe0,uint8_t(1));put(body,0x2c,1.f);
+ Physics ph{};ph.rows=(uintptr_t)&bodyPtr;ph.count=1;
+ MLApi fake{};fake.Session=sessionStub;api=&fake;
+ std::vector<NativeSpecies> defs={{"pine",10,0}};
+ fell=dropStub;erase=eraseStub;transform=poseStub;
+ auto t=pick(ph,{},trees,defs,pos,0,{});assert(t.valid()&&!t.down);
+ mode=1;assert(!perform(s,ph,{},trees,t,0));mode=0;
+ put(site,0x10f70,List{(uintptr_t)chain.data(),1,1});put(chain,0,uint8_t(2));
+ assert(!perform(s,ph,{},trees,t,0));put(site,0x10f70,List{});
+ put(obj,8,uint32_t(89));assert(!perform(s,ph,{},trees,t,0));put(obj,8,uint32_t(88));
+ assert(perform(s,ph,{},trees,t,0)&&nativeFalls==1&&!nativeRemovals);
+ assert(!pick(ph,{},trees,defs,pos,0,{}).valid());
+ put(body,0x28,-.7071068f);put(body,0x2c,.7071068f);
+ assert(!pick(ph,{},trees,defs,pos,0,t).valid());
+ t=pick(ph,{},trees,defs,pos,0,{});assert(t.valid()&&t.down);
+ assert(perform(s,ph,{},trees,t,0)&&nativeRemovals==1);
+ assert(!perform(s,ph,{},trees,t,0));
+ fell=nullptr;erase=nullptr;transform=nullptr;api=nullptr;
+ std::cout<<"PASS saw range, lock, release, host restriction, chain, stale ID, native fall & moved trunk removal\n";
+}
 static void impactTests(){
  using namespace ornamental;
  MLApi fake{};fake.game=(uint8_t*)0x110000;fake.MachineName=sampleName;fake.Log=quiet;fake.Simulator=simulated;
@@ -50,6 +111,19 @@ static void impactTests(){
   w.placed=4;w.age=1201;assert(!gknet::good_plant(w));
   check_roots(42,ph,machines,0);assert(origins.empty());
  }
+ fake.Session=sessionStub;remove_machine=removeStub;saw::move=tipStub;
+ std::vector<uint8_t> site(0x18000);uintptr_t s=(uintptr_t)site.data();double playerPos[]={10.,1.,-1.};
+ for(int k=3;k<=6;k++){
+  sampleKind=k;values[0]=1;store(site,0x15760,machines);
+  store(body,0x20,0.f);store(body,0x2c,1.f);
+  auto t=saw::pick(ph,machines,{},{},playerPos,0,{});assert(t.valid()&&!t.down);
+  assert(saw::perform(s,ph,machines,{},t,0)&&values[0]==4);
+  store(body,0x20,.7071068f);store(body,0x2c,.7071068f);
+  t=saw::pick(ph,machines,{},{},playerPos,0,{});assert(t.valid()&&t.down);
+  assert(saw::perform(s,ph,machines,{},t,0));
+ }
+ assert(modFalls==4&&modRemovals==4);remove_machine=nullptr;saw::move=nullptr;
+ std::cout<<"PASS all four mod trees tipped and removed independently\n";
  gknet::PlantWire invalid{};invalid.kind=16;strcpy(invalid.name,"gk_pallet_fl");invalid.placed=4;assert(!gknet::good_plant(invalid));
  OakVisual pot{};pot.pot=true;uint8_t item[128]{};double pos[3]{8,0,0};memcpy(item+0x40,pos,sizeof pos);
  assert(hide_displaced_part(item,pot));memcpy(pos,item+0x40,sizeof pos);assert(pos[0]==0&&pos[1]==-8);
@@ -58,6 +132,7 @@ static void impactTests(){
  std::cout<<"PASS 13 dynamic plant types: small motion, dislodging, pause/resume, 90 degree tilt, simulator ownership, network state and hidden shoots\n";
 }
 int main(){
+ sawTests();
  impactTests();
  {
   for(int k=0;k<PLANT_COUNT;k++){
@@ -130,7 +205,9 @@ int main(){
  assert(allKinds.count==PLANT_COUNT+1);
  for(int k=0;k<PLANT_COUNT;k++)assert(add_oak_row((uintptr_t)&allKinds,{allKinds.data,allKinds.count},k)==CatalogResult::Present);
  assert(allKinds.count==PLANT_COUNT+1);
- for(int k=0;k<PLANT_COUNT;k++)remove_own_oak_row((uintptr_t)&allKinds,k);
+ assert(add_oak_row((uintptr_t)&allKinds,{allKinds.data,allKinds.count},SAW)==CatalogResult::Added);
+ assert(plantRows[ITEM_COUNT].id==seedlings[SAW].id);
+ for(int k=0;k<ITEM_COUNT;k++)remove_own_oak_row((uintptr_t)&allKinds,k);
  assert(allKinds.count==1&&!strcmp(plantRows[0].id,"stock"));
  std::vector<unsigned char> registry(0x60),items(0x70),cfg(0x100);
  auto put=[](auto& v,size_t i,auto a){memcpy(v.data()+i,&a,sizeof a);};

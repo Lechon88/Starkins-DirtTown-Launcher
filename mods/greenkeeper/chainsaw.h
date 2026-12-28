@@ -1,0 +1,297 @@
+#pragma once
+// Solo only. Native tree removal compacts the registry, so index-based
+// multiplayer mirrors cannot safely reproduce a cut as a growth update.
+namespace saw {
+using FellFn=void(*)(uintptr_t,uint64_t,const float*);
+using EraseFn=void(*)(uintptr_t,uint64_t);
+struct alignas(32) Transform{float axis[4][4];double pos[4];};
+using TransformFn=Transform*(*)(Transform*,uintptr_t,uint32_t);
+FellFn fell=nullptr;
+EraseFn erase=nullptr;
+TransformFn transform=nullptr;
+ornamental::PoseFn move=nullptr;
+void init(){
+ const auto eq=[](uintptr_t r,std::initializer_list<uint8_t> v){return bytes(r,v.begin(),v.size());};
+ if(!ornamental::motion_ok||!carrierLayout)return;
+ move=reinterpret_cast<ornamental::PoseFn>(api->game+ornamental::BODY_POSE);
+ if(!eq(0x122c4e0,{0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xec,0xa0,0,0,0})||
+    !eq(0x122c528,{0xe8,0x13,0xf5,0xff,0xff})||!eq(0x122c5ba,{0xe8,0x71,0xc6,0xfe,0xff})||
+    !eq(0x1218fe0,{0x57,0x56,0x53,0x48,0x83,0xec,0x30,0x48,0x8b,0xb1,0x60,0x09,1,0})||
+    !eq(0x122d3ac,{0xe8,0x2f,0xbc,0xfe,0xff})||!eq(0x12740fc,{0xe8,0xdf,0x4e,0xfa,0xff})||
+    !eq(0x4b4180,{0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0x42,0x28,0x48,0x8b,0x50,0x38,0x44,0x89,0x44,0x24,0x40})){
+  api->Log(ID,"GK_SAW native layout mismatch");return;
+ }
+ fell=reinterpret_cast<FellFn>(api->game+0x122c4e0);
+ erase=reinterpret_cast<EraseFn>(api->game+0x1218fe0);
+ transform=reinterpret_cast<TransformFn>(api->game+0x4b4180);
+ api->Log(ID,"GK_SAW ready - solo");
+}
+struct Target{
+ uintptr_t machine=0;
+ uint64_t index=0;
+ uint32_t body=INVALID,species=0,seed=0;
+ bool down=false;
+ double score=1e9;
+ bool valid()const{return body!=INVALID;}
+ bool same(const Target& t)const{
+  return valid()&&machine==t.machine&&index==t.index&&body==t.body&&species==t.species&&seed==t.seed&&down==t.down;
+ }
+};
+struct Cut{
+ Target lock{};
+ ULONGLONG elapsed=0,last=0;
+ bool release=false;
+ void stop(){*this={};release=true;}
+ bool advance(const Target& t,ULONGLONG now){
+  if(release)return false;
+  if(!t.valid()||(lock.valid()&&(!t.same(lock)||now<last||now-last>350))){stop();return false;}
+  if(lock.valid())elapsed+=std::min<ULONGLONG>(now-last,100);
+  lock=t;last=now;
+  if(elapsed<duration())return false;
+  stop();return true;
+ }
+ ULONGLONG duration()const{return lock.down?2400:1800;}
+};
+Cut cut{};
+ornamental::Carry tool{};
+uintptr_t world=0,systemId=0;
+ULONGLONG nextHint=0;
+bool busy(uintptr_t w){return w&&w==tool.walker;}
+bool tree_item(int k){return valid_kind(k)&&rules[k].category==TREE;}
+void reset(){tool={};cut={};nextHint=0;world=systemId=0;}
+bool aim(const double player[3],float yaw,const double base[3],const float up[3],double length,Target& t){
+ if(!valid_world_pos(base)||!valid_world_pos(player)||!std::isfinite(yaw)||!std::isfinite(length)||length<0||length>160)return false;
+ double fx=sin(yaw),fz=cos(yaw),x=base[0]-player[0],z=base[2]-player[2],y=base[1]-player[1];
+ if(t.down){
+  // Closest point on the moving trunk to the tip of the bar, not its old planting location.
+  double h=up[0]*up[0]+up[2]*up[2];
+  if(!std::isfinite(h)||h<.5||h>1.01)return false;
+  double along=std::clamp(((fx-x)*up[0]+(fz-z)*up[2])/h,0.,length);
+  x+=along*up[0];y+=along*up[1];z+=along*up[2];
+ }
+ double front=x*fx+z*fz,side=x*fz-z*fx;
+ if(!std::isfinite(y)||!std::isfinite(front)||fabs(y)>1.85||front<.06||fabs(side)>.79||x*x+z*z>1.75*1.75)return false;
+ t.score=side*side*2+(front-.95)*(front-.95)+.025*y*y;return true;
+}
+bool clear_chain(uintptr_t site,const Target& t){
+ if(t.machine)return chain_clear(site,t.body,t.index);
+ List l{};if(!read(site+0x10f70,l)||l.count>1024||l.capacity<l.count||l.capacity>4096||(l.count&&!l.data))return false;
+ for(uint64_t j=0;j<l.count;j++)for(int k=0;k<2;k++){
+  uintptr_t e=l.data+j*0x420+k*0x60;uint8_t type=255;uint32_t id=INVALID;
+  if(!read(e,type)||type>2||!read(e+0x30,id)||(type&&id==t.body))return false;
+ }
+ return true;
+}
+bool native_target(const Physics& ph,const List& trees,const std::vector<NativeSpecies>& defs,
+                   uint64_t i,const double p[3],float yaw,Target& t){
+ if(i>=trees.count||!transform)return false;
+ uintptr_t o=trees.data+i*TREE_STRIDE;
+ double base[3]{};uint8_t standing=2;float scale=0;
+ if(!read(o+0xe0,standing)||standing>1||!read(o+0x2c4,t.body)||t.body==INVALID)return false;
+ if(standing&&(!copy(o+0xc0,base,sizeof base)||fabs(base[0]-p[0])>1.76||fabs(base[2]-p[2])>1.76))return false;
+ uintptr_t b=body_for(ph,t.body);double up=0;
+ if(!b||!read_up(b,up)||!read(o,t.species)||t.species>=defs.size()||!read(o+8,t.seed)||
+    !read(o+4,scale)||!std::isfinite(scale)||scale<=0||scale>10)return false;
+ t.index=i;t.down=!standing;
+ float vertical[]={0,1,0};
+ if(standing)return aim(p,yaw,base,vertical,0,t);
+ if(std::abs(up)>.65)return false;
+ Transform tr{};
+ if(transform(&tr,ph.wrapper,t.body)!=&tr)return false;
+ return aim(p,yaw,tr.pos,tr.axis[1],defs[t.species].height*scale*.72,t);
+}
+bool mod_target(const Physics& ph,const List& list,uint64_t i,const double p[3],float yaw,Target& t){
+ if(i>=list.count||!read(list.data+i*8,t.machine))return false;
+ int k=seedling_kind(t.machine);Anchor a{};float planted=0,age=0,q[4]{};double up=0,base[3]{};
+ if(!tree_item(k)||!age_values(t.machine,planted,age)||(planted!=1&&planted!=4)||!std::isfinite(age)||
+    !root_body(t.machine,ph,a)||!ornamental::root_pos(t.machine,base)||!read_up(a.body,up)||!copy(a.body+0x20,q,sizeof q))return false;
+ t.index=i;t.body=a.id;t.species=k;t.down=std::abs(up)<=.65;
+ if(!t.down&&up<.70)return false;
+ float axis[]={2*(q[0]*q[1]-q[2]*q[3]),float(up),2*(q[1]*q[2]+q[0]*q[3])};
+ return aim(p,yaw,base,axis,1.3*ornamental_scale(k,age),t);
+}
+Target pick(const Physics& ph,const List& list,const List& trees,const std::vector<NativeSpecies>& defs,const double p[3],float yaw,const Target& lock){
+ Target best{};
+ // Only scan on the first press. While sawing, revalidate that exact body every tick.
+ if(lock.valid()){
+  Target t{};
+  bool ok=lock.machine?mod_target(ph,list,lock.index,p,yaw,t):native_target(ph,trees,defs,lock.index,p,yaw,t);
+  return ok&&lock.same(t)?t:Target{};
+ }
+ for(uint64_t i=0;i<list.count;i++){Target t{};if(mod_target(ph,list,i,p,yaw,t)&&t.score<best.score)best=t;}
+ for(uint64_t i=0;i<trees.count;i++){Target t{};if(native_target(ph,trees,defs,i,p,yaw,t)&&t.score<best.score)best=t;}
+ return best;
+}
+bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees,const Target& t,float yaw){
+ if(!t.valid()||!std::isfinite(yaw)||!api->Session||api->Session(nullptr)!=0||!clear_chain(site,t))return false;
+ alignas(16) float dir[]={std::sin(yaw),0,std::cos(yaw),0};
+ if(!t.machine){
+  List now{};uint32_t id=INVALID,seed=0,species=0;uint8_t standing=2;
+  if(!fell||!erase||!native_standing(site,now)||now.data!=trees.data||t.index>=now.count)return false;
+  auto o=now.data+t.index*TREE_STRIDE;
+  if(!read(o,species)||species!=t.species||!read(o+8,seed)||seed!=t.seed||!read(o+0x2c4,id)||id!=t.body||
+     !body_for(ph,id)||!read(o+0xe0,standing)||standing!=uint8_t(!t.down))return false;
+  if(t.down){
+   erase(site,t.index);
+   // All subsequent operations must use a fresh list; entries following the removed tree shifted.
+   List after{};return native_standing(site,after)&&after.count+1==now.count;
+  }
+  fell(site,t.index,dir);
+  List after{};
+  return native_standing(site,after)&&t.index<after.count&&read(after.data+t.index*TREE_STRIDE+0xe0,standing)&&!standing;
+ }
+ Anchor a{};uint64_t index=0;uintptr_t state=0;float placed=0,age=0;double up=0;
+ int k=seedling_kind(t.machine);
+ if(!tree_item(k)||uint32_t(k)!=t.species||!ornamental::present(list,t.machine,&index)||index!=t.index||
+    !root_body(t.machine,ph,a)||a.id!=t.body||!read_up(a.body,up)||!age_values(t.machine,placed,age,&state)||
+    (placed!=1&&placed!=4)||!move||!remove_machine)return false;
+ if(t.down){
+  if(std::abs(up)>.65)return false;
+  ornamental::forget_origin(t.machine);
+  remove_machine(site,index);
+  List after{};return ornamental::machines_at(site,after)&&!ornamental::present(after,t.machine);
+ }
+ if(up<.70)return false;
+ // Start the fall away from the cutter. Rotate the actual single dynamic body
+ // about the foot and let physics continue with angular velocity.
+ double base[3]{};if(!ornamental::root_pos(t.machine,base))return false;
+ const float half=.46f;
+ alignas(16) float q[]={dir[2]*std::sin(half),0,-dir[0]*std::sin(half),std::cos(half)};
+ alignas(16) float linear[]={.38f*dir[0],.06f,.38f*dir[2],0},spin[]={2.1f*dir[2],0,-2.1f*dir[0],0};
+ alignas(32) double pos[]={base[0]+.22*std::sin(2*half)*dir[0],base[1]+.29,base[2]+.22*std::sin(2*half)*dir[2],0};
+ pos[3]=pos[2];
+ if(!set_state(state,ornamental::DISLODGED))return false;
+ ornamental::forget_origin(t.machine);
+ move(ph.system+0xf8,&a.id,pos,q,linear,spin,true);
+ return true;
+}
+bool place_tool(const Physics& ph,const double xyz[3],float yaw,bool cutting){
+ if(!move||!valid_world_pos(xyz)||!std::isfinite(yaw))return false;
+ const float h=yaw*.5f;
+ // Roll the guide bar onto its side for the horizontal felling cut.
+ const float a=cutting&&!cut.lock.down?.785398f:0;
+ const float pitch=cutting&&cut.lock.down?.42f:0;
+ float s=sin(h),c=cos(h),x=sin(pitch),w=cos(pitch),z=sin(a),v=cos(a);
+ alignas(16) float q[]={c*x+s*z,s*w*v,c*z-s*x,c*w*v},zero[4]{};
+ alignas(32) double pos[]={xyz[0],xyz[1]+.095,xyz[2],xyz[2]};
+ move(ph.system+0xf8,&tool.body,pos,q,zero,zero,true);return true;
+}
+bool find_tool(const List& list,const Physics& ph,const double p[3],ornamental::Carry& found){
+ double best=1.85;
+ for(uint64_t j=0;j<list.count;j++){
+  uintptr_t m=0;double b[3]{};Anchor a{};
+  if(!read(list.data+j*8,m)||machine_kind(m)!=SAW||!ornamental::root_pos(m,b)||!root_body(m,ph,a))continue;
+  double d=std::hypot(b[0]-p[0],b[2]-p[2]);
+  if(d>best||std::abs(p[1]-b[1])>1.8)continue;
+  best=d;found.machine=m;found.body=a.id;
+ }
+ return found.machine!=0;
+}
+void card(const char* label,const char* hint,bool equipped){
+ if(!api->Card)return;
+ MLCard c{};char grip[32]="Alt+K",run[32]="J";
+ if(api->KeyName){api->KeyName(ID,"carry_saw",grip,sizeof grip);api->KeyName(ID,"cut_tree",run,sizeof run);}
+ c.title="GREENKEEPER | KETTENSAEGE";c.state=label;c.hint=hint;
+ c.keys=equipped?2:1;c.key[0]=grip;c.what[0]=equipped?"Ablegen":"Aufnehmen";
+ c.key[1]=run;c.what[1]="Saegen (halten)";api->Card(&c);
+}
+// Dedicated finite PCM burst. Never stop another mod's PlaySound loop.
+struct Motor{
+ HWAVEOUT out=nullptr;
+ WAVEHDR head{};
+ short pcm[22050*3]{};
+ bool attempted=false;
+ void update(bool running){
+  if(!running){
+   attempted=false;
+   if(out){
+    waveOutReset(out);
+    if(waveOutUnprepareHeader(out,&head,sizeof head)==MMSYSERR_NOERROR&&waveOutClose(out)==MMSYSERR_NOERROR)out=nullptr;
+   }
+   return;
+  }
+  if(attempted||out)return;
+  attempted=true;
+  double phase=0;uint32_t rand=437;
+  for(size_t i=0;i<sizeof(pcm)/sizeof(*pcm);i++){
+   const double t=i/22050.,ramp=std::min(t*6.,1.);
+   rand=1664525u*rand+1013904223u;
+   double noise=(rand>>16)/32768.-1;
+   phase+=6.28318530718*(88+62*ramp+5*sin(29*t)+2*sin(t*53)+noise*3)/22050.;
+   double motor=sin(phase)+.61*sin(phase*2)+.32*sin(phase*4)+.24*sin(phase*7);
+   pcm[i]=short(2150*std::min({1.,t*45,(3-t)*15})*(motor+noise*(.28+.17*sin(phase))));
+  }
+  WAVEFORMATEX fmt{WAVE_FORMAT_PCM,1,22050,44100,2,16,0};
+  if(waveOutOpen(&out,WAVE_MAPPER,&fmt,0,0,CALLBACK_NULL)!=MMSYSERR_NOERROR){out=nullptr;return;}
+  head={};head.lpData=reinterpret_cast<LPSTR>(pcm);head.dwBufferLength=sizeof pcm;
+  if(waveOutPrepareHeader(out,&head,sizeof head)==MMSYSERR_NOERROR)waveOutWrite(out,&head,sizeof head);
+ }
+} motor;
+void step(uintptr_t site,int session){
+ if(!site||session!=0||!move||!api->KeyHeld||!api->KeyPressed||!api->PlayerPos||!api->Controlled||!ground_height){reset();return;}
+ auto now=GetTickCount64();
+ bool key=api->KeyPressed(ID,"carry_saw");
+ if(!key&&!tool.machine&&site==world&&now<nextHint)return;
+ List list{};Physics ph{};double p[3]{};
+ if(!ornamental::machines_at(site,list)||!physics_at(site+0x4a40,ph)||!walker_controlled(site,list)||
+    !api->PlayerPos(site,p)||!valid_world_pos(p)){reset();return;}
+ if(site!=world||systemId!=ph.system){reset();world=site;systemId=ph.system;}
+ auto walker=api->Controlled(site);
+ float yaw=ornamental::yaw_for(walker);
+ bool pressed=api->KeyHeld(ID,"cut_tree");
+ if(!tool.machine){
+  nextHint=now+180;
+  ornamental::Carry found{};
+  if(!find_tool(list,ph,p,found))return;
+  if(!key){card("Motorsaege","Baum anvisieren und Saegetaste halten",false);return;}
+  if(ornamental::held_by(walker)!=ornamental::held.end()){test_message("Erst die Pflanze abstellen");return;}
+  tool=found;tool.walker=walker;tool.started=now;cut.stop();key=false;
+ }
+ Anchor a{};uint64_t index=0;
+ if(walker!=tool.walker||!ornamental::present(list,tool.machine,&index)||machine_kind(tool.machine)!=SAW||
+    !root_body(tool.machine,ph,a)||a.id!=tool.body||!chain_clear(site,a.id,index)){reset();return;}
+ double destination[3]{};
+ if(key){
+  cut.stop();
+  if(ornamental::ground_point(site,p,yaw,false,destination)&&ornamental::clear_drop(site,list,tool.machine,destination)&&
+     place_tool(ph,destination,yaw,false)){reset();test_message("Kettensaege abgelegt");return;}
+  test_message("Kettensaege: Platz zum Ablegen freimachen");
+ }
+ if(!ornamental::ground_point(site,p,yaw,true,destination)){cut.stop();return;}
+ char label[112]="Bereit";const char* hint="Zu Fuss dicht vor den Stamm stellen";
+ if(!pressed)cut={};
+ else if(cut.release)hint="Saegetaste loslassen";
+ else{
+  List trees{};std::vector<NativeSpecies> defs{};
+  if(!native_standing(site,trees)||!inspect_species(site,defs)){cut.stop();test_message("Baumliste nicht bereit");return;}
+  Target t=pick(ph,list,trees,defs,p,yaw,cut.lock);
+  if(!t.valid()||!clear_chain(site,t)){
+   test_message(t.valid()?"Erst Kette abhaengen":"Kein Stamm in Reichweite - neu ansetzen");cut.stop();
+  }else if(cut.advance(t,now)){
+   bool ok=perform(site,ph,list,trees,t,yaw);
+   api->Log(ID,"GK_SAW kind=%s down=%d body=%u ok=%d",t.machine?"item":"native",int(t.down),t.body,int(ok));
+   test_message(!ok?"Schnitt nicht bestaetigt":t.down?"Stamm entfernt":"Baum gefaellt - zum Entfernen erneut saegen");
+   return;
+  }else if(cut.lock.valid()){
+   int pct=int(cut.elapsed*100/cut.duration());
+   const char* type=t.machine?seedlings[t.species].name+sizeof("GREENKEEPER ")-1:defs[t.species].name.c_str();
+   if(!t.machine)for(int j=0;j<3;j++)if(defs[t.species].name==speciesNames[j])type=speciesLabels[j];
+   std::snprintf(label,sizeof label,"%.22s | %s %d %%",type,t.down?"Entfernen":"Faellen",pct);
+   hint=t.down?"Stamm wird dauerhaft entfernt":"Loslassen bricht den Schnitt ab";
+  }
+ }
+ if(cut.lock.valid()){
+  double feed=.15*std::min(1.,cut.elapsed/400.);
+  destination[0]+=sin(yaw)*feed;destination[2]+=cos(yaw)*feed;
+  destination[1]-=(cut.lock.down?.37:.12)*std::min(1.,cut.elapsed/300.);
+  destination[1]+=.004*sin(now*.21);
+ }
+ place_tool(ph,destination,yaw,cut.lock.valid());
+ card(label,hint,true);
+}
+
+void tick(uintptr_t site,int session){
+ step(site,session);
+ motor.update(cut.lock.valid());
+}
+}

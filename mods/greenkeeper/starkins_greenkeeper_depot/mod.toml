@@ -1,10 +1,20 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.3.4"
+version = "0.3.5"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 events = ["frame", "draw_item", "tick"]
 description = "Nursery stock, seven tree species, hedges, shrubs, flowers and ground cover. Automatic growth, hand carrying and pallet stock."
+
+[[setting]]
+name = "carry_saw"
+default = "Alt+K"
+help = "Kettensaege aufnehmen oder ablegen (Einzelspieler)."
+
+[[setting]]
+name = "cut_tree"
+default = "J"
+help = "Halten zum Faellen. Loslassen und erneut halten, um liegendes Holz zu entfernen."
 
 [[setting]]
 name = "plant_peer"

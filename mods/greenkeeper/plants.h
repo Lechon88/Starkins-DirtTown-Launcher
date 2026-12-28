@@ -18,8 +18,10 @@ constexpr SeedRow seedlings[]={
  {"gk_cover","GREENKEEPER BODENDECKER","greenkeeper bodendecker"},
  {"gk_pallet_fl","GREENKEEPER BLUMENPALETTE","greenkeeper blumenpalette"},
  {"gk_pallet_gc","GREENKEEPER BODENDECKERPALETTE","greenkeeper bodendeckerpalette"},
+ {"gk_saw","GREENKEEPER KETTENSAEGE","greenkeeper kettensaege motorsaege saege chainsaw"},
 };
-constexpr int PLANT_COUNT=sizeof(seedlings)/sizeof(seedlings[0]);
+constexpr int ITEM_COUNT=sizeof(seedlings)/sizeof(seedlings[0]);
+constexpr int SAW=ITEM_COUNT-1,PLANT_COUNT=SAW;
 enum PlantCategory {NATIVE,TREE,SHRUB,HEDGE,POT,PALLET};
 struct PlantRule{PlantCategory category;float depth,scale,spacing;};
 constexpr PlantRule rules[]={
