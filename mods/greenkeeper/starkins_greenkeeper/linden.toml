@@ -8,12 +8,12 @@ frames = [{ body = "frame", at = [0, 0, 0] }]
 [[body]]
 name = "frame"
 part = "frame"
-mass = 70
-center_of_mass = [0, 0.09, 0]
-inertia_box = [0.25, 0.25, 0.28]
-damping = { linear = 0.8, angular = 1.4 }
-friction = 0.95
-shape = [{ box = [0.27, 0.14, 0.27], at = [0, 0.14, 0], grains = false }, { box = [0.045, 0.45, 0.045], at = [0, 0.75, 0], grains = false }]
+mass = 92
+center_of_mass = [0, 0.22, 0]
+inertia_box = [0.29, 0.62, 0.29]
+damping = { linear = 0.62, angular = 0.76 }
+friction = 1.0
+shape = [{ box = [0.215, 0.135, 0.215], at = [0, 0.135, 0], grains = false }, { box = [0.085, 0.61, 0.085], at = [0, 0.88, 0], grains = false }, { box = [0.275, 0.215, 0.275], at = [0, 1.52, 0], grains = false }]
 
 [scripts]
 step = "ornamental_step.luau"

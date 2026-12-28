@@ -201,11 +201,11 @@ def shrub(p,k):
   if not small and j%2==0:
    for s in (-1,0,1):crown(p,add(tip,radial(a+s,.07,.042+.024*s)),.020,.024,.020,(193,57,38),5)
  crown(p,(0,.22+h,0),r*.52,h*.33,r*.53,tint(col,1.17))
-def hedge(p,k):
+def hedge(p,k,rig):
  length=2 if k=='hedge2' else 4
  for j in range(int(length/.4)):
   x=-length/2+.2+j*.4
-  rootball(p,.19,.207,x,False)
+  rootball(rig,.19,.207,x,False)
   branch(p,(x,.16,0),(x,.80,0),.025,.007,(101,65,39),6)
   for i,y in enumerate((.34,.57,.785)):
    col=tint((56,117,49),.79+i*.14+rng.uniform(-.04,.04))
@@ -308,27 +308,27 @@ def build(spec):
  else:
   visual=part("oak_visual",frame)
   if cat=='pot':
-   planter(visual,0,0,0);bloom(visual,k,0,.18,0,1.0,.41)
+   planter(part("pot",frame),0,0,0);bloom(visual,k,0,.18,0,1.0,.41)
    for j in range(5):
     ang=j*2.39996+.54;r=.224+.026*(j%2)
     if k=='cover':r=.178+.022*(j%2)
     pp=part('bloom'+str(j+1),frame)
     bloom(pp,k,r*math.cos(ang),.18,r*math.sin(ang),.76+.08*(j%3),ang)
   else:
-   if cat=='hedge':hedge(visual,k)
+   rig=visual if cat=='native' else part('slings',frame)
+   if cat=='hedge':hedge(visual,k,rig)
    else:
     if cat=='native':depth=.29
-    rootball(visual,depth,.30 if cat=='shrub' else .32)
+    rootball(rig,depth,.30 if cat=='shrub' else .32)
     if cat=='shrub':shrub(visual,k)
     elif k in ('fir','pine'):conifer(visual,k,depth)
     else:broadleaf(visual,k,depth)
-   rig=visual if cat=='native' else part('slings',frame)
    hook=tomllib.loads((OUT/(k+'.toml')).read_text('utf8'))['recovery']
    for anchor in hook:loop(rig,anchor['at'][0])
  mesh(k)
 for spec in PLANTS:build(spec)
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.3.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.4.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):
    if f.is_file() and f.suffix in {'.toml','.mesh','.luau','.dll'}:z.write(f,folder.name+'/'+f.name)

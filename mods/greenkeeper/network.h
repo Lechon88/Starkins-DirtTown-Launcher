@@ -158,7 +158,7 @@ void send_state(HostPeer& peer,const std::vector<Tree>& v){
 }
 bool good_plant(const PlantWire& w){
  if(!memchr(w.name,0,sizeof w.name)||w.kind>=PLANT_COUNT||seedling_name(w.name)!=int(w.kind)||
-    (!custom_plant(w.kind)&&!is_pallet(w.kind))||(w.placed!=0.f&&w.placed!=1.f))return false;
+    (!custom_plant(w.kind)&&!is_pallet(w.kind))||(w.placed!=0.f&&w.placed!=1.f&&w.placed!=ornamental::DISLODGED))return false;
  double p[3]{w.x,w.y,w.z};
  return valid_world_pos(p)&&(is_pallet(w.kind)?w.placed==0.f&&ornamental::used_count(w.age)>=0:
     std::isfinite(w.age)&&w.age>=0&&w.age<=1200.f);
@@ -175,7 +175,7 @@ std::vector<PlantWire> plant_snapshot(uintptr_t site){
   if(!read(list.data+8*i,m))continue;
   int k=seedling_kind(m);if(!custom_plant(k)&&!is_pallet(k))continue;
   if(!api->MachineName(m,w.name,sizeof w.name)||!ornamental::root_pos(m,p)||!age_values(m,state,age))continue;
-  w.kind=k;w.x=float(p[0]);w.y=float(p[1]);w.z=float(p[2]);w.placed=custom_plant(k)&&state==1.f?1.f:0.f;w.age=age;
+  w.kind=k;w.x=float(p[0]);w.y=float(p[1]);w.z=float(p[2]);w.placed=custom_plant(k)&&(state==1.f||state==ornamental::DISLODGED)?state:0.f;w.age=age;
   if(good_plant(w))v.push_back(w);
  }
  return v;

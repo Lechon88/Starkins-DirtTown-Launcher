@@ -17,7 +17,10 @@ local function settleRoot(active,dt)
 end
 local slings=machine.part("slings")
 function render(dt)
- local active=planted:get()==1
- settleRoot(active,dt)
- slings:slide(active and hidden or rest)
+ local state=planted:get()
+ -- The crown keeps its mature scale when the root ball comes free.
+ settleRoot(state==1 or state==4,dt)
+ if state==1 and settle>=1 then slings:slide(hidden)
+ elseif state==1 then slings:slide(vector.create(0,-0.28*settle,0))
+ else slings:slide(rest) end
 end

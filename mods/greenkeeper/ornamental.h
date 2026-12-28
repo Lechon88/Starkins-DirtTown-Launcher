@@ -36,8 +36,46 @@ bool present(const List& l,uintptr_t m,uint64_t* index=nullptr){
 bool root_pos(uintptr_t m,double p[3]){
  uintptr_t rec=0;return read(m+0x1d80,rec)&&rec&&copy(rec+0x60,p,3*sizeof(double))&&valid_world_pos(p);
 }
-float yaw_for(uintptr_t walker){float y=0;return read(walker+0x1190,y)&&std::isfinite(y)&&std::abs(y)<10000?y:0.f;}
+// A detached plant is still the same portable item. Its age is frozen
+// and travels with it. Only a verified placement may resume growth.
+constexpr float DISLODGED=4.f;
+float retained_age(float age){return std::isfinite(age)?std::clamp(age,0.f,1200.f):0.f;}
+struct RootOrigin{uintptr_t machine;uint32_t id;int kind;double x,y,z;};
+std::vector<RootOrigin> origins;
+void forget_origin(uintptr_t m){
+ origins.erase(std::remove_if(origins.begin(),origins.end(),[m](const RootOrigin& r){return r.machine==m;}),origins.end());
+}
+bool displaced(const RootOrigin& r,const double pos[3],double up){
+ if(!custom_plant(r.kind)||!valid_world_pos(pos)||!std::isfinite(up)||std::abs(up)>1.0001)return false;
+ const double limit=is_pot(r.kind)?.21:.36;
+ const double dx=pos[0]-r.x,dz=pos[2]-r.z;
+ return up<.72||dx*dx+dz*dz>limit*limit||std::abs(pos[1]-r.y)>.36;
+}
 bool can_move(uintptr_t site,uintptr_t m,int session){return session==0||(session==1&&api->Simulator&&api->Simulator(site,m)==0);}
+void check_roots(uintptr_t site,const Physics& ph,const List& list,int session){
+ // Called at 10 Hz by solo/host only. The game resolves collisions, so a
+ // nearby vehicle that does not physically touch the plant has no effect.
+ std::vector<RootOrigin> next;next.reserve(origins.size());
+ for(uint64_t j=0;j<list.count;j++){
+  uintptr_t m=0,stateAddr=0;float state=0,age=0;
+  if(!read(list.data+j*8,m))continue;
+  const int k=seedling_kind(m);
+  if(!custom_plant(k)||!age_values(m,state,age,&stateAddr)||state!=1.f)continue;
+  auto it=std::find_if(origins.begin(),origins.end(),[&](const RootOrigin& r){return r.machine==m&&r.kind==k;});
+  Anchor a{};double pos[3]{},up=0;
+  if(!root_body(m,ph,a)||!root_pos(m,pos)||!read_up(a.body,up)){
+   if(it!=origins.end())next.push_back(*it);
+   continue;
+  }
+  RootOrigin root=it!=origins.end()&&it->id==a.id?*it:RootOrigin{m,a.id,k,pos[0],pos[1],pos[2]};
+  if(displaced(root,pos,up)&&can_move(site,m,session)&&set_state(stateAddr,DISLODGED)){
+   api->Log(ID,"GK_UPROOTED kind=%d body=%u age=%.1f",k,a.id,age);continue;
+  }
+  next.push_back(root);
+ }
+ origins.swap(next);
+}
+float yaw_for(uintptr_t walker){float y=0;return read(walker+0x1190,y)&&std::isfinite(y)&&std::abs(y)<10000?y:0.f;}
 bool pose(uintptr_t site,const Physics& ph,const List& list,uintptr_t m,const double pos[3],float yaw,int session){
  if(!motion_ok||!valid_world_pos(pos)||!std::isfinite(yaw)||!present(list,m)||!is_pot(seedling_kind(m))||!can_move(site,m,session))return false;
  Anchor a{};uintptr_t cfg=0,defs=0;uint64_t n=0;float placed=0,age=0;
@@ -100,11 +138,12 @@ bool put_down(uintptr_t site,const Physics& ph,const List& list,Carry& c,const d
  if(!pose(site,ph,list,c.machine,target,yaw,session))return false;
  alignas(32) double xyz[4]={target[0],target[1],target[2],target[2]};
  int kind=seedling_kind(c.machine);
+ float before=0,savedAge=0;if(!age_values(c.machine,before,savedAge)||before==1.f)return false;
  reinterpret_cast<PlaceFn>(api->game+PLACE)(site,index,xyz,yaw,nullptr);
  List after{};uintptr_t placed=0;char name[128]{};float state=0,age=0;uintptr_t st=0,ag=0;
  if(!machines_at(site,after)||index>=after.count||!read(after.data+index*8,placed)||seedling_kind(placed)!=kind||
     !api->MachineName(placed,name,sizeof name)||strcmp(name,c.name)||!age_values(placed,state,age,&st,&ag))return false;
- if(!set_state(st,0.f)||!set_state(ag,0.f))return false;
+ if(!set_state(ag,retained_age(savedAge))||!set_state(st,before==DISLODGED?DISLODGED:0.f))return false;
  api->Log(ID,"GK_POT_DROP name=%s at %.2f %.2f %.2f",name,target[0],target[1],target[2]);
  return true;
 }
@@ -117,6 +156,11 @@ uint32_t begin_carry(uintptr_t site,const Physics& ph,const List& machines,uintp
  Carry carry{};carry.machine=m;carry.walker=walker;carry.body=a.id;carry.started=GetTickCount64();
  uint64_t index=0;if(!present(machines,m,&index)||!chain_clear(site,a.id,index))return CHAIN_ATTACHED;
  if(!api->MachineName(m,carry.name,sizeof carry.name)||!pose(site,ph,machines,m,target,yaw_for(walker),session))return PLANT_ERROR;
+ // Compact an uprooted flower bed for hand transport, preserving its age.
+ if(state==DISLODGED){
+  uintptr_t st=0;float current=0,t=0;
+  if(age_values(m,current,t,&st)&&current==DISLODGED)set_state(st,0.f);
+ }
  held.push_back(carry);return POT_TAKEN;
 }
 uint32_t carry_action(uintptr_t site,const Physics& ph,const List& machines,uintptr_t walker,const double player[3],int session,const char* wanted=nullptr){

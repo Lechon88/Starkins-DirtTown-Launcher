@@ -12,7 +12,53 @@ static void mock_animation(uintptr_t walker,uintptr_t,float){
  assert(read(walker+0x195c,state)&&read(walker+0x15bd,arms));
  if(state.phase==2&&arms==1){assert(state.time>=.2f&&state.time<=.7f);pose_checked=true;}
 }
+static int sampleKind=3;
+static int sampleName(uintptr_t,char* out,int n){std::snprintf(out,n,"%s",seedlings[sampleKind].id);return 1;}
+static void quiet(const char*,const char*,...){}
+static int exerciseSimulator=0;
+static int simulated(uintptr_t,uintptr_t){return exerciseSimulator;}
+static void impactTests(){
+ using namespace ornamental;
+ MLApi fake{};fake.game=(uint8_t*)0x110000;fake.MachineName=sampleName;fake.Log=quiet;fake.Simulator=simulated;
+ api=&fake;
+ std::vector<uint8_t> machine(0x1f00),config(0xe00),record(0x90),body(0x100),defs(120);
+ auto store=[](auto& data,size_t off,const auto& v){memcpy(data.data()+off,&v,sizeof v);};
+ uintptr_t m=(uintptr_t)machine.data(),b=(uintptr_t)body.data();
+ List machines{(uintptr_t)&m,1,1};Physics ph{};ph.rows=(uintptr_t)&b;ph.count=1;
+ float values[]={1.f,540.f,0.f};
+ store(machine,0,(uintptr_t)fake.game+0x1f3f870);store(machine,0x1d70,(uintptr_t)config.data());
+ store(machine,0x1d80,(uintptr_t)record.data());store(machine,0x1d88,uint64_t(1));
+ store(machine,0x1e50,List{(uintptr_t)values,3,3});store(config,0xdb8,List{(uintptr_t)defs.data(),3,3});
+ store(config,0xdd8,uint64_t(3));
+ const char* labels[]={"gk_planted","gk_age","gk_water"};
+ for(int i=0;i<3;i++){store(defs,40*i,(uintptr_t)labels[i]);store(defs,40*i+8,uint64_t(strlen(labels[i])));store(defs,40*i+32,i);}
+ for(int k=0;k<PLANT_COUNT;k++){
+  assert(!fixed_root(false,k)&&fixed_root(true,k)==(k==0));
+  if(!custom_plant(k))continue;
+  sampleKind=k;values[0]=1;values[1]=540;
+  store(body,0x20,0.f);store(body,0x2c,1.f);store(record,0x60,10.);
+  check_roots(42,ph,machines,0);assert(origins.size()==1&&values[0]==1);
+  store(record,0x60,10.05);check_roots(42,ph,machines,0);assert(values[0]==1);
+  store(record,0x60,10.5);check_roots(42,ph,machines,0);assert(values[0]==4&&origins.empty());
+  ornamental::growAt=0;grow(42,machines,2000,0);assert(values[1]==540);
+  values[0]=1;check_roots(42,ph,machines,0);grow(42,machines,3500,0);assert(values[1]==541);
+  store(body,0x20,.7071068f);store(body,0x2c,.7071068f);exerciseSimulator=1;
+  check_roots(42,ph,machines,1);assert(values[0]==1);
+  exerciseSimulator=0;check_roots(42,ph,machines,1);assert(values[0]==4);
+  gknet::PlantWire w{};sampleName(m,w.name,sizeof w.name);w.kind=k;w.placed=4;w.age=541;
+  assert(gknet::good_plant(w));w.placed=3;assert(!gknet::good_plant(w));
+  w.placed=4;w.age=1201;assert(!gknet::good_plant(w));
+  check_roots(42,ph,machines,0);assert(origins.empty());
+ }
+ gknet::PlantWire invalid{};invalid.kind=16;strcpy(invalid.name,"gk_pallet_fl");invalid.placed=4;assert(!gknet::good_plant(invalid));
+ OakVisual pot{};pot.pot=true;uint8_t item[128]{};double pos[3]{8,0,0};memcpy(item+0x40,pos,sizeof pos);
+ assert(hide_displaced_part(item,pot));memcpy(pos,item+0x40,sizeof pos);assert(pos[0]==0&&pos[1]==-8);
+ memset(item,0,sizeof item);assert(!hide_displaced_part(item,pot));
+ api=nullptr;ornamental::growAt=0;
+ std::cout<<"PASS 13 dynamic plant types: small motion, dislodging, pause/resume, 90 degree tilt, simulator ownership, network state and hidden shoots\n";
+}
 int main(){
+ impactTests();
  {
   for(int k=0;k<PLANT_COUNT;k++){
    assert(ornamental_scale(k,-1)==1.f&&ornamental_scale(k,NAN)==1.f);

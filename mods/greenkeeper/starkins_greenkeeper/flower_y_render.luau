@@ -15,13 +15,18 @@ local function settleRoot(active,dt)
  local f=settle*settle*(3-2*settle)
  plant:slide(active and vector.create(0,-0.19*f,0) or rest)
 end
+local pot=machine.part("pot")
 local age=machine.value("gk_age")
 local shoots={machine.part("bloom1"),machine.part("bloom2"),machine.part("bloom3"),machine.part("bloom4"),machine.part("bloom5")}
 local starts={180,300,480,660,840}
 local rooted=vector.create(0,-0.19,0)
 function render(dt)
- local active=planted:get()==1
+ local state=planted:get()
+ local active=state==1 or state==4
  settleRoot(active,dt)
+ if state==1 and settle>=1 then pot:slide(hidden)
+ elseif state==1 then pot:slide(vector.create(0,-0.19*settle,0))
+ else pot:slide(rest) end
  local t=age:get()
  if t~=t or t<0 then t=0 end
  for i=1,5 do

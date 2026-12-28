@@ -1,5 +1,5 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.3.3"
+version = "0.3.4"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]

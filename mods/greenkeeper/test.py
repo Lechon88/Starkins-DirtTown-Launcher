@@ -36,18 +36,18 @@ for name,label,category,depth,scale,spacing in PLANTS[3:]:
  b=(d/(name+'.mesh')).read_bytes()
  magic,version,n,g,v,i=struct.unpack_from('<4s5I',b)
  assert (magic,version)==(b'DIGM',2)
- assert n==(7 if category in ('pallet','pot') else 3)
+ assert n==(8 if category=='pot' else 7 if category=='pallet' else 3)
  assert len(b)==24+n*64+g*20+v*28+i*4
  parts=[struct.unpack_from('<32si7f',b,24+64*j) for j in range(n)]
  names=[p[0].rstrip(b'\0').decode() for p in parts]
- assert names==(['frame']+['slot'+str(x) for x in range(6)] if category=='pallet' else ['frame','oak_visual']+(['bloom'+str(x) for x in range(1,6)] if category=='pot' else ['slings']))
+ assert names==(['frame']+['slot'+str(x) for x in range(6)] if category=='pallet' else ['frame','oak_visual']+(['pot']+['bloom'+str(x) for x in range(1,6)] if category=='pot' else ['slings']))
  off=24+n*64
  index=struct.unpack_from(f'<{i}I',b,off+g*20+v*28)
  for j in range(g):
   pid,mat,start,count,base=struct.unpack_from('<5I',b,off+20*j)
   assert pid<n and count%3==0 and base+max(index[start:start+count])<v
  assert 1<=scale<=4 and spacing>=0
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.3.zip') as z:
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.4.zip') as z:
  assert z.testzip() is None
  assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.
@@ -168,3 +168,31 @@ values.gk_age=0/0;render(.05)
 print('PASS: 18 meshes, normals, gradients, growing/settled plants, HUD and reload')
 print('Geometry totals:',total_tri,'triangles,',total_bytes,'bytes')
 assert total_bytes<5412360 and total_tri<60000
+
+for name,label,category,depth,scale,spacing in PLANTS[3:16]:
+ cfg=tomllib.loads((d/(name+'.toml')).read_text())
+ assert len(cfg['body'])==1
+ b=cfg['body'][0]
+ shapes=b['shape']
+ assert len(shapes)>=2 and all(not x['grains'] for x in shapes)
+ assert min(x['at'][1]-x['box'][1] for x in shapes)==0
+ assert max(x['at'][1]+x['box'][1] for x in shapes)>2*b['center_of_mass'][1]
+ if category!='pot':
+  assert len(cfg['recovery'])==2 and all(x['at'][1]>b['center_of_mass'][1] for x in cfg['recovery'])
+ checks='''
+values.gk_planted=1;values.gk_age=960;run(1)
+assert((parts.slings or parts.pot)==-8)
+values.gk_planted=4;up.y=.13;run(5);assert(get("planted")==4 and get("age")==960)
+assert((parts.slings or parts.pot)==0 and parts.oak_visual<0)
+if parts.bloom1 then assert(parts.bloom5==-.19) end
+press("plant");assert(get("planted")==4)
+up.y=1;press("plant");assert(get("planted")==2 and get("age")==960)
+values.gk_planted=1;run(10);assert((parts.slings or parts.pot)==-8 and get("age")==960)
+'''
+ src=mock+'\n'+(d/cfg['scripts']['step']).read_text()+'\n'+(d/cfg['scripts']['render']).read_text()+'\n'+checks
+ L=lua.luaL_newstate();lua.luaL_openlibs(L)
+ try:
+  status=lua.luaL_loadstring(L,src.encode()) or lua.lua_pcall(L,0,0,0)
+  if status:raise RuntimeError(name+': '+lua.lua_tolstring(L,-1,None).decode())
+ finally:lua.lua_close(L)
+print('PASS: all 13 plant collision profiles, sling stability, fall, recover, replant, retained age')
