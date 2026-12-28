@@ -1,11 +1,12 @@
 #pragma once
 namespace ornamental {
-constexpr uintptr_t SPAWN=0xD52C60,BODY_POSE=0x1703450;
+constexpr uintptr_t SPAWN=0xD52C60,BODY_POSE=0x1703450,PLACE=0xFA56B0;
 constexpr size_t MAX_CARRY=32,MAX_PLANTS=128;
+using PlaceFn=void(*)(uintptr_t,uint64_t,const double*,float,void*);
 using SpawnFn=int(*)(uintptr_t,const void*,void*,uint32_t);
 using PoseFn=void(*)(uintptr_t,const uint32_t*,const double*,const float*,const float*,const float*,bool);
 struct NStr{const char* p;uint64_t n;char buf[16];};
-struct Carry{uintptr_t walker=0,machine=0;uint32_t body=INVALID;char name[128]{};};
+struct Carry{uintptr_t walker=0,machine=0;uint32_t body=INVALID;char name[128]{};ULONGLONG started=0;};
 std::vector<Carry> held;
 uintptr_t carrySite=0,carrySystem=0;
 ULONGLONG growAt=0;
@@ -13,7 +14,8 @@ bool motion_ok=false;
 bool check_layout(){
  const unsigned char spawn[]={0x53,0x48,0x83,0xec,0x40,0x49,0x89,0xca,0x49,0x89,0xd3,0x4c,0x89,0xc3};
  const unsigned char pose[]={0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xec,0xa8,0x00,0x00,0x00};
- return bytes(SPAWN,spawn,sizeof spawn)&&bytes(BODY_POSE,pose,sizeof pose);
+ const unsigned char place[]={0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xec,0x68,0x02,0,0};
+ return bytes(SPAWN,spawn,sizeof spawn)&&bytes(BODY_POSE,pose,sizeof pose)&&bytes(PLACE,place,sizeof place);
 }
 int pallet_pot(int kind,int used){
  constexpr int mixed[]={11,12,13,14,11,12};
@@ -50,11 +52,12 @@ bool pose(uintptr_t site,const Physics& ph,const List& list,uintptr_t m,const do
  return true;
 }
 bool ground_point(uintptr_t site,const double player[3],float yaw,bool lifted,double out[3]){
- out[0]=player[0]+std::sin(yaw)*.80;out[2]=player[2]+std::cos(yaw)*.80;
+ const double reach=lifted?.63:.90;
+ out[0]=player[0]+std::sin(yaw)*reach;out[2]=player[2]+std::cos(yaw)*reach;
  if(!inside_terrain(site,out[0],out[2],.30))return false;
  float y=ground_height(site,float(out[0]),float(out[2]));
  if(!std::isfinite(y)||std::abs(y)>100000)return false;
- out[1]=lifted?std::max(double(y)+.87,player[1]+.08):double(y)+.025;
+ out[1]=lifted?std::max(double(y)+.73,player[1]-.12):double(y)+.025;
  return valid_world_pos(out);
 }
 bool still_carried(const Physics& ph,const List& machines,const Carry& c){
@@ -62,12 +65,29 @@ bool still_carried(const Physics& ph,const List& machines,const Carry& c){
  return present(machines,c.walker)&&present(machines,c.machine)&&is_pot(seedling_kind(c.machine))&&
  api->MachineName(c.machine,name,sizeof name)&&!strcmp(name,c.name)&&root_body(c.machine,ph,a)&&a.id==c.body;
 }
+bool put_down(uintptr_t site,const Physics& ph,const List& list,Carry& c,const double target[3],float yaw,int session){
+ uint64_t index=0;
+ if(!still_carried(ph,list,c)||!can_move(site,c.machine,session)||!present(list,c.machine,&index)||!valid_world_pos(target)||!chain_clear(site,c.body,index))return false;
+ // First settle the existing rigid body, then use the game's actual item placement.
+ if(!pose(site,ph,list,c.machine,target,yaw,session))return false;
+ alignas(32) double xyz[4]={target[0],target[1],target[2],target[2]};
+ int kind=seedling_kind(c.machine);
+ reinterpret_cast<PlaceFn>(api->game+PLACE)(site,index,xyz,yaw,nullptr);
+ List after{};uintptr_t placed=0;char name[128]{};float state=0,age=0;uintptr_t st=0,ag=0;
+ if(!machines_at(site,after)||index>=after.count||!read(after.data+index*8,placed)||seedling_kind(placed)!=kind||
+    !api->MachineName(placed,name,sizeof name)||strcmp(name,c.name)||!age_values(placed,state,age,&st,&ag))return false;
+ if(!set_state(st,0.f)||!set_state(ag,0.f))return false;
+ api->Log(ID,"GK_POT_DROP name=%s at %.2f %.2f %.2f",name,target[0],target[1],target[2]);
+ return true;
+}
 uint32_t begin_carry(uintptr_t site,const Physics& ph,const List& machines,uintptr_t m,uintptr_t walker,const double player[3],int session){
+ if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;}
  if(held_by(walker)!=held.end()||held.size()>=MAX_CARRY)return ONE_POT;
  if(is_held(m)||!can_move(site,m,session))return NO_AUTHORITY;
  float state=0,age=0;Anchor a{};double target[3]{};
  if(!age_values(m,state,age)||state==1.f||!root_body(m,ph,a)||!ground_point(site,player,yaw_for(walker),true,target))return NO_TARGET;
- Carry carry{};carry.machine=m;carry.walker=walker;carry.body=a.id;
+ Carry carry{};carry.machine=m;carry.walker=walker;carry.body=a.id;carry.started=GetTickCount64();
+ uint64_t index=0;if(!present(machines,m,&index)||!chain_clear(site,a.id,index))return CHAIN_ATTACHED;
  if(!api->MachineName(m,carry.name,sizeof carry.name)||!pose(site,ph,machines,m,target,yaw_for(walker),session))return PLANT_ERROR;
  held.push_back(carry);return POT_TAKEN;
 }
@@ -76,7 +96,7 @@ uint32_t carry_action(uintptr_t site,const Physics& ph,const List& machines,uint
  if(h!=held.end()){
   double target[3]{};
   if(!still_carried(ph,machines,*h)){held.erase(h);return NO_TARGET;}
-  if(!ground_point(site,player,yaw_for(walker),false,target)||!pose(site,ph,machines,h->machine,target,yaw_for(walker),session))return BAD_GROUND;
+  if(!ground_point(site,player,yaw_for(walker),false,target)||!put_down(site,ph,machines,*h,target,yaw_for(walker),session))return BAD_GROUND;
   held.erase(h);return POT_DROPPED;
  }
  PlantTarget t{};if(!find_target(site,machines,player,t,wanted,true))return NO_TARGET;
@@ -155,18 +175,22 @@ void carry_tick(uintptr_t site){
  if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;}
  for(auto i=held.begin();i!=held.end();){
   double playerPos[3]{},target[3]{};
-  if(!still_carried(ph,machines,*i)||!can_move(site,i->machine,session)||!root_pos(i->walker,playerPos)){
+  if(!still_carried(ph,machines,*i)||!can_move(site,i->machine,session)){
    i=held.erase(i);continue;
   }
-  if(api->Controlled(site)==i->walker)api->PlayerPos(site,playerPos);
-  if(!ground_point(site,playerPos,yaw_for(i->walker),true,target)||!pose(site,ph,machines,i->machine,target,yaw_for(i->walker),session)){i=held.erase(i);continue;}
+  // A transient terrain/position read must not cancel the user's held item.
+  if(walker_position(site,ph,machines,i->walker,playerPos)&&ground_point(site,playerPos,yaw_for(i->walker),true,target))
+   pose(site,ph,machines,i->machine,target,yaw_for(i->walker),session);
   ++i;
  }
  bool key=api->KeyPressed&&api->KeyPressed(ID,"carry_pot");
  double p[3]{};PlantTarget nearby{};
  if(!walker_controlled(site,machines)||!api->PlayerPos(site,p))return;
  uintptr_t walker=api->Controlled(site);
- if(key&&(held_by(walker)!=held.end()||find_target(site,machines,p,nearby,nullptr,true)))test_message(plant_feedback(carry_action(site,ph,machines,walker,p,session)));
+ if(key&&(held_by(walker)!=held.end()||find_target(site,machines,p,nearby,nullptr,true))){
+  test_message(plant_feedback(carry_action(site,ph,machines,walker,p,session)));
+  if(!machines_at(site,machines))return;
+ }
  nearby={};
  if(api->Card&&(held_by(walker)!=held.end()||find_target(site,machines,p,nearby,nullptr,true))){
   bool holding=held_by(walker)!=held.end();MLCard card{};card.title="GREENKEEPER";
@@ -174,5 +198,59 @@ void carry_tick(uintptr_t site){
   card.hint=holding?"Abstellen, dann F":"F Einpflanzen";api->Card(&card);
  }
 }
+// Native stone-holding arm pose: invoke the existing game skeleton routine at
+// its validated callsite. The lift state is scoped to the animation call only;
+// no real stone, item, inventory or native gameplay state is created.
+using AnimateFn=void(*)(uintptr_t,uintptr_t,float);
+AnimateFn original_animation=nullptr;
+constexpr uintptr_t ANIMATE_CALL=0xdd03a6,ANIMATE=0x640c00;
+struct AnimTarget{uintptr_t walker=0,vt=0;ULONGLONG started=0;};
+SRWLOCK anim_lock=SRWLOCK_INIT;
+std::vector<AnimTarget> animation_targets;
+struct LiftState{int32_t phase;float time;};
+bool lift_time(float start,float duration,ULONGLONG elapsed,float& t){
+ if(!std::isfinite(start)||!std::isfinite(duration)||start<0||start>10||duration<=0||duration>10)return false;
+ t=start+duration*std::clamp(float(elapsed)/300.f,0.f,1.f);return true;
+}
+void publish_animation(uintptr_t guestWalker){
+ if(!original_animation)return;
+ std::vector<AnimTarget> next;
+ for(const auto& c:held){uintptr_t vt=0;if(read(c.walker,vt)&&vt)next.push_back({c.walker,vt,c.started});}
+ if(guestWalker){
+  uintptr_t vt=0;if(read(guestWalker,vt)&&vt){
+   ULONGLONG start=GetTickCount64();
+   AcquireSRWLockShared(&anim_lock);
+   for(const auto& old:animation_targets)if(old.walker==guestWalker&&old.vt==vt){start=old.started;break;}
+   ReleaseSRWLockShared(&anim_lock);
+   next.push_back({guestWalker,vt,start});
+  }
+ }
+ AcquireSRWLockExclusive(&anim_lock);animation_targets.swap(next);ReleaseSRWLockExclusive(&anim_lock);
+}
+void on_animation(uintptr_t walker,uintptr_t renderer,float dt){
+ AnimTarget target{};
+ AcquireSRWLockShared(&anim_lock);
+ for(const auto& a:animation_targets)if(a.walker==walker){target=a;break;}
+ ReleaseSRWLockShared(&anim_lock);
+ uintptr_t vt=0,cfg=0;LiftState prior{};uint8_t arms=0;float start=0,duration=0,t=0;
+ if(!target.walker||!read(walker,vt)||vt!=target.vt||!read(walker+0x195c,prior)||prior.phase!=0||
+    !read(walker+0x15bd,arms)||arms!=0||!read(walker+0x17c0,cfg)||!cfg||
+    !read(cfg+0x1e0,start)||!read(cfg+0x1e8,duration)||!lift_time(start,duration,GetTickCount64()-target.started,t)){
+  original_animation(walker,renderer,dt);return;
+ }
+ LiftState temporary{2,t};uint8_t on=1;
+ bool applied=copyout(walker+0x195c,&temporary,sizeof temporary);
+ bool flag=applied&&copyout(walker+0x15bd,&on,1);
+ if(!flag){copyout(walker+0x195c,&prior,sizeof prior);copyout(walker+0x15bd,&arms,1);}
+ original_animation(walker,renderer,dt);
+ if(flag){copyout(walker+0x195c,&prior,sizeof prior);copyout(walker+0x15bd,&arms,1);}
+}
+void init_animation(){
+ const unsigned char code[]={0x41,0x57,0xb8,0xd8,0x25,0,0,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53};
+ const unsigned char call[]={0xe8,0x55,0x08,0x87,0xff};
+ if(motion_ok&&api->HookCall&&bytes(ANIMATE,code,sizeof code)&&bytes(ANIMATE_CALL,call,sizeof call))
+  api->HookCall(ID,ANIMATE_CALL,ANIMATE,reinterpret_cast<void*>(&on_animation),reinterpret_cast<void**>(&original_animation));
+ api->Log(ID,"GK_CARRY_ANIMATION ready=%d",original_animation?1:0);
 }
 
+}

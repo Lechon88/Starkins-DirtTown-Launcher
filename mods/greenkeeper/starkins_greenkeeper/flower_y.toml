@@ -9,11 +9,11 @@ frames = [{ body = "frame", at = [0, 0, 0] }]
 name = "frame"
 part = "frame"
 mass = 6
-center_of_mass = [0, 0.09, 0]
-inertia_box = [0.10, 0.25, 0.28]
+center_of_mass = [0, 0.10, 0]
+inertia_box = [0.15, 0.25, 0.15]
 damping = { linear = 0.8, angular = 1.4 }
 friction = 0.95
-shape = [{ box = [0.095, 0.065, 0.095], at = [0, 0.065, 0], grains = false }]
+shape = [{ box = [0.145, 0.09, 0.145], at = [0, 0.09, 0], grains = false }]
 
 [scripts]
 step = "ornamental_step.luau"
@@ -35,8 +35,7 @@ label = "Einpflanzen"
 [[panel]]
 name = "tree"
 body = "frame"
-at = [0, 0.25, 0]
+at = [0, 0.34, 0]
 reach = 1.35
 reach_up = 1.6
 controls = ["plant"]
-

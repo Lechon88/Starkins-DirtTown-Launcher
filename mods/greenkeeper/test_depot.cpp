@@ -6,7 +6,39 @@ static int adds=0,removes=0,rebuilds=0;
 static void mock_rebuild(uintptr_t,uintptr_t){++rebuilds;}
 static uintptr_t mock_add(uintptr_t,uint32_t id){++adds;return 0x1000+id;}
 static void mock_remove(uintptr_t,uintptr_t){++removes;}
+static bool pose_checked=false;
+static void mock_animation(uintptr_t walker,uintptr_t,float){
+ ornamental::LiftState state{};uint8_t arms=0;
+ assert(read(walker+0x195c,state)&&read(walker+0x15bd,arms));
+ if(state.phase==2&&arms==1){assert(state.time>=.2f&&state.time<=.7f);pose_checked=true;}
+}
 int main(){
+ {
+  using namespace ornamental;
+  std::vector<uint8_t> walker(0x2000),config(0x300);
+  uintptr_t w=(uintptr_t)walker.data(),vt=0x10000,cfg=(uintptr_t)config.data();
+  auto write=[&](uintptr_t base,size_t off,const auto& val){assert(copyout(base+off,&val,sizeof val));};
+  write(w,0,vt);write(w,0x17c0,cfg);write(cfg,0x1e0,.2f);write(cfg,0x1e8,.5f);
+  original_animation=mock_animation;
+  animation_targets={{w,vt,GetTickCount64()-400}};
+  on_animation(w,0,0.016f);assert(pose_checked);
+  LiftState restored{};uint8_t arms=1;
+  assert(read(w+0x195c,restored)&&restored.phase==0&&restored.time==0&&read(w+0x15bd,arms)&&arms==0);
+  // Real stone animation / non-idle gameplay takes priority.
+  write(w,0x195c,LiftState{1,.1f});pose_checked=false;on_animation(w,0,.016f);
+  assert(!pose_checked&&read(w+0x195c,restored)&&restored.phase==1&&restored.time==.1f);
+  float t=0;assert(lift_time(.2f,.5f,150,t)&&std::abs(t-.45f)<.00001f);
+  assert(lift_time(.2f,.5f,400,t)&&std::abs(t-.7f)<.00001f&&!lift_time(.2f,0,400,t));
+  animation_targets.clear();original_animation=nullptr;
+  // Native walker has no machine root list. Resolve directly via its body ID.
+  std::vector<uint8_t> body(0x100);std::array<uintptr_t,1> rows{(uintptr_t)body.data()};
+  double xyz[3]{12,3,44}, actual[3]{};
+  assert(copyout(rows[0],xyz,sizeof xyz));write(rows[0],0x80,uint32_t(0));write(w,0x12f4,uint32_t(0));
+  Physics ph{};ph.rows=(uintptr_t)rows.data();ph.count=1;
+  assert(walker_body_position(ph,w,actual)&&actual[0]==12&&actual[1]==3&&actual[2]==44);
+  write(w,0x12f4,uint32_t(INVALID));assert(!walker_body_position(ph,w,actual));
+  std::cout<<"PASS native walker body lookup, bounded stone carry pose and state restoration\n";
+ }
  std::array<CatalogRow,5> rows{};
  rows[0]={"pipe","Creek pipe","creek pipe",3,1,{}};
  rows[1]={"stock_trailer","Stock trailer","stock trailer",2,1,{}};
@@ -170,4 +202,3 @@ int main(){
  std::cout<<"PASS fixed constraint identity, duplicate guard, upright check and cleanup\n";
  std::cout<<"PASS depot row: stock entries unchanged, duplicate and full-list guards, exact loaded oak identity\n";
 }
-

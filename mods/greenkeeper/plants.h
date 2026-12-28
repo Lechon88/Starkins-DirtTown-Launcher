@@ -34,11 +34,11 @@ constexpr PlantRule rules[]={
  {SHRUB,0.220f,2.200f,0.900f},
  {HEDGE,0.190f,1.700f,0.760f},
  {HEDGE,0.190f,1.700f,1.000f},
- {POT,0.130f,1.600f,0.240f},
- {POT,0.130f,1.600f,0.240f},
- {POT,0.130f,1.600f,0.240f},
- {POT,0.130f,1.600f,0.240f},
- {POT,0.130f,2.100f,0.280f},
+ {POT,0.190f,1.750f,0.450f},
+ {POT,0.190f,1.750f,0.450f},
+ {POT,0.190f,1.750f,0.450f},
+ {POT,0.190f,1.750f,0.450f},
+ {POT,0.190f,1.850f,0.450f},
  {PALLET,0.000f,1.000f,0.000f},
  {PALLET,0.000f,1.000f,0.000f},
 };
@@ -48,4 +48,3 @@ constexpr bool is_pot(int k){return valid_kind(k)&&rules[k].category==POT;}
 constexpr bool is_pallet(int k){return valid_kind(k)&&rules[k].category==PALLET;}
 constexpr bool depot_item(int k){return valid_kind(k);}
 constexpr int POT_FIRST=11,PALLET_FIRST=16,PALLET_CAPACITY=6;
-

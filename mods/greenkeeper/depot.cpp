@@ -617,16 +617,28 @@ bool find_target(uintptr_t site,const List& list,const double player[3],PlantTar
 }
 // Validate a remote request against an actual remote walker in the host's world;
 // never exempt an arbitrary vehicle based solely on a client-supplied position.
+// Walkers are a different native class, not item machines. Their physics
+// body ID is stored at +0x12f4 (verified in the native walker update).
+bool walker_body_position(const Physics& ph,uintptr_t walker,double p[3]){
+ uint32_t id=INVALID;if(!read(walker+0x12f4,id))return false;
+ uintptr_t body=body_for(ph,id);
+ return body&&copy(body,p,3*sizeof(double))&&valid_world_pos(p);
+}
+bool walker_position(uintptr_t site,const Physics& ph,const List& list,uintptr_t walker,double p[3]){
+ if(api->Controlled&&api->Controlled(site)==walker&&walker_controlled(site,list))
+  return api->PlayerPos&&api->PlayerPos(site,p)&&valid_world_pos(p);
+ return walker_body_position(ph,walker,p);
+}
 uintptr_t remote_walker(uintptr_t site,const List& list,const double claimed[3],double actual[3]){
  int64_t first=-1;int32_t local=-1;uintptr_t own=0,vt=0;
  if(!valid_world_pos(claimed)||!read(site+0x15690,first)||first<0||first>=4096||
     !read(site+0x15c14,local)||local!=0||uint64_t(first)>=list.count||
     !read(list.data+first*8,own)||!own||!read(own,vt)||!vt)return 0;
+ Physics ph{};if(!physics_at(site+0x4a40,ph))return 0;
  uintptr_t nearest=0;double best=1.5;
  for(uint64_t i=0;i<list.count;i++){
-  uintptr_t m=0,t=0,rec=0;double p[3]{};
-  if(!read(list.data+i*8,m)||!m||m==own||!read(m,t)||t!=vt||!read(m+0x1d80,rec)||!rec||
-     !copy(rec+0x60,p,sizeof p)||!valid_world_pos(p))continue;
+  uintptr_t m=0,t=0;double p[3]{};
+  if(!read(list.data+i*8,m)||!m||m==own||!read(m,t)||t!=vt||!walker_body_position(ph,m,p))continue;
   double d=std::hypot(p[0]-claimed[0],p[2]-claimed[2]);
   if(d>best||std::abs(p[1]-claimed[1])>2.0)continue;
   best=d;nearest=m;memcpy(actual,p,sizeof p);
@@ -650,7 +662,7 @@ uint32_t plant_one(uintptr_t site,const Physics& physics,const List& machines,co
  if(ornamental::is_held(m))return PUT_DOWN_FIRST;
  if(!root_body(m,physics,a)||!upright(a.body)||!read(m+0x1d80,record)||!record||!copy(record+0x60,pos,sizeof pos)||!valid_world_pos(pos))return NOT_UPRIGHT;
  if(std::hypot(player[0]-pos[0],player[2]-pos[2])>2.5||std::abs(player[1]-pos[1])>2.8)return TOO_FAR;
- if(!inside_terrain(site,pos[0],pos[2],2.5))return BAD_GROUND;
+ if(!inside_terrain(site,pos[0],pos[2],is_pot(kind)?.30:2.5))return BAD_GROUND;
  if(!chain_clear(site,a.id,i))return CHAIN_ATTACHED;
  float g=ground_height(site,float(pos[0]),float(pos[2]));
  if(!std::isfinite(g)||std::abs(pos[1]-g)>.40)return BAD_GROUND;
@@ -776,7 +788,16 @@ void native_test_tick(uintptr_t site){
    gknet::host_tick(site,physics,trees,defs,now);
  }
 }
-void run_tick(uintptr_t site){if(original_destroy)tick(site);native_test_tick(site);ornamental::carry_tick(site);}
+void run_tick(uintptr_t site){
+ if(original_destroy)tick(site);native_test_tick(site);ornamental::carry_tick(site);
+ // Publish a small, guarded render snapshot rather than reading a mutating
+ // carry vector from the game's animation callback.
+ List list{};uintptr_t guestWalker=0;
+ int player=-1;int session=api->Session(&player);
+ if(site&&session==1&&player>0&&gknet::guest.holding&&gknet::guest.last_state&&GetTickCount64()-gknet::guest.last_state<3500&&ornamental::machines_at(site,list)&&walker_controlled(site,list))
+  guestWalker=api->Controlled(site);
+ ornamental::publish_animation(guestWalker);
+}
 void frame(uintptr_t site){
  
  int player=0;
@@ -801,6 +822,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   if(nativeCreationLayout)native_create=reinterpret_cast<NativeCreateFn>(api->game+NATIVE_CREATE);
   carrierLayout=nativeCreationLayout&&carrier_layout();
   ornamental::motion_ok=carrierLayout&&ornamental::check_layout();
+  ornamental::init_animation();
   if(carrierLayout){remove_machine=reinterpret_cast<RemoveMachineFn>(api->game+REMOVE_MACHINE);ground_height=reinterpret_cast<GroundFn>(api->game+GROUND);}
   if(nativeCreationLayout&&api->HookCall&&refresh_layout()){
    native_refresh=reinterpret_cast<RefreshFn>(api->game+NATIVE_REFRESH);
@@ -816,9 +838,8 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.1 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.2 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
 }
-

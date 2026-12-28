@@ -2,7 +2,7 @@ format = 2
 id = "starkins_greenkeeper"
 name = "STARKINS GREENKEEPER"
 author = "Starkins"
-version = 14
+version = 15
 
 [[item]]
 id = "gk_oak"
@@ -75,4 +75,3 @@ file = "pallet_fl.toml"
 [[item]]
 id = "gk_pallet_gc"
 file = "pallet_gc.toml"
-

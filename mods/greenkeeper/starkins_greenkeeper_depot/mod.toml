@@ -1,10 +1,10 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.3.1"
+version = "0.3.2"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 events = ["frame", "draw_item", "tick"]
-description = "Transportable crane-lifted seedlings; original native oak, birch and pine planting and automatic growth."
+description = "Transportable seedlings, flower pallets, continuous pot carrying, native carry pose and expanding flower beds."
 
 [[setting]]
 name = "plant_peer"
@@ -25,4 +25,3 @@ replace = "parked_each = 128"
 file = "world.toml"
 find = "parked_each = 64"
 replace = "parked_each = 128"
-

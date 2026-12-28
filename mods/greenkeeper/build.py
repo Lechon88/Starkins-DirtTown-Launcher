@@ -213,29 +213,32 @@ def hedge(p,k):
  for x in (-length/2+.19,length/2-.19):
   # rounded crane lifting eyes at the rootball ends
   eye(p,x)
-def flowers(p,k,x=0,y=0,z=0,preview=False):
- # Individual pots are modeled with separate root/foliage geometry; root depth is .13 m.
- soil=[(83,65,47),(112,83,56),(134,99,66)]
- potcol=[(82,78,67),(98,92,77),(65,63,54),(111,104,89)]
- a=(x,y,z);b=(x,y+.12,z)
- taper(p,a,b,.080,.105,12,potcol)
- cluster(p,(x,y+.12,z),(.096,.018,.096),soil,10)
+def bloom(p,k,x,y,z,height=1.0,angle=0):
+ # One substantial flowering seedling, with distinctly shaped petals and leaves.
  if k=='cover':
-  for j in range(12):
-   t=j*2.39996;d=rng.uniform(.025,.105)
-   pt=(x+d*math.cos(t),y+.18+rng.uniform(-.02,.04),z+d*math.sin(t))
-   cluster(p,pt,(.058,.031,.045),[(49,98,43),(78,131,48),(111,153,63)],7)
+  for j in range(10):
+   t=j*2.39996+angle;d=rng.uniform(.018,.12)
+   pt=(x+d*math.cos(t),y+.08*height+rng.uniform(-.015,.035),z+d*math.sin(t))
+   cluster(p,pt,(.087,.043,.061),[(49,98,43),(78,131,48),(111,153,63)],8)
   return
  pal={'flower_r':[(181,46,54),(221,64,69),(238,91,89)],'flower_y':[(224,161,29),(248,208,54),(255,224,90)],'flower_w':[(225,223,199),(249,246,225),(204,212,190)],'flower_p':[(123,64,168),(161,92,196),(196,124,212)]}[k]
- for j in range(4):
-  angle=j*2.39996;xx=x+.062*math.cos(angle);zz=z+.062*math.sin(angle)
-  h=y+.27+rng.uniform(-.025,.07)
-  taper(p,(x,y+.12,z),(xx,h,zz),.007,.004,6,[(62,123,53)])
-  cluster(p,(x+.031*math.cos(angle+.8),y+.19,z+.032*math.sin(angle+.8)),(.049,.018,.025),greens,6)
-  for i in range(5):
-   a=i*math.tau/5
-   cluster(p,(xx+.025*math.cos(a),h,zz+.025*math.sin(a)),(.026,.013,.023),pal,6)
-  cluster(p,(xx,h+.009,zz),(.017,.014,.017),[(238,185,46),(197,136,35)],7)
+ h=y+.305*height;xx=x+.025*math.cos(angle);zz=z+.025*math.sin(angle)
+ taper(p,(x,y,z),(xx,h,zz),.010,.005,8,[(62,123,53),(79,139,51)])
+ for i in range(3):
+  a=angle+i*2.39996;yy=y+height*(.085+.059*i)
+  pt=(x+.071*math.cos(a),yy,z+.071*math.sin(a))
+  taper(p,(x,yy-.025,z),pt,.004,.002,6,[(65,111,43)])
+  cluster(p,pt,(.058,.023,.043),greens,8)
+ for i in range(5):
+  a=angle+i*math.tau/5
+  cluster(p,(xx+.047*math.cos(a),h,zz+.047*math.sin(a)),(.048,.019,.048),pal,9)
+ cluster(p,(xx,h+.013,zz),(.029,.020,.029),[(238,185,46),(197,136,35),(244,208,94)],10)
+def flowers(p,k,x=0,y=0,z=0):
+ soil=[(83,65,47),(112,83,56),(134,99,66)]
+ potcol=[(82,78,67),(98,92,77),(65,63,54),(111,104,89)]
+ taper(p,(x,y,z),(x,y+.175,z),.113,.150,16,potcol)
+ cluster(p,(x,y+.177,z),(.142,.017,.142),soil,12)
+ bloom(p,k,x,y+.183,z,1.0,.4)
 def pallet(frame,k):
  wood=[(148,106,65),(181,137,87),(126,89,54)]
  for z in (-.31,0,.31):box(frame,(0,.035,z),(1.18,.07,.095),wood[0])
@@ -259,12 +262,18 @@ def make_extra(spec):
   if cat=='tree':tree_custom(visual,k)
   elif cat=='shrub':shrub(visual,k)
   elif cat=='hedge':hedge(visual,k)
-  elif cat=='pot':flowers(visual,k)
+  elif cat=='pot':
+   flowers(visual,k)
+   # Five adjacent shoots emerge in succession from the planted rootball.
+   # All shoots are separate native sliding parts so they are absent in transit.
+   for i in range(5):
+    ang=i*math.tau/5+.54;radius=.245+.035*(i%2)
+    pp=part('bloom'+str(i+1),frame)
+    bloom(pp,k,radius*math.cos(ang),.185,radius*math.sin(ang),.82+.08*(i%3),ang)
  mesh(k)
 for spec in PLANTS[3:]:make_extra(spec)
 
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.1.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.2.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)
-

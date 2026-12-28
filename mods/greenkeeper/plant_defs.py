@@ -12,12 +12,11 @@ PLANTS=[
  ('shrub_l','STRAUCH GROSS','shrub',.22,2.2,.9),
  ('hedge2','HECKE 2 M','hedge',.19,1.7,.76),
  ('hedge4','HECKE 4 M','hedge',.19,1.7,1.0),
- ('flower_r','BLUME ROT','pot',.13,1.6,.24),
- ('flower_y','BLUME GELB','pot',.13,1.6,.24),
- ('flower_w','BLUME WEISS','pot',.13,1.6,.24),
- ('flower_p','BLUME VIOLETT','pot',.13,1.6,.24),
- ('cover','BODENDECKER','pot',.13,2.1,.28),
+ ('flower_r','BLUME ROT','pot',.19,1.75,.45),
+ ('flower_y','BLUME GELB','pot',.19,1.75,.45),
+ ('flower_w','BLUME WEISS','pot',.19,1.75,.45),
+ ('flower_p','BLUME VIOLETT','pot',.19,1.75,.45),
+ ('cover','BODENDECKER','pot',.19,1.85,.45),
  ('pallet_fl','BLUMENPALETTE','pallet',0,1,0),
  ('pallet_gc','BODENDECKERPALETTE','pallet',0,1,0),
 ]
-
