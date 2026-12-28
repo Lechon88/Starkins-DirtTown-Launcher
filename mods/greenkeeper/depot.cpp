@@ -904,7 +904,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.7 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.8 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

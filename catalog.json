@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 83,
+  "revision": 84,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1058,10 +1058,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.3.7.zip",
-        "bytes": 1307347,
-        "sha256": "396a722abf84e602e61985e9f47a65dd1fa790feaa1da6387127e43fa9f607ec",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.7/Starkins_GreenKeeper_v0.3.7.zip"
+        "file": "Starkins_GreenKeeper_v0.3.8.zip",
+        "bytes": 1685731,
+        "sha256": "21ac87dfd4167fb8c61f4a26f47717259ff1ef7413d1120634cfebcb886a10b9",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.8/Starkins_GreenKeeper_v0.3.8.zip"
       },
       "preview": {
         "file": "greenkeeper-v030.png",
@@ -1653,8 +1653,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "668f208707e693b07ac5a8450d7c3510f0fc9f9ac62d1749f4e0519e585e06c6",
+          "sha256": "648eeb73ee522d3c569e48175c38030a0cc857b5a6e156475021f6594f08ff7d",
           "previous": [
+            "668f208707e693b07ac5a8450d7c3510f0fc9f9ac62d1749f4e0519e585e06c6",
             "662ffb738cf3b0e3b54dee71bf3fb699ef3e8eaba6eceaf54ab0b56acc5d4d2b",
             "601ca3748bb5b5f355c3bc34d0b1a7e1b6905efc66d9c56d27c5666f723690de",
             "68c354fa026ed4b0346e948f4b1067a3c7489834d9cc0c79ce95b2d68d68e431",
@@ -1679,8 +1680,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "c0cbcb86a8b95ed726e5ae151ede8b04acfb6f7795e5f63f96ce0de41915e81b",
+          "sha256": "7f5dff1a19365e7ff30c6ff3bd4bab08b2451cf2fdc44005461340a4a019166e",
           "previous": [
+            "c0cbcb86a8b95ed726e5ae151ede8b04acfb6f7795e5f63f96ce0de41915e81b",
             "9db70fc3fb8c063b97f84f933b95790401e3e8629d44278ccd02752a2d75e837",
             "75ad39eb4350f640565ae8827ae42ced88c8b8a1394db23c124f14c221d7361e",
             "bb1159157fb6448dfcb46a23724e54cff50a17c855b05679c086f472d4f9e7ce",
@@ -1717,11 +1719,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Sieben Baumarten, Sträucher, Hecken, Blumen und Bodendecker. Mit der neuen Kettensäge kannst du im Einzelspieler Original- und GreenKeeper-Bäume fällen und liegende Stämme entfernen.",
-      "notes": "TEST 0.3.7 • Kettensäge im Einzelspieler. Neue Zweihandhaltung mit eigenen Griffpunkten an Bügel und Gasgriff. Die Säge liegt höher und näher am Körper. Beim Sägen drehen sich Werkzeug und Griffpunkte gemeinsam. Alt+K zum Aufnehmen und Ablegen, J zum Fällen oder Entfernen halten.",
+      "notes": "TEST 0.3.8 • Neuer aufgenommener Kettensägensound. Alt+K zum Aufnehmen und Starten, leiser Leerlauf beim Tragen, Gas beim Sägen mit J und Abtouren beim Loslassen oder nach dem Schnitt. Beim Ablegen mit Alt+K geht der Motor aus. Kettensäge weiterhin im Einzelspieler.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

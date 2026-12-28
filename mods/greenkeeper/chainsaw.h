@@ -286,38 +286,7 @@ void card(const char* label,const char* hint,bool equipped){
  c.keys=equipped?2:1;c.key[0]=grip;c.what[0]=equipped?"Ablegen":"Aufnehmen";
  c.key[1]=run;c.what[1]="Saegen (halten)";api->Card(&c);
 }
-// Dedicated finite PCM burst. Never stop another mod's PlaySound loop.
-struct Motor{
- HWAVEOUT out=nullptr;
- WAVEHDR head{};
- short pcm[22050*3]{};
- bool attempted=false;
- void update(bool running){
-  if(!running){
-   attempted=false;
-   if(out){
-    waveOutReset(out);
-    if(waveOutUnprepareHeader(out,&head,sizeof head)==MMSYSERR_NOERROR&&waveOutClose(out)==MMSYSERR_NOERROR)out=nullptr;
-   }
-   return;
-  }
-  if(attempted||out)return;
-  attempted=true;
-  double phase=0;uint32_t rand=437;
-  for(size_t i=0;i<sizeof(pcm)/sizeof(*pcm);i++){
-   const double t=i/22050.,ramp=std::min(t*6.,1.);
-   rand=1664525u*rand+1013904223u;
-   double noise=(rand>>16)/32768.-1;
-   phase+=6.28318530718*(88+62*ramp+5*sin(29*t)+2*sin(t*53)+noise*3)/22050.;
-   double motor=sin(phase)+.61*sin(phase*2)+.32*sin(phase*4)+.24*sin(phase*7);
-   pcm[i]=short(2150*std::min({1.,t*45,(3-t)*15})*(motor+noise*(.28+.17*sin(phase))));
-  }
-  WAVEFORMATEX fmt{WAVE_FORMAT_PCM,1,22050,44100,2,16,0};
-  if(waveOutOpen(&out,WAVE_MAPPER,&fmt,0,0,CALLBACK_NULL)!=MMSYSERR_NOERROR){out=nullptr;return;}
-  head={};head.lpData=reinterpret_cast<LPSTR>(pcm);head.dwBufferLength=sizeof pcm;
-  if(waveOutPrepareHeader(out,&head,sizeof head)==MMSYSERR_NOERROR)waveOutWrite(out,&head,sizeof head);
- }
-} motor;
+#include "saw_audio.h"
 void step(uintptr_t site,int session){
  if(!site||session!=0||!move||!api->KeyHeld||!api->KeyPressed||!api->PlayerPos||!api->Controlled||!ground_height){reset();return;}
  auto now=GetTickCount64();
@@ -398,6 +367,7 @@ void step(uintptr_t site,int session){
 
 void tick(uintptr_t site,int session){
  step(site,session);
- motor.update(cut.lock.valid());
+ if(!site||session!=0){motor.silence();return;}
+ motor.update(tool.machine!=0,cut.lock.valid());
 }
 }

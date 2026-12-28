@@ -206,7 +206,43 @@ static void impactTests(){
  api=nullptr;ornamental::growAt=0;
  std::cout<<"PASS 13 dynamic plant types: small motion, dislodging, pause/resume, 90 degree tilt, simulator ownership, network state and hidden shoots\n";
 }
+static void motorTests(){
+ using namespace saw::recorded;
+ assert(ready());Mixer m{};
+ std::vector<short> audio;
+ auto play=[&](bool held,bool cut,int blocks){
+  double power=0;
+  for(int n=0;n<blocks;n++){
+   m.input(held,cut);
+   short buf[N]{};m.render(buf);
+   for(short x:buf){
+    assert(std::abs(int(x))<16000);
+    audio.push_back(x);power+=double(x)*x;
+   }
+  }
+  return std::sqrt(power/(blocks*N));
+ };
+ assert(!m.audible()&&play(false,false,1)==0);
+ assert(play(true,false,58)>1000&&m.current==IDLE);
+ auto idle=play(true,false,185);assert(idle>500&&idle<1250&&m.current==IDLE);
+ assert(play(true,true,90)>idle*2&&m.current==CUT);
+ assert(play(true,false,6)>0&&m.current==COAST);
+ play(true,true,5);assert(m.current==CUT);
+ play(true,false,60);assert(m.current==IDLE);
+ assert(play(true,true,120)>idle*2&&m.current==CUT);
+ play(true,false,45);assert(m.current==IDLE);
+ assert(play(false,false,12)>0&&m.current==STOP);
+ play(false,false,58);assert(!m.audible()&&play(false,false,4)==0);
+ if(auto f=std::fopen("audio_input/motor_test.pcm","wb")){
+  std::fwrite(audio.data(),sizeof(short),audio.size(),f);std::fclose(f);
+ }
+ play(true,false,5);play(true,true,14);play(false,false,70);assert(!m.audible());
+ for(int i=0;i<60;i++)play(true,(i%2)==0,1);
+ play(false,false,80);assert(!m.audible());
+ std::cout<<"PASS saw recording: ignition, idle loop, cut, release, retrigger, stop and silence\n";
+}
 int main(){
+ motorTests();
  toolPoseTests();
  sawTests();
  impactTests();
