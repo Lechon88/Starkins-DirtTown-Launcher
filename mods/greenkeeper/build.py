@@ -154,6 +154,6 @@ def mesh(species):
  assert len(parts)==2 and len(groups)==1 and len(vertices)<100000
 for species in ("oak","birch","pine"):create_seedling(species)
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.8.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.1.9.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)

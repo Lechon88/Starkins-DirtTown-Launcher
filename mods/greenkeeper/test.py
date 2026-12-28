@@ -25,7 +25,7 @@ for species in ('oak','birch','pine'):
   pid,mat,start,count,base=struct.unpack_from('<5I',b,off+20*j)
   assert pid==1 and mat==10 and count%3==0 and base+max(index[start:start+count])<v
   assert all(math.isfinite(x) for k in index[start:start+count] for x in vertices[base+k][:6])
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.1.8.zip') as z:
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.1.9.zip') as z:
  assert z.testzip() is None
  assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.

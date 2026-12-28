@@ -507,9 +507,13 @@ bool tagged_tree(uint32_t species,uint32_t seed,double x,double z){
  return species<128&&std::isfinite(x)&&std::isfinite(z)&&std::abs(x)<1e7&&std::abs(z)<1e7&&
         (seed&0xfff00000u)==0x47500000u&&seed==plant_seed(species,x,z);
 }
-constexpr float GROW_STEP=.025f;
-constexpr ULONGLONG GROW_INTERVAL=400,GROW_BUDGET=100;
-float growth_height(float current,float reference){return std::min(reference,current+GROW_STEP);}
+// Twenty minutes of active unobstructed growth for each species.
+constexpr ULONGLONG GROW_INTERVAL=400,GROW_BUDGET=100,GROW_DURATION=20*60*1000;
+float growth_height(float current,float reference){
+ const float initial=reference*std::clamp(2.f/reference,.08f,.30f);
+ const float step=(reference-initial)*(float(GROW_INTERVAL)/float(GROW_DURATION));
+ return std::min(reference,current+step);
+}
 struct GrowthClock{uint32_t seed,species;float x,z;ULONGLONG next=0;};
 std::vector<GrowthClock> clocks;
 ULONGLONG plantAt=0,growAt=0;
@@ -688,7 +692,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.1.8 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.1.9 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
