@@ -13,6 +13,59 @@ static void mock_animation(uintptr_t walker,uintptr_t,float){
  if(state.phase==0&&arms==1)grip_checked=true;
  if(state.phase==2&&arms==1){assert(state.time>=.2f&&state.time<=.7f);pose_checked=true;}
 }
+static ornamental::Contacts expectedContacts;
+static int gripFrames=0;
+static void checkHands(uintptr_t w,uintptr_t,float){
+ ornamental::Contacts got{};uint8_t on=0;uint64_t count=0;
+ assert(read(w+0x15bd,on)&&on&&read(w+0x1668,count)&&!count);
+ assert(read(w+0x15e0,got)&&!memcmp(&got,&expectedContacts,sizeof got));++gripFrames;
+}
+static void toolPoseTests(){
+ using namespace ornamental;
+ std::vector<uint8_t> walker(0x2000);uintptr_t w=(uintptr_t)walker.data(),vt=0x10000;
+ auto write=[&](size_t off,const auto& val){assert(copyout(w+off,&val,sizeof val));};
+ write(0,vt);write(0x1668,uint64_t(4));Contacts original{};original.centre[1]=7;
+ write(0x15e0,original);
+ original_animation=checkHands;gripLayout=true;
+ for(int n=0;n<36;n++)for(int state=0;state<3;state++){
+  float yaw=n*.1745329252f,sy=std::sin(yaw),cy=std::cos(yaw);
+  double centre[]={23+.4*sy,4.23,17+.4*cy};
+  auto pose=saw::make_pose(centre,yaw,state==1?-1.49f:0,state==2?.95f:0,true);
+  assert(valid_grip(pose.grip));
+  double norm=0;for(float x:pose.q)norm+=x*x;assert(fabs(norm-1)<1e-5);
+  auto contacts=pose.grip.contacts;
+  for(int j=0;j<3;j++)assert(fabs((contacts.hand[0][j]+contacts.hand[1][j])*.5-centre[j])<1e-6);
+  // Undo the rigid-body transform, checking both points against the actual mesh.
+  const float inverse[]={-pose.q[0],-pose.q[1],-pose.q[2],pose.q[3]};
+  for(int i=0;i<2;i++){
+   double* h=contacts.hand[i];float v[3]{};
+   saw::rotate(inverse,h[0]-pose.body[0],h[1]-pose.body[1],h[2]-pose.body[2],v);
+   assert(fabs(v[0]-(i?0:.085))<1e-5&&fabs(v[1]+.095-(i?.155:.267))<1e-5&&fabs(v[2]+.015-(i?-.232:.008))<1e-5);
+  }
+  for(int side:{1,-1}){
+   double shoulders[2][4]={{23+side*.17*cy,4.43,17-side*.17*sy},{23-side*.17*cy,4.43,17+side*.17*sy}};
+   write(0x16e0,shoulders);expectedContacts=contacts;
+   if(side<0){
+    std::swap(expectedContacts.hand[0],expectedContacts.hand[1]);
+    std::swap(expectedContacts.normal[0],expectedContacts.normal[1]);
+   }
+   publish_animation(w,&pose.grip);
+   on_animation(w,0,.016f);
+   Contacts restored{};uint64_t count=0;uint8_t on=1;
+   assert(read(w+0x15e0,restored)&&!memcmp(&restored,&original,sizeof original));
+   assert(read(w+0x1668,count)&&count==4&&read(w+0x15bd,on)&&!on);
+  }
+  assert(!saw::make_pose(centre,yaw,0,0,false).grip.ready);
+ }
+ assert(gripFrames==216);
+ saw::Motion anim{};anim.update(1000,false,false);anim.update(1016,true,true);
+ assert(anim.pitch>0&&anim.pitch<.3&&anim.roll==0);
+ for(int i=2;i<=60;i++)anim.update(1000+i*16,false,false);
+ assert(anim.pitch<.0001);
+ publish_animation(0);assert(animation_targets.empty());
+ original_animation=nullptr;gripLayout=false;
+ std::cout<<"PASS 216 two-hand poses, both shoulder orders, handle alignment, contact restore and smooth return\n";
+}
 static int sampleKind=3;
 static int sampleName(uintptr_t,char* out,int n){std::snprintf(out,n,"%s",seedlings[sampleKind].id);return 1;}
 static void quiet(const char*,const char*,...){}
@@ -154,6 +207,7 @@ static void impactTests(){
  std::cout<<"PASS 13 dynamic plant types: small motion, dislodging, pause/resume, 90 degree tilt, simulator ownership, network state and hidden shoots\n";
 }
 int main(){
+ toolPoseTests();
  sawTests();
  impactTests();
  {

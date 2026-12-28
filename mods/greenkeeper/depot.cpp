@@ -860,7 +860,8 @@ void run_tick(uintptr_t site){
  if(site&&session==1&&player>0&&gknet::guest.holding&&gknet::guest.last_state&&GetTickCount64()-gknet::guest.last_state<3500&&ornamental::machines_at(site,list)&&walker_controlled(site,list))
   guestWalker=api->Controlled(site);
  saw::tick(site,session);
- ornamental::publish_animation(saw::tool.walker?saw::tool.walker:guestWalker);
+ ornamental::publish_animation(saw::tool.walker?saw::tool.walker:guestWalker,
+                                 saw::tool.walker?&saw::grip:nullptr);
 }
 void frame(uintptr_t site){
  
@@ -903,7 +904,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.6 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.7 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

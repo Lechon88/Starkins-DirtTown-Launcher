@@ -54,13 +54,25 @@ struct Cut{
 };
 Cut cut{};
 ornamental::Carry tool{};
+ornamental::ToolGrip grip{};
+struct Motion{
+ float roll=0,pitch=0,feed=0;
+ ULONGLONG last=0;
+ void update(ULONGLONG now,bool cutting,bool down){
+  float dt=last&&now>last?std::min(.06f,float(now-last)/1000.f):0.f;last=now;
+  float blend=1.f-std::exp(-13.f*dt);
+  roll+=((cutting&&!down?-1.49f:0.f)-roll)*blend;
+  pitch+=((cutting&&down?.95f:0.f)-pitch)*blend;
+  feed+=((cutting?1.f:0.f)-feed)*blend;
+ }
+} motion;
 uintptr_t world=0,systemId=0;
 ULONGLONG nextHint=0,nextPreview=0;
 Target preview{};
 bool chained=false;
 bool busy(uintptr_t w){return w&&w==tool.walker;}
 bool tree_item(int k){return valid_kind(k)&&rules[k].category==TREE;}
-void reset(){tool={};cut={};nextHint=nextPreview=0;preview={};chained=false;world=systemId=0;}
+void reset(){tool={};grip={};motion={};cut={};nextHint=nextPreview=0;preview={};chained=false;world=systemId=0;}
 bool aim(const double player[3],float yaw,const double base[3],const float up[3],double length,Target& t,double first=0){
  if(!valid_world_pos(base)||!valid_world_pos(player)||!std::isfinite(yaw)||!std::isfinite(length)||length<0||length>160)return false;
  double fx=sin(yaw),fz=cos(yaw),x=base[0]-player[0],z=base[2]-player[2],y=base[1]-player[1];
@@ -193,16 +205,67 @@ bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees
  move(ph.system+0xf8,&a.id,pos,q,linear,spin,true);
  return true;
 }
-bool place_tool(const Physics& ph,const double xyz[3],float yaw,bool cutting){
+// Local handle centres in build.py: the front crossbar and the rear throttle.
+// Rotate around their midpoint. Drive both IK targets and the rigid body from
+// the same pose, including when rolling to fell or pitching to buck a log.
+struct SawPose{
+ double body[4]{};
+ float q[4]{};
+ ornamental::ToolGrip grip{};
+};
+void rotate(const float q[4],float x,float y,float z,float v[3]){
+ float tx=2*(q[1]*z-q[2]*y),ty=2*(q[2]*x-q[0]*z),tz=2*(q[0]*y-q[1]*x);
+ v[0]=x+q[3]*tx+q[1]*tz-q[2]*ty;
+ v[1]=y+q[3]*ty+q[2]*tx-q[0]*tz;
+ v[2]=z+q[3]*tz+q[0]*ty-q[1]*tx;
+}
+SawPose make_pose(const double centre[3],float yaw,float roll,float pitch,bool carried){
+ SawPose out{};
+ const float h=.5f*(yaw+(carried?.24f:0.f));
+ const float s=sin(h),c=cos(h),x=sin(pitch*.5f),w=cos(pitch*.5f),z=sin(roll*.5f),v=cos(roll*.5f);
+ float* q=out.q;
+ q[0]=c*x*v+s*w*z;q[1]=s*w*v-c*x*z;q[2]=c*w*z-s*x*v;q[3]=c*w*v+s*x*z;
+ auto& g=out.grip;
+ auto point=[&](double dest[4],float a,float b,float d){
+  float v[3]{};
+  rotate(q,a-(carried?.0425f:0.f),b-(carried?.211f:0.f),d+(carried?.112f:0.f),v);
+  for(int j=0;j<3;j++)dest[j]=centre[j]+v[j];
+  dest[3]=dest[2];
+ };
+ point(out.body,0,.095f,.015f); // saw.toml centre of mass
+ if(carried){
+  g.leftX=cos(yaw);g.leftZ=-sin(yaw);
+  point(g.contacts.hand[0],.085f,.267f,.008f);
+  point(g.contacts.hand[1],0,.155f,-.232f);
+  point(g.contacts.centre,0,.10f,0);
+  rotate(q,0,-1,0,g.contacts.normal[0]);
+  rotate(q,.8f,-.6f,0,g.contacts.normal[1]);
+  g.ready=true;
+ }
+ return out;
+}
+bool place_tool(const Physics& ph,const double xyz[3],float yaw,bool carried){
  if(!move||!valid_world_pos(xyz)||!std::isfinite(yaw))return false;
- const float h=yaw*.5f;
- // Roll the guide bar onto its side for the horizontal felling cut.
- const float a=cutting&&!cut.lock.down?.785398f:0;
- const float pitch=cutting&&cut.lock.down?.42f:0;
- float s=sin(h),c=cos(h),x=sin(pitch),w=cos(pitch),z=sin(a),v=cos(a);
- alignas(16) float q[]={c*x+s*z,s*w*v,c*z-s*x,c*w*v},zero[4]{};
- alignas(32) double pos[]={xyz[0],xyz[1]+.095,xyz[2],xyz[2]};
- move(ph.system+0xf8,&tool.body,pos,q,zero,zero,true);return true;
+ alignas(32) SawPose pose=make_pose(xyz,yaw,carried?motion.roll:0,carried?motion.pitch:0,carried);
+ alignas(16) float zero[4]{};
+ if(!valid_world_pos(pose.body)||(carried&&!ornamental::valid_grip(pose.grip)))return false;
+ move(ph.system+0xf8,&tool.body,pose.body,pose.q,zero,zero,true);
+ grip=pose.grip;
+ return true;
+}
+bool carry_point(uintptr_t site,const double player[3],float yaw,ULONGLONG now,double dest[3]){
+ if(!inside_terrain(site,player[0],player[2],.30))return false;
+ double floorY=ground_height(site,float(player[0]),float(player[2]));
+ if(!std::isfinite(floorY)||fabs(player[1]-floorY)>3.)return false;
+ motion.update(now,cut.lock.valid(),cut.lock.down);
+ const double blend=std::min(1.,double(now-tool.started)/300.);
+ const double lift=blend*blend*(3.-2.*blend);
+ const double reach=.395+.045*motion.feed;
+ dest[0]=player[0]+sin(yaw)*reach;
+ dest[2]=player[2]+cos(yaw)*reach;
+ dest[1]=floorY+1.215-.15*(1.-lift)-.085*motion.feed-.078*motion.pitch;
+ if(cut.lock.valid())dest[1]+=.003*sin(now*.21);
+ return valid_world_pos(dest);
 }
 bool find_tool(const List& list,const Physics& ph,const double p[3],ornamental::Carry& found){
  double best=1.85;
@@ -285,7 +348,7 @@ void step(uintptr_t site,int session){
      place_tool(ph,destination,yaw,false)){reset();test_message("Kettensaege abgelegt");return;}
   test_message("Kettensaege: Platz zum Ablegen freimachen");
  }
- if(!ornamental::ground_point(site,p,yaw,true,destination)){cut.stop();return;}
+
  char label[112]="Bereit";const char* hint="Zu Fuss dicht vor den Stamm stellen";
  if(!pressed){
   cut={};
@@ -327,13 +390,9 @@ void step(uintptr_t site,int session){
    hint=t.down?"Stamm wird dauerhaft entfernt":"Loslassen bricht den Schnitt ab";
   }
  }
- if(cut.lock.valid()){
-  double feed=.15*std::min(1.,cut.elapsed/400.);
-  destination[0]+=sin(yaw)*feed;destination[2]+=cos(yaw)*feed;
-  destination[1]-=(cut.lock.down?.37:.12)*std::min(1.,cut.elapsed/300.);
-  destination[1]+=.004*sin(now*.21);
+ if(!carry_point(site,p,yaw,now,destination)||!place_tool(ph,destination,yaw,true)){
+  cut.stop();grip={};return;
  }
- place_tool(ph,destination,yaw,cut.lock.valid());
  card(label,hint,true);
 }
 

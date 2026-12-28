@@ -304,7 +304,77 @@ void carry_tick(uintptr_t site){
 using AnimateFn=void(*)(uintptr_t,uintptr_t,float);
 AnimateFn original_animation=nullptr;
 constexpr uintptr_t ANIMATE_CALL=0xdd03a6,ANIMATE=0x640c00;
-struct AnimTarget{uintptr_t walker=0,vt=0;ULONGLONG started=0;};
+// World-space hand contacts used by the game's carry IK, in walker order.
+// The render callback sees only a snapshot, never a pointer into physics.
+struct Contacts{
+ double hand[2][4]{},centre[4]{};
+ float normal[2][4]{};
+};
+static_assert(sizeof(Contacts)==0x80 && offsetof(Contacts,centre)==0x40 && offsetof(Contacts,normal)==0x60);
+struct ToolGrip{
+ Contacts contacts{};
+ float leftX=0,leftZ=0;
+ bool ready=false;
+};
+struct AnimTarget{uintptr_t walker=0,vt=0;ULONGLONG started=0;ToolGrip grip{};};
+bool gripLayout=false;
+bool grip_layout(){
+ auto eq=[](uintptr_t addr,std::initializer_list<uint8_t> v){return bytes(addr,v.begin(),v.size());};
+ return eq(0xdd064d,{0xc5,0xfd,0x11,0x83,0xe0,0x15,0,0})&&
+        eq(0xdd06b9,{0xc5,0xfd,0x11,0x83,0,0x16,0,0})&&
+        eq(0xdd06f2,{0xc5,0xfe,0x7f,0x83,0x20,0x16,0,0})&&
+        eq(0xdd066c,{0xc5,0xf8,0x11,0x83,0x40,0x16,0,0})&&
+        eq(0xdd06dc,{0xc5,0xf8,0x11,0x83,0x50,0x16,0,0})&&
+        eq(0x61587c,{0xc5,0xfd,0x11,0x83,0xe0,0x16,0,0})&&
+        eq(0x6158de,{0xc5,0xfd,0x11,0x8b,0,0x17,0,0});
+}
+bool valid_grip(const ToolGrip& g){
+ if(!g.ready||!valid_world_pos(g.contacts.centre))return false;
+ double distance=0;
+ for(int k=0;k<2;k++){
+  if(!valid_world_pos(g.contacts.hand[k]))return false;
+  double norm=0;
+  for(int j=0;j<3;j++){
+   if(fabs(g.contacts.hand[k][j]-g.contacts.centre[j])>.55)return false;
+   double v=g.contacts.normal[k][j];norm+=v*v;
+   if(!k){double d=g.contacts.hand[0][j]-g.contacts.hand[1][j];distance+=d*d;}
+  }
+  if(!std::isfinite(norm)||fabs(norm-1)>.01)return false;
+ }
+ return distance>.04&&distance<.16;
+}
+Contacts order_grips(uintptr_t w,const ToolGrip& g){
+ Contacts c=g.contacts;
+ // The two shoulder origins are updated in matching order by carry IK.
+ // Assign by body side, independently of the bar's current roll angle.
+ double shoulder[2][4]{};
+ if(copy(w+0x16e0,shoulder,sizeof shoulder)){
+  double side=(shoulder[0][0]-shoulder[1][0])*g.leftX+(shoulder[0][2]-shoulder[1][2])*g.leftZ;
+  if(side<-.08&&side>-.9){
+   std::swap(c.hand[0],c.hand[1]);std::swap(c.normal[0],c.normal[1]);
+  }
+ }
+ return c;
+}
+void tool_animation(uintptr_t w,uintptr_t renderer,float dt,const ToolGrip& g){
+ Contacts saved{};
+ uint64_t count=0;uint8_t on=1,off=0;
+ // Do not repurpose native rock surface samples or change stone ownership.
+ if(!gripLayout||!valid_grip(g)||!read(w+0x1668,count)||count>65536||!copy(w+0x15e0,&saved,sizeof saved)){
+  original_animation(w,renderer,dt);return;
+ }
+ Contacts contacts=order_grips(w,g);
+ // A previously dropped rock can leave cached contact samples behind.
+ // Ignore them just for this draw, and preserve the original storage.
+ uint64_t empty=0;
+ bool cleared=count&&copyout(w+0x1668,&empty,sizeof empty);
+ bool changed=(!count||cleared)&&copyout(w+0x15e0,&contacts,sizeof contacts);
+ bool active=changed&&copyout(w+0x15bd,&on,1);
+ original_animation(w,renderer,dt);
+ if(active)copyout(w+0x15bd,&off,1);
+ if(changed)copyout(w+0x15e0,&saved,sizeof saved);
+ if(cleared)copyout(w+0x1668,&count,sizeof count);
+}
 SRWLOCK anim_lock=SRWLOCK_INIT;
 std::vector<AnimTarget> animation_targets;
 struct LiftState{int32_t phase;float time;};
@@ -316,7 +386,7 @@ bool lift_time(float start,float duration,ULONGLONG elapsed,float& t){
  t=start+duration*(1.f-blend);
  return true;
 }
-void publish_animation(uintptr_t guestWalker){
+void publish_animation(uintptr_t guestWalker,const ToolGrip* sawGrip=nullptr){
  if(!original_animation)return;
  std::vector<AnimTarget> next;
  for(const auto& c:held){uintptr_t vt=0;if(read(c.walker,vt)&&vt)next.push_back({c.walker,vt,c.started});}
@@ -326,7 +396,7 @@ void publish_animation(uintptr_t guestWalker){
    AcquireSRWLockShared(&anim_lock);
    for(const auto& old:animation_targets)if(old.walker==guestWalker&&old.vt==vt){start=old.started;break;}
    ReleaseSRWLockShared(&anim_lock);
-   next.push_back({guestWalker,vt,start});
+   if(!sawGrip||sawGrip->ready)next.push_back({guestWalker,vt,start,sawGrip?*sawGrip:ToolGrip{}});
   }
  }
  AcquireSRWLockExclusive(&anim_lock);animation_targets.swap(next);ReleaseSRWLockExclusive(&anim_lock);
@@ -342,6 +412,7 @@ void on_animation(uintptr_t walker,uintptr_t renderer,float dt){
     !read(walker+0x15bd,arms)||arms!=0){
   original_animation(walker,renderer,dt);return;
  }
+ if(target.grip.ready){tool_animation(walker,renderer,dt,target.grip);return;}
  // Once lifted, the normal carry flag alone holds both hands. Never leave
  // the character in the release phase while walking or sawing.
  uint8_t on=1;
@@ -367,7 +438,8 @@ void init_animation(){
  const unsigned char call[]={0xe8,0x55,0x08,0x87,0xff};
  if(motion_ok&&api->HookCall&&bytes(ANIMATE,code,sizeof code)&&bytes(ANIMATE_CALL,call,sizeof call))
   api->HookCall(ID,ANIMATE_CALL,ANIMATE,reinterpret_cast<void*>(&on_animation),reinterpret_cast<void**>(&original_animation));
- api->Log(ID,"GK_CARRY_ANIMATION ready=%d",original_animation?1:0);
+ gripLayout=original_animation&&grip_layout();
+ api->Log(ID,"GK_CARRY_ANIMATION ready=%d saw_grips=%d",original_animation?1:0,int(gripLayout));
 }
 
 }
