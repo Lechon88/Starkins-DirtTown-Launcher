@@ -1,0 +1,42 @@
+name = "GREENKEEPER BLUME ROT"
+
+[model]
+file = "flower_r.mesh"
+axes = ["left", "up", "forward"]
+frames = [{ body = "frame", at = [0, 0, 0] }]
+
+[[body]]
+name = "frame"
+part = "frame"
+mass = 6
+center_of_mass = [0, 0.09, 0]
+inertia_box = [0.10, 0.25, 0.28]
+damping = { linear = 0.8, angular = 1.4 }
+friction = 0.95
+shape = [{ box = [0.095, 0.065, 0.095], at = [0, 0.065, 0], grains = false }]
+
+[scripts]
+step = "ornamental_step.luau"
+render = "flower_r_render.luau"
+
+[[value]]
+name = "gk_planted"
+[[value]]
+name = "gk_age"
+[[value]]
+name = "gk_water"
+
+[[control]]
+name = "plant"
+kind = "press"
+key = "F"
+label = "Einpflanzen"
+
+[[panel]]
+name = "tree"
+body = "frame"
+at = [0, 0.25, 0]
+reach = 1.35
+reach_up = 1.6
+controls = ["plant"]
+

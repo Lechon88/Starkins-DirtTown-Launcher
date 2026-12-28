@@ -1,6 +1,7 @@
 from pathlib import Path
 import math, struct, random, json, zipfile, tomllib
 from collections import defaultdict
+from plant_defs import PLANTS
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'starkins_greenkeeper'
 # Original geometric primitives shared with our other mods. A standalone copy
@@ -151,9 +152,119 @@ def mesh(species):
  buf+=struct.pack(f'<{len(indices)}I',*indices)
  (OUT/(species+'.mesh')).write_bytes(buf)
  print(len(parts),'parts',len(indices)//3,'triangles',len(buf),'bytes')
- assert len(parts)==2 and len(groups)==1 and len(vertices)<100000
+ assert len(parts)>=1 and len(groups)>=1 and len(vertices)<100000
 for species in ("oak","birch","pine"):create_seedling(species)
+
+def box(p,at,size,col):
+ x,y,z=at;w,h,d=(v/2 for v in size)
+ pts=[(x+sx*w,y+sy*h,z+sz*d) for sx,sy,sz in ((-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1))]
+ for a,b,c,d in ((0,3,2,1),(4,5,6,7),(0,4,7,3),(1,2,6,5),(3,7,6,2),(0,1,5,4)):quad(p,pts[a],pts[b],pts[c],pts[d],col)
+def ball(p,x=0,z=0,depth=.28,r=.31):
+ cluster(p,(x,depth*.5,z),(r,depth*.5,r*.95),[(115,86,54),(147,116,76),(96,72,48),(131,100,66)],12)
+def tree_custom(p,k):
+ pal={
+ 'maple':[(64,114,42),(99,145,50),(125,162,69),(50,96,39),(79,131,45)],
+ 'beech':[(69,111,46),(95,132,52),(50,88,40),(116,149,58)],
+ 'linden':[(82,129,43),(118,155,62),(64,107,39),(141,169,66)],
+ 'fir':[(34,80,54),(51,102,64),(66,119,70),(26,65,46)]
+ }[k]
+ ball(p);eye(p,-.24);eye(p,.24)
+ if k=='fir':
+  taper(p,(0,.27,0),(0,2.04,0),.044,.008,10)
+  for level in range(7):
+   y=.43+level*.24;r=.58*(1-level/8)
+   for a in range(7):
+    angle=a*math.tau/7+.4*level
+    end=(r*math.cos(angle),y+.08,r*math.sin(angle))
+    taper(p,(0,y+.045,0),end,.013,.003,6)
+    cluster(p,(end[0]*.78,y+.13,end[2]*.78),(r*.52,.14,r*.50),pal,8)
+  cluster(p,(0,1.94,0),(.11,.23,.11),pal,8);return
+ height={'maple':1.68,'beech':1.78,'linden':1.62}[k]
+ trunk=[(102,79,56),(125,100,70),(79,65,47)] if k!='beech' else [(145,138,122),(121,115,106),(161,151,137)]
+ taper(p,(0,.27,0),(0,.27+height,0),.045,.012,12,trunk)
+ for j in range(9):
+  a=j*2.39996;frac=j/8
+  y=.27+height*(.35+.46*frac)
+  spread=(.67 if k=='maple' else .51 if k=='beech' else .58)*(1-.66*frac)
+  tip=(spread*math.cos(a),y+.24,spread*math.sin(a))
+  taper(p,(0,y,0),tip,.019*(1-.5*frac),.004,7,trunk)
+  for l in range(4):
+   at=add(tip,(rng.uniform(-.12,.12),rng.uniform(-.08,.14),rng.uniform(-.12,.12)))
+   sz=rng.uniform(.17,.28)
+   cluster(p,at,(sz,sz*(1.12 if k=='beech' else .74),sz*.95),pal,9)
+ cluster(p,(0,.25+height,0),(.25,.26,.23),pal,9)
+def shrub(p,k):
+ r=.40 if k=='shrub_s' else .58;h=.47 if k=='shrub_s' else .69
+ ball(p,depth=.22,r=.28 if k=='shrub_s' else .33);eye(p,-.24);eye(p,.24)
+ for j in range(10):
+  a=j*2.39996;d=r*rng.uniform(.45,.87);y=.22+h*rng.uniform(.55,1)
+  end=(d*math.cos(a),y,d*math.sin(a))
+  taper(p,(0,.22,0),end,.012,.003,6)
+  cluster(p,end,(r*.52,h*.46,r*.52),greens,8)
+ cluster(p,(0,.22+h,0),(r*.65,h*.43,r*.65),greens,9)
+def hedge(p,k):
+ length=2 if k=='hedge2' else 4
+ for j in range(int(length/.4)):
+  x=-length/2+.2+j*.4
+  ball(p,x,depth=.19,r=.22)
+  taper(p,(x,.18,0),(x,.77,0),.024,.006,7)
+  for yy in (.35,.59,.78):
+   cluster(p,(x,yy,0),(.28,.22,.29),greens,8)
+ for x in (-length/2+.19,length/2-.19):
+  # rounded crane lifting eyes at the rootball ends
+  eye(p,x)
+def flowers(p,k,x=0,y=0,z=0,preview=False):
+ # Individual pots are modeled with separate root/foliage geometry; root depth is .13 m.
+ soil=[(83,65,47),(112,83,56),(134,99,66)]
+ potcol=[(82,78,67),(98,92,77),(65,63,54),(111,104,89)]
+ a=(x,y,z);b=(x,y+.12,z)
+ taper(p,a,b,.080,.105,12,potcol)
+ cluster(p,(x,y+.12,z),(.096,.018,.096),soil,10)
+ if k=='cover':
+  for j in range(12):
+   t=j*2.39996;d=rng.uniform(.025,.105)
+   pt=(x+d*math.cos(t),y+.18+rng.uniform(-.02,.04),z+d*math.sin(t))
+   cluster(p,pt,(.058,.031,.045),[(49,98,43),(78,131,48),(111,153,63)],7)
+  return
+ pal={'flower_r':[(181,46,54),(221,64,69),(238,91,89)],'flower_y':[(224,161,29),(248,208,54),(255,224,90)],'flower_w':[(225,223,199),(249,246,225),(204,212,190)],'flower_p':[(123,64,168),(161,92,196),(196,124,212)]}[k]
+ for j in range(4):
+  angle=j*2.39996;xx=x+.062*math.cos(angle);zz=z+.062*math.sin(angle)
+  h=y+.27+rng.uniform(-.025,.07)
+  taper(p,(x,y+.12,z),(xx,h,zz),.007,.004,6,[(62,123,53)])
+  cluster(p,(x+.031*math.cos(angle+.8),y+.19,z+.032*math.sin(angle+.8)),(.049,.018,.025),greens,6)
+  for i in range(5):
+   a=i*math.tau/5
+   cluster(p,(xx+.025*math.cos(a),h,zz+.025*math.sin(a)),(.026,.013,.023),pal,6)
+  cluster(p,(xx,h+.009,zz),(.017,.014,.017),[(238,185,46),(197,136,35)],7)
+def pallet(frame,k):
+ wood=[(148,106,65),(181,137,87),(126,89,54)]
+ for z in (-.31,0,.31):box(frame,(0,.035,z),(1.18,.07,.095),wood[0])
+ for x in (-.47,0,.47):
+  for z in (-.31,0,.31):box(frame,(x,.11,z),(.16,.12,.15),wood[2])
+ for q in range(5):box(frame,(0,.20,-.35+q*.175),(1.20,.06,.145),wood[q%3])
+ for i in range(6):
+  slot=part("slot"+str(i),frame)
+  x=-.36+(i%3)*.36;z=-.20+(i//3)*.4
+  sp=['flower_r','flower_y','flower_w','flower_p','flower_r','flower_y'][i] if k=='pallet_fl' else 'cover'
+  flowers(slot,sp,x,.23,z)
+ # lifting strap eyes for the whole loaded pallet
+ for x in (-.52,.52):eye(frame,x)
+def make_extra(spec):
+ global parts,geom
+ k,label,cat,depth,scale,spacing=spec
+ parts=[];geom=defaultdict(list);frame=part("frame")
+ if cat=='pallet':pallet(frame,k)
+ else:
+  visual=part("oak_visual",frame)
+  if cat=='tree':tree_custom(visual,k)
+  elif cat=='shrub':shrub(visual,k)
+  elif cat=='hedge':hedge(visual,k)
+  elif cat=='pot':flowers(visual,k)
+ mesh(k)
+for spec in PLANTS[3:]:make_extra(spec)
+
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.2.1.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.0.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)
+

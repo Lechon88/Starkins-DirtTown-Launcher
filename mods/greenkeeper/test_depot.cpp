@@ -124,6 +124,13 @@ int main(){
   strcpy(q.name,"truck");assert(!allowed_request(peer,q,1600));strcpy(q.name,"gk_oak");
   q.x=INFINITY;assert(!allowed_request(peer,q,1600));q.x=31.2;
   memset(q.name,'x',sizeof q.name);assert(!allowed_request(peer,q,1600));
+  assert(ornamental::pallet_pot(16,0)==11&&ornamental::pallet_pot(16,3)==14&&ornamental::pallet_pot(17,5)==15);
+  assert(ornamental::pallet_pot(16,6)==-1&&ornamental::used_count(2.5f)==-1&&ornamental::used_count(6)==6);
+  PlantWire w{};strcpy(w.name,"delivered_gk_pallet_fl_1");w.kind=16;w.age=6;assert(good_plant(w)&&valid_plants({w})&&!valid_plants({w,w}));
+  w.age=7;assert(!good_plant(w));w.age=0;w.placed=1;assert(!good_plant(w));
+  strcpy(w.name,"gk_maple_4");w.kind=3;w.placed=1;w.age=1200;assert(good_plant(w));w.age=1201;assert(!good_plant(w));
+  q={};q.h.kind=REQUEST;q.h.token=55;q.h.seq=9;q.h.code=1;strcpy(q.name,"gk_flower_r_1");assert(allowed_request(peer,q,1600));
+  strcpy(q.name,"gk_oak");assert(!allowed_request(peer,q,1600));
   Tree t{1,2,plant_seed(2,31.2,44.1),1,31.2f,44.1f,.2f};
   assert(good_tree(t)&&valid_snapshot({t})&&!valid_snapshot({t,t}));
   Tree bad=t;bad.scale=2.f;assert(!good_tree(bad));bad=t;bad.seed++;assert(!good_tree(bad));
@@ -149,3 +156,4 @@ int main(){
  std::cout<<"PASS fixed constraint identity, duplicate guard, upright check and cleanup\n";
  std::cout<<"PASS depot row: stock entries unchanged, duplicate and full-list guards, exact loaded oak identity\n";
 }
+

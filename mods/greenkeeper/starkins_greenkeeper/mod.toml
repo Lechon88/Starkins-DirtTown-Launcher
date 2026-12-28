@@ -2,7 +2,7 @@ format = 2
 id = "starkins_greenkeeper"
 name = "STARKINS GREENKEEPER"
 author = "Starkins"
-version = 12
+version = 13
 
 [[item]]
 id = "gk_oak"
@@ -15,3 +15,64 @@ file = "birch.toml"
 [[item]]
 id = "gk_pine"
 file = "pine.toml"
+
+[[item]]
+id = "gk_maple"
+file = "maple.toml"
+
+[[item]]
+id = "gk_beech"
+file = "beech.toml"
+
+[[item]]
+id = "gk_linden"
+file = "linden.toml"
+
+[[item]]
+id = "gk_fir"
+file = "fir.toml"
+
+[[item]]
+id = "gk_shrub_s"
+file = "shrub_s.toml"
+
+[[item]]
+id = "gk_shrub_l"
+file = "shrub_l.toml"
+
+[[item]]
+id = "gk_hedge2"
+file = "hedge2.toml"
+
+[[item]]
+id = "gk_hedge4"
+file = "hedge4.toml"
+
+[[item]]
+id = "gk_flower_r"
+file = "flower_r.toml"
+
+[[item]]
+id = "gk_flower_y"
+file = "flower_y.toml"
+
+[[item]]
+id = "gk_flower_w"
+file = "flower_w.toml"
+
+[[item]]
+id = "gk_flower_p"
+file = "flower_p.toml"
+
+[[item]]
+id = "gk_cover"
+file = "cover.toml"
+
+[[item]]
+id = "gk_pallet_fl"
+file = "pallet_fl.toml"
+
+[[item]]
+id = "gk_pallet_gc"
+file = "pallet_gc.toml"
+

@@ -1,5 +1,5 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.2.1"
+version = "0.3.0"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
@@ -10,3 +10,9 @@ description = "Transportable crane-lifted seedlings; original native oak, birch 
 name = "plant_peer"
 default = "F"
 help = "Multiplayer: Setzling pflanzen (Gast sendet Anfrage an Host)."
+
+[[setting]]
+name = "carry_pot"
+default = "Alt+E"
+help = "Blumentopf oder Bodendecker aufnehmen bzw. abstellen."
+

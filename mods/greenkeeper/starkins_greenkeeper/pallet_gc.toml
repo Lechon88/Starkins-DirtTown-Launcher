@@ -1,0 +1,60 @@
+name = "GREENKEEPER BODENDECKERPALETTE"
+
+[model]
+file = "pallet_gc.mesh"
+axes = ["left", "up", "forward"]
+frames = [{ body = "frame", at = [0, 0, 0] }]
+
+[[body]]
+name = "frame"
+part = "frame"
+mass = 75
+center_of_mass = [0, 0.09, 0]
+inertia_box = [0.59, 0.25, 0.28]
+damping = { linear = 0.8, angular = 1.4 }
+friction = 0.95
+shape = [{ box = [0.59, 0.11, 0.39], at = [0, 0.11, 0], grains = false }]
+
+[scripts]
+step = "pallet_step.luau"
+render = "pallet_gc_render.luau"
+
+[[value]]
+name = "gk_planted"
+[[value]]
+name = "gk_age"
+[[value]]
+name = "gk_water"
+
+[[control]]
+name = "plant"
+kind = "press"
+key = "F"
+label = "Pflanze entnehmen"
+
+[[panel]]
+name = "tree"
+body = "frame"
+at = [0, 0.25, 0]
+reach = 1.35
+reach_up = 1.6
+controls = ["plant"]
+
+[[recovery]]
+body = "frame"
+name = "Hebe-oese right"
+side = "right"
+at = [-0.52, 0.28, 0]
+through = [0, 0, 1]
+face = [0, 1, 0]
+drawn = false
+
+[[recovery]]
+body = "frame"
+name = "Hebe-oese left"
+side = "left"
+at = [0.52, 0.28, 0]
+through = [0, 0, 1]
+face = [0, 1, 0]
+drawn = false
+

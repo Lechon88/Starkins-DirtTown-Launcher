@@ -1,0 +1,60 @@
+name = "GREENKEEPER STRAUCH GROSS"
+
+[model]
+file = "shrub_l.mesh"
+axes = ["left", "up", "forward"]
+frames = [{ body = "frame", at = [0, 0, 0] }]
+
+[[body]]
+name = "frame"
+part = "frame"
+mass = 30
+center_of_mass = [0, 0.09, 0]
+inertia_box = [0.25, 0.25, 0.28]
+damping = { linear = 0.8, angular = 1.4 }
+friction = 0.95
+shape = [{ box = [0.28, 0.15, 0.28], at = [0, 0.15, 0], grains = false }]
+
+[scripts]
+step = "ornamental_step.luau"
+render = "shrub_l_render.luau"
+
+[[value]]
+name = "gk_planted"
+[[value]]
+name = "gk_age"
+[[value]]
+name = "gk_water"
+
+[[control]]
+name = "plant"
+kind = "press"
+key = "F"
+label = "Einpflanzen"
+
+[[panel]]
+name = "tree"
+body = "frame"
+at = [0, 0.25, 0]
+reach = 1.5
+reach_up = 1.6
+controls = ["plant"]
+
+[[recovery]]
+body = "frame"
+name = "Hebe-oese right"
+side = "right"
+at = [-0.24, 0.28, 0]
+through = [0, 0, 1]
+face = [0, 1, 0]
+drawn = false
+
+[[recovery]]
+body = "frame"
+name = "Hebe-oese left"
+side = "left"
+at = [0.24, 0.28, 0]
+through = [0, 0, 1]
+face = [0, 1, 0]
+drawn = false
+

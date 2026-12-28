@@ -6,3 +6,4 @@ function render(dt)
     local p=planted:get()
     tree:slide(vector.create(0,p==1 and -.34 or 0,0))
 end
+

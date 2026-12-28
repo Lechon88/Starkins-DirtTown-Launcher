@@ -90,9 +90,9 @@ template<typename T>vector<T> load(FILE*f,int n){vector<T>a(n);if(fread(a.data()
 
 
 int main(){
- const char* names[]={"oak","birch","pine"};
- const float xs[]={-1.6f,0.f,1.6f};
- for(int s=0;s<3;s++){
+ const char* names[]={"maple","beech","linden","fir","shrub_s","shrub_l","pallet_fl","pallet_gc"};
+ const float xs[]={-4.9f,-3.3f,-1.7f,-.1f,1.3f,2.4f,3.8f,5.2f};
+ for(int s=0;s<8;s++){
   string file=string("starkins_greenkeeper/")+names[s]+".mesh";
   FILE*f=fopen(file.c_str(),"rb");if(!f)return 1;
   auto h=load<int>(f,6);auto nodes=load<Node>(f,h[2]);auto groups=load<Group>(f,h[3]);auto vv=load<Vertex>(f,h[4]);auto idx=load<int>(f,h[5]);fclose(f);
@@ -104,5 +104,6 @@ int main(){
   }
  }
  View light({-.7,1.7,.6},2048,2048,{0,0,0},100);light.fit();light.raster(nullptr);
- View camera({.16,.22,1},2400,800,{0,0,0},100);camera.fit();camera.raster(&light);camera.save("greenkeeper-v020.raw",2);
+ View camera({.12,.35,1},2400,800,{0,0,0},100);camera.fit();camera.raster(&light);camera.save("greenkeeper-v030.raw",2);
 }
+
