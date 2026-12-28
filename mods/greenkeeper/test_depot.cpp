@@ -13,12 +13,26 @@ int main(){
  rows[2]={"stock_tool","Stock tool","stock tool",1,1,{}};
  List l{uintptr_t(rows.data()),3,5};
  assert(add_oak_row((uintptr_t)&l,{l.data,l.count})==CatalogResult::Added);
- assert(l.count==4&&rows[3].id==oakId&&rows[3].category==0&&rows[3].spawnable==1);
+ assert(l.count==4&&rows[3].id==oakId&&rows[3].category==ATTACHMENT_CATEGORY&&rows[3].spawnable==1);
  assert(add_oak_row((uintptr_t)&l,{l.data,l.count})==CatalogResult::Present&&l.count==4);
  rows[4]={"other","Other","other",1,1,{}};l.count=5;
  remove_own_oak_row((uintptr_t)&l);assert(l.count==4&&strcmp(rows[3].id,"other")==0&&strcmp(rows[0].id,"pipe")==0);
  l.capacity=4;assert(add_oak_row((uintptr_t)&l,{l.data,l.count})==CatalogResult::Full&&l.count==4);
  assert(add_oak_row((uintptr_t)&l,{l.data,1})==CatalogResult::Invalid);
+ // The five pot types must be visible and spawnable, like every other item.
+ std::array<CatalogRow,32> plantRows{};
+ plantRows[0]={"stock","Stock","stock",1,1,{}};
+ List allKinds{(uintptr_t)plantRows.data(),1,plantRows.size()};
+ for(int k=0;k<PLANT_COUNT;k++){
+  assert(depot_item(k));assert(add_oak_row((uintptr_t)&allKinds,{allKinds.data,allKinds.count},k)==CatalogResult::Added);
+  assert(plantRows[k+1].category==1&&plantRows[k+1].spawnable==1);
+  assert(!strcmp(plantRows[k+1].id,seedlings[k].id));
+ }
+ assert(allKinds.count==PLANT_COUNT+1);
+ for(int k=0;k<PLANT_COUNT;k++)assert(add_oak_row((uintptr_t)&allKinds,{allKinds.data,allKinds.count},k)==CatalogResult::Present);
+ assert(allKinds.count==PLANT_COUNT+1);
+ for(int k=0;k<PLANT_COUNT;k++)remove_own_oak_row((uintptr_t)&allKinds,k);
+ assert(allKinds.count==1&&!strcmp(plantRows[0].id,"stock"));
  std::vector<unsigned char> registry(0x60),items(0x70),cfg(0x100);
  auto put=[](auto& v,size_t i,auto a){memcpy(v.data()+i,&a,sizeof a);};
  put(registry,0x30,List{(uintptr_t)items.data(),1,1});put(items,0,(uintptr_t)oakId);put(items,8,uint64_t(strlen(oakId)));put(items,0x60,(uintptr_t)cfg.data());

@@ -1,0 +1,3 @@
+STARKINS ROADGUARD 1.0.2
+F7 verankert oder loest eine einzelne Planke. Keine Kopplung. Nach dem Laden alle frueher verbundenen Planken einzeln pruefen. Alle Spieler aktualisieren. Depotlimit 128.
+

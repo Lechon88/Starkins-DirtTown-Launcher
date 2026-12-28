@@ -264,7 +264,7 @@ def make_extra(spec):
 for spec in PLANTS[3:]:make_extra(spec)
 
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.0.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.1.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
   for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)
 

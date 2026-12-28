@@ -1,5 +1,5 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.3.0"
+version = "0.3.1"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
@@ -15,4 +15,14 @@ help = "Multiplayer: Setzling pflanzen (Gast sendet Anfrage an Host)."
 name = "carry_pot"
 default = "Alt+E"
 help = "Blumentopf oder Bodendecker aufnehmen bzw. abstellen."
+
+[[site_edit]]
+file = "world.toml"
+find = "parked_each = 2"
+replace = "parked_each = 128"
+
+[[site_edit]]
+file = "world.toml"
+find = "parked_each = 64"
+replace = "parked_each = 128"
 

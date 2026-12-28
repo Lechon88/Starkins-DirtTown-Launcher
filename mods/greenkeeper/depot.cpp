@@ -15,6 +15,7 @@ const MLApi* api=nullptr;
 struct List{uintptr_t data;uint64_t count,capacity;};
 bool copy(uintptr_t p,void* out,size_t len){SIZE_T got=0;return p>=0x10000&&ReadProcessMemory(GetCurrentProcess(),reinterpret_cast<const void*>(p),out,len,&got)&&got==len;}
 template<class T>bool read(uintptr_t p,T& v){return copy(p,&v,sizeof v);}
+constexpr uint8_t ATTACHMENT_CATEGORY=1;
 constexpr uintptr_t CATALOG_FN=0x5837E0, CATALOG_LIST=0x20952E0, MOD_REGISTRY=0x1D17CF0;
 struct CatalogRow { const char* id; const char* name; const char* search; uint8_t category,spawnable; uint8_t pad[6]; };
 static_assert(sizeof(CatalogRow)==32);
@@ -53,12 +54,18 @@ CatalogResult add_oak_row(uintptr_t listAddress,const CatalogSpan& span,int kind
  bool sample=false;
  for(uint64_t i=0;i<list.count;i++){
   CatalogRow r{};if(!read(list.data+i*sizeof r,r)||!r.id||!r.name||r.category>3||r.spawnable>1)return CatalogResult::Invalid;
-  if(text_is(r.id,seed.id))return CatalogResult::Present;
+  if(text_is(r.id,seed.id)){
+   if(r.category==ATTACHMENT_CATEGORY&&r.spawnable==1)return CatalogResult::Present;
+   // Update only our own live row, never change an unrelated mod's record.
+   if(r.id!=seed.id)return CatalogResult::Invalid;
+   r.category=ATTACHMENT_CATEGORY;r.spawnable=1;
+   return copyout(list.data+i*sizeof r,&r,sizeof r)?CatalogResult::Present:CatalogResult::Invalid;
+  }
   if(r.spawnable==1&&r.category<=2)sample=true;
  }
  if(!sample)return CatalogResult::Invalid; // assert the live registry matches our tested row layout
  if(list.count==list.capacity)return CatalogResult::Full;
- CatalogRow entry{seed.id,seed.name,seed.search,0,1,{}};
+ CatalogRow entry{seed.id,seed.name,seed.search,ATTACHMENT_CATEGORY,1,{}};
  // Write inside the game's already allocated row buffer; do not reallocate or free it.
  if(!copyout(list.data+list.count*sizeof entry,&entry,sizeof entry))return CatalogResult::Invalid;
  uint64_t count=list.count+1;
@@ -91,8 +98,8 @@ bool register_oak(bool enabled,ULONGLONG now){
   if(result==CatalogResult::Added){api->Log(ID,"GK_SEEDLING_DEPOT registered %s",seedlings[k].id);++span.count;}
   if(result==CatalogResult::Added||result==CatalogResult::Present)++available;
  }
- registeredNotice=available==PLANT_COUNT-(PALLET_FIRST-POT_FIRST);
- if(!registeredNotice&&!catalogWarn){api->Log(ID,"GK_SEEDLING_DEPOT %d/%d available",available,PLANT_COUNT-(PALLET_FIRST-POT_FIRST));catalogWarn=true;}
+ registeredNotice=available==PLANT_COUNT;
+ if(!registeredNotice&&!catalogWarn){api->Log(ID,"GK_SEEDLING_DEPOT %d/%d available",available,PLANT_COUNT);catalogWarn=true;}
  if(registeredNotice)catalogWarn=false;
  return registeredNotice;
 }
@@ -552,7 +559,7 @@ bool clear_other_machines(const List& list,uint64_t skip,uintptr_t player,double
 }
 bool set_state(uintptr_t addr,float value){return addr&&copyout(addr,&value,sizeof value);}
 // Host authority applies even if the request was issued on a guest.
-enum PlantResult:uint32_t { PLANTED=1, NO_TARGET, NO_AUTHORITY, NOT_UPRIGHT, TOO_FAR, BAD_GROUND, CHAIN_ATTACHED, OBSTRUCTED, NOT_READY, PLANT_ERROR, LIMIT_REACHED, POT_TAKEN, POT_DROPPED, PALLET_EMPTY, ONE_POT, PUT_DOWN_FIRST, POT_DEPOT };
+enum PlantResult:uint32_t { PLANTED=1, NO_TARGET, NO_AUTHORITY, NOT_UPRIGHT, TOO_FAR, BAD_GROUND, CHAIN_ATTACHED, OBSTRUCTED, NOT_READY, PLANT_ERROR, LIMIT_REACHED, POT_TAKEN, POT_DROPPED, PALLET_EMPTY, ONE_POT, PUT_DOWN_FIRST, POT_DEPOT, POT_NOT_REGISTERED, POT_SPAWN_REFUSED };
 const char* plant_feedback(uint32_t r){
  switch(r){
  case PLANTED:return "GreenKeeper: Gepflanzt! Baum waechst von selbst.";
@@ -570,7 +577,9 @@ const char* plant_feedback(uint32_t r){
  case PALLET_EMPTY:return "GreenKeeper: Palette leer";
  case ONE_POT:return "GreenKeeper: Erst die getragene Pflanze abstellen";
  case PUT_DOWN_FIRST:return "GreenKeeper: Pflanze erst abstellen";
- case POT_DEPOT:return "GreenKeeper: Topf im Depot geliefert";
+ case POT_DEPOT:return "GreenKeeper: Topf geliefert, bitte aufnehmen";
+ case POT_NOT_REGISTERED:return "GreenKeeper: Topf noch nicht im Depot registriert";
+ case POT_SPAWN_REFUSED:return "GreenKeeper: Lieferung abgelehnt - bitte Depot und Spiel-Log pruefen";
  default:return "GreenKeeper: Pflanzung nicht bestaetigt";
  }
 }
@@ -807,7 +816,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.0 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.1 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

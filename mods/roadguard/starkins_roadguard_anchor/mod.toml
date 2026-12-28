@@ -1,0 +1,18 @@
+name = "Starkins RoadGuard - Anchors"
+version = "1.0.2"
+author = "Starkins"
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+events = ["tick"]
+description = "F7 anchors or releases one RoadGuard rail. Host and guests need version 1.0.2."
+
+[[setting]]
+name = "diagnose"
+default = "F7"
+help = "Toggle the nearest placed RoadGuard world anchor."
+
+[[site_edit]]
+file = "world.toml"
+find = "parked_each = 2"
+replace = "parked_each = 128"
+

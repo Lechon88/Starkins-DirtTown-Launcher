@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 76,
+  "revision": 77,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -14,17 +14,17 @@
     {
       "id": "roadguard",
       "name": "Leitplanken",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "STRASSENBAU",
       "description": "13 einzelne Leitplanken für deine Baustelle. Gerade Stücke von 2 bis 8 m, sechs Kurven, Doppelplanke und beide Endstücke.",
-      "notes": "F7 verankert oder löst die nächste Planke. Kopplung und Automatik entfernt. Nach dem Laden einer alten Reihe jede Planke einzeln prüfen und bei Bedarf neu verankern. Depotlimit 64. Host und Gäste müssen aktualisieren.",
+      "notes": "F7 verankert oder löst die nächste Planke. Kopplung und Automatik entfernt. Nach dem Laden einer alten Reihe jede Planke einzeln prüfen und bei Bedarf neu verankern. Depotlimit 128. Host und Gäste müssen aktualisieren.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c",
       "asset": {
-        "file": "Starkins_RoadGuard_v1.0.1.zip",
-        "bytes": 2153882,
-        "sha256": "7ecfbd3473fb29db0e8f8c4f82c72f1a3621dce0964afe96f7ac36b4b5797181",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v1.0.1/Starkins_RoadGuard_v1.0.1.zip"
+        "file": "Starkins_RoadGuard_v1.0.2.zip",
+        "bytes": 2153884,
+        "sha256": "a3092f62fd8e5c37ec450ba664f3dc846cb9ce39149429f368708d6dc1470220",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/roadguard/v1.0.2/Starkins_RoadGuard_v1.0.2.zip"
       },
       "checks": [
         {
@@ -293,8 +293,9 @@
           "scope": "game",
           "path": "mods/starkins_roadguard_anchor/mod.toml",
           "entry": "starkins_roadguard_anchor/mod.toml",
-          "sha256": "0d82a8879341debe8a7e76b3cc6f208286adeab738dc800210d114a57889472f",
+          "sha256": "192e85faac6fb6f58625dcacc15c1cb40467a71655fbc040e0fbd6358f681025",
           "previous": [
+            "0d82a8879341debe8a7e76b3cc6f208286adeab738dc800210d114a57889472f",
             "7be51f92cac5cbbba83afd31ab56016a13de2e3d34b2733c237bfa7cb8be2c16",
             "f3b151697eca389585f6936a6dc4dace3eeb058b9b40e8f342eaf5a12d5605b9",
             "0d911900cbaf64d8000b869951882acc3bcc23c599399840474dea5f27729f9b",
@@ -1057,10 +1058,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.3.0.zip",
-        "bytes": 1337741,
-        "sha256": "0c5d1f85f0b2e169a159602f56d3c314edb87a85e9df109d4d808bc6c26506d5",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.0/Starkins_GreenKeeper_v0.3.0.zip"
+        "file": "Starkins_GreenKeeper_v0.3.1.zip",
+        "bytes": 1338141,
+        "sha256": "dd2a36f8d8531395521b050d3e58a435e32e803ad7ee0eb237e0a33409922822",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.1/Starkins_GreenKeeper_v0.3.1.zip"
       },
       "preview": {
         "file": "greenkeeper-v030.png",
@@ -1283,8 +1284,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "6ee7c9c61c2999966ee27fc35a5e4b636f79e1ce20bed10bc4feaf2045b89aed",
+          "sha256": "5ba774d7ae34bba9b6089705c265d19c0e766b5dfceaa79642e17e7f6d47a7de",
           "previous": [
+            "6ee7c9c61c2999966ee27fc35a5e4b636f79e1ce20bed10bc4feaf2045b89aed",
             "75b77146c9da1f8ea7983f7728c0c1e756ce59c5012b10323d93f5635a1619fa",
             "feecc65363994ab2d55c813d817eac81f0c12519c7a78392e4117cb7ec786a23",
             "50cc0adaaecd6d87cc8f320f93864fafbf58c0e7c08f8bebcf013eaf33e87225",
@@ -1442,8 +1444,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "031a80f0a6d3e8e6a1d5f73b19dae144e9ee6c670fa3432f0c8f19e1b1f2de74",
+          "sha256": "7c657ccf3db1c96d8b81ac66c522cf13c1948d90d3c8e43d790c5bb390338e31",
           "previous": [
+            "031a80f0a6d3e8e6a1d5f73b19dae144e9ee6c670fa3432f0c8f19e1b1f2de74",
             "e7d553aa09f37680b1cc6d8e9ce24935f9e9e93230190a431dd81a6262063bb2",
             "d7b736ff6f61f6db5a13a7e8a0395bf5e010567bc313e55632a786cf1962dbe9",
             "9eb57dc0db46747658726f29133e7a7ba45229152cec27acfc5cdef06b26594c",
@@ -1461,8 +1464,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "eedc51efef3a4bb207ffa05fbb5867490c9dc0bf164aac0e7b8b66b9ef4ec132",
+          "sha256": "319bae53e722c10688d39ff26a9487a6e1be3b19472a2d3dcc39df9c13bc2402",
           "previous": [
+            "eedc51efef3a4bb207ffa05fbb5867490c9dc0bf164aac0e7b8b66b9ef4ec132",
             "14b9a84dd0626a9f738f957e509b7a05948e68d962d854283ddb8ec2d4e322b2",
             "16241c89043ed09d3b895397d0c3d765d058a873ec925b02b3e4b4a9aee0a29a",
             "430d5927bee6d6bcfe1d66d4b32f14ad7a834c1ad635f75c8371d02e2181c688",
@@ -1478,11 +1482,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Sieben Baumarten, Sträucher und Hecken sowie Blumen- und Bodendeckerpaletten mit je sechs einzeln entnehmbaren Pflanzen. Automatisches Wachstum in rund 20 Minuten.",
-      "notes": "TEST 0.3.0: Bäume, Sträucher, Hecken und Paletten im Depot spawnen. Kette zum Transport nutzen, abstellen und abhängen. F pflanzt bzw. entnimmt einen Topf (6 je Palette). Alt+E nimmt einen einzelnen Topf auf oder stellt ihn ab; anschließend F zum Pflanzen. Eiche/Birke/Kiefer bleiben native Bäume; neue Baumarten und Zierpflanzen sind eigene Modelle mit fixiertem Wurzelbereich, ohne native Fällphysik. Pflanzen wachsen selbstständig bis zur festen Maximalgröße. Keine Bewässerung nötig. Multiplayer testweise hostautorisiert; gleicher Modstand auf allen PCs. Neue Palette, physische Topflieferung, Speichern/Laden und Multiplayer noch nicht im Spiel verifiziert. Zunächst auf Testkarte ausprobieren. Maximal 128 zusätzliche Pflanzenobjekte im Multiplayer-Snapshot. Das Objektlimit des Spiels gilt weiterhin.",
+      "notes": "TEST 0.3.1: Alle 18 Artikel unter Anbaugeräte. Bäume, Sträucher, Hecken und Paletten spawnen, mit Kette transportieren, abstellen und abhängen. F pflanzt bzw. entnimmt einen Topf (6 je Palette). Alt+E nimmt einen einzelnen Topf auf oder stellt ihn ab; anschließend F zum Pflanzen. Töpfe jetzt spawnbar registriert. Gemeinsames Depotlimit 128 für alle Anbaugeräte, automatisch bei installiertem/aktivem GreenKeeper oder RoadGuard 1.0.2. Native Bäume Eiche/Birke/Kiefer; neue Baumarten und Zierpflanzen sind eigene Modelle mit fixiertem Wurzelbereich, ohne native Fällphysik. Rund 20 Minuten automatisches Wachstum. Multiplayer testweise hostautorisiert; gleiche Mod-Version auf allen PCs. Neue Topflieferung und Multiplayer bitte im Spiel auf Testkarte prüfen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

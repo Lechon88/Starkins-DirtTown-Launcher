@@ -47,7 +47,7 @@ for name,label,category,depth,scale,spacing in PLANTS[3:]:
   pid,mat,start,count,base=struct.unpack_from('<5I',b,off+20*j)
   assert pid<n and count%3==0 and base+max(index[start:start+count])<v
  assert 1<=scale<=4 and spacing>=0
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.0.zip') as z:
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.1.zip') as z:
  assert z.testzip() is None
  assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.

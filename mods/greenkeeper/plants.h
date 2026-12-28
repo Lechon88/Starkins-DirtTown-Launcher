@@ -46,6 +46,6 @@ constexpr bool valid_kind(int k){return k>=0&&k<PLANT_COUNT;}
 constexpr bool custom_plant(int k){return valid_kind(k)&&rules[k].category!=NATIVE&&rules[k].category!=PALLET;}
 constexpr bool is_pot(int k){return valid_kind(k)&&rules[k].category==POT;}
 constexpr bool is_pallet(int k){return valid_kind(k)&&rules[k].category==PALLET;}
-constexpr bool depot_item(int k){return valid_kind(k)&&!is_pot(k);}
+constexpr bool depot_item(int k){return valid_kind(k);}
 constexpr int POT_FIRST=11,PALLET_FIRST=16,PALLET_CAPACITY=6;
 

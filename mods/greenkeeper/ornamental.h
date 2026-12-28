@@ -83,14 +83,25 @@ uint32_t carry_action(uintptr_t site,const Physics& ph,const List& machines,uint
  return begin_carry(site,ph,machines,t.machine,walker,player,session);
 }
 // Call the game's own depot routine; only a genuinely new item may consume a slot.
-uintptr_t spawn_fresh_pot(uintptr_t site,int kind,const List& before){
+uintptr_t spawn_fresh_pot(uintptr_t site,int kind,const List& before,uint32_t& status){
+ status=POT_NOT_REGISTERED;
  if(!motion_ok||!is_pot(kind)||!oak_loaded([&](){uintptr_t r=0;read(reinterpret_cast<uintptr_t>(api->game)+MOD_REGISTRY,r);return r;}(),kind))return 0;
+ // The native spawn-beside routine checks catalog membership and spawnable.
+ // Register the named pot now if the ordinary frame-registration has not run.
+ const auto base=reinterpret_cast<uintptr_t>(api->game);
+ CatalogSpan span{};auto getter=reinterpret_cast<CatalogFn>(base+CATALOG_FN);
+ if(!catalogOk||getter(&span)!=&span)return 0;
+ auto row=add_oak_row(base+CATALOG_LIST,span,kind);
+ if(row!=CatalogResult::Added&&row!=CatalogResult::Present){
+  api->Log(ID,"GK_POT_CATALOG_REFUSED id=%s result=%d",seedlings[kind].id,int(row));return 0;
+ }
+ status=POT_SPAWN_REFUSED;
  std::vector<uintptr_t> existing;
  for(uint64_t i=0;i<before.count;i++){uintptr_t m=0;if(!read(before.data+i*8,m))return 0;existing.push_back(m);}
  NStr str{};str.n=strlen(seedlings[kind].id);if(str.n>=sizeof str.buf)return 0;
  memcpy(str.buf,seedlings[kind].id,str.n+1);str.p=str.buf;
  int result=reinterpret_cast<SpawnFn>(api->game+SPAWN)(site,&str,nullptr,0);
- if(result<0)return 0;
+ if(result<0){api->Log(ID,"GK_POT_SPAWN_REFUSED id=%s result=%d",seedlings[kind].id,result);return 0;}
  List after{};if(!machines_at(site,after))return 0;
  uintptr_t found=0;
  for(uint64_t i=0;i<after.count;i++){
@@ -99,6 +110,7 @@ uintptr_t spawn_fresh_pot(uintptr_t site,int kind,const List& before){
    if(found)return 0;found=m;
   }
  }
+ if(!found)api->Log(ID,"GK_POT_NO_FRESH id=%s result=%d",seedlings[kind].id,result);
  return found;
 }
 uint32_t take_from_pallet(uintptr_t site,const Physics& ph,const List& before,uint64_t index,uintptr_t m,int kind,
@@ -112,7 +124,8 @@ uint32_t take_from_pallet(uintptr_t site,const Physics& ph,const List& before,ui
  if(!root_body(m,ph,a)||!upright(a.body)||!root_pos(m,pos)||!api->MachineName(m,name,sizeof name))return NOT_UPRIGHT;
  if(std::hypot(player[0]-pos[0],player[2]-pos[2])>2.5||std::abs(player[1]-pos[1])>2.8)return TOO_FAR;
  if(!chain_clear(site,a.id,index))return CHAIN_ATTACHED;
- auto fresh=spawn_fresh_pot(site,pot,before);if(!fresh)return LIMIT_REACHED;
+ double lift[3]{};if(!ground_point(site,player,yaw_for(walker),true,lift))return BAD_GROUND;
+ uint32_t status=POT_SPAWN_REFUSED;auto fresh=spawn_fresh_pot(site,pot,before,status);if(!fresh)return status;
  List after{};Physics updated{};
  if(!machines_at(site,after)||!physics_at(site+0x4a40,updated)||!present(after,m))return POT_DEPOT;
  float s=0,n=0;uintptr_t ageAddr=0;char current[128]{};
