@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 71,
+  "revision": 72,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1057,16 +1057,16 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.1.7.zip",
-        "bytes": 294855,
-        "sha256": "c0bc8df9de3f671737dc66f5f82a568c08301f5e72f31d2e2c41cd3bcd4689a2",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.7/Starkins_GreenKeeper_v0.1.7.zip"
+        "file": "Starkins_GreenKeeper_v0.1.8.zip",
+        "bytes": 294912,
+        "sha256": "78b32ce507e142494f35f777186ea5566461f3b584010061d83c0b18e1217104",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.8/Starkins_GreenKeeper_v0.1.8.zip"
       },
       "preview": {
-        "file": "greenkeeper_v012.png",
-        "bytes": 88767,
-        "sha256": "114ee340d5899a20f4a261362d21e096581511a713549c16a346f09f6ee55338",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/greenkeeper_v012.png"
+        "file": "greenkeeper-original-oak.png",
+        "bytes": 127870,
+        "sha256": "b32b2d4d0b4d08284efe4d7391045ca8f73000051cb1499b97837fe4650e4c79",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/art/greenkeeper-original-oak.png"
       },
       "checks": [
         {
@@ -1085,8 +1085,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "578366e921926ce28f82f9f68febd983f79d2036db1a0a181eae419ba8c2c07b",
+          "sha256": "5c6ed20bd77f483e820859b680bdf0f5d44d62d1d425dd3d8616927ec3623e2f",
           "previous": [
+            "578366e921926ce28f82f9f68febd983f79d2036db1a0a181eae419ba8c2c07b",
             "aa2fa9f47468bb87b28c88349c4978df156f625fa77057f419a400a79427fcf4",
             "0eb18269cfb4e6a63b4dc5756f660e85497ce92e2b389bb91eab4e92b10b6aab",
             "2d770118537e1ab7a9b023d86df746d618093664ec8f1aaccdce289c9ac2f913",
@@ -1155,8 +1156,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "763e28cf27ab94f0ac5fe44f4e0ea60a4052193346004670b24fbfd8e0943908",
+          "sha256": "5ce5636d53b57d5e2cd8c28f028428b460d8c55904536bd0857593f111335781",
           "previous": [
+            "763e28cf27ab94f0ac5fe44f4e0ea60a4052193346004670b24fbfd8e0943908",
             "713961db1b94c345c7eec191afa87284ee05d2719f8d78968c332b708a4c4199",
             "d6abd74567e6777729a753f01c898000860984107fb23d7f85bafd0f43b06bf7",
             "636abec6a0c020166ad6c64572143e2d948f61be10aad8881f6feaaf9cc0033e",
@@ -1169,8 +1171,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "31d6791c671ec9b30dbe624e1a7166a212ef34934ef2d90f402d3c4e9bc022bb",
+          "sha256": "4ed3da2d52b232faf19ce57471cdcfa9e9bef5fe518276aa6337cac938318a8c",
           "previous": [
+            "31d6791c671ec9b30dbe624e1a7166a212ef34934ef2d90f402d3c4e9bc022bb",
             "b5b3574d0a11e221a650be699acf6737a5aa3fedcbb4b34eaaaa3777518d80cc",
             "bb70b82b041326c918df7e844fda90115cd01b8858c86ae6c1b4dbf53da8e5df",
             "3e549319a317f80e7aaf20c6cc84b84321e2934f0f4ac725223e339f5e04c24e",
@@ -1181,11 +1184,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
-      "description": "Pflanze eine Eiche per Knopfdruck, gieße sie und beobachte ihr Wachstum. Ein einziges Baummodell wächst aus dem gepflanzten Setzling.",
-      "notes": "0.1.7: Eiche, Birke und Kiefer im Depot spawnen, mit Kette und Bagger transportieren, aufrecht absetzen, Kette abhaengen, neben den Ballen stellen und F druecken. Native Baum-Erzeugung und Entfernung des Transportballens. Automatisches Wachstum in kleinen 0.25-m-Schritten (etwa alle 4 s bei freier Umgebung), Groesse und Zuordnung im nativen Baumdatensatz. Beschaedigte/umgefallene Baeume wachsen nicht weiter. Testversion fuer Einzelspieler; bitte Pflanzung, Wachstum und erneutes Laden pruefen.",
+      "description": "Transportiere Eichen, Birken und Kiefern mit Bagger und Kette. Pflanze sie mit F – echte Dirt-Town-Bäume wachsen danach automatisch.",
+      "notes": "0.1.8: Automatisches Wachstum in 2.5-cm-Schritten (etwa alle 0.4 s bei wenigen Baeumen); bei vielen Baeumen begrenzt ein gemeinsames Rechenbudget die Aktualisierungen. Native Baumgrafik nach dem Pflanzen, separate Transportsetzlinge davor. Vorhandene native Baeume behalten ihre Groesse. Einzelspieler-Testversion.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

@@ -84,7 +84,7 @@ int main(){
  uint32_t tag=plant_seed(2,31.2,44.1);
  assert(tagged_tree(2,tag,31.2,44.1)&&tagged_tree(2,tag,31.200001,44.099998));
  assert(!tagged_tree(1,tag,31.2,44.1)&&!tagged_tree(2,tag,32.2,44.1)&&!tagged_tree(2,0,31.2,44.1));
- assert(growth_height(2,16)==2.25f&&growth_height(15.9f,16)==16.f);
+ assert(std::abs(growth_height(2,16)-2.025f)<.00001f&&growth_height(15.99f,16)==16.f);
  assert(seedling_name("gk_oak")==0&&seedling_name("delivered_gk_birch_12")==1&&seedling_name("gk_pine_4")==2);
  assert(seedling_name("gk_oak_fork")==-1&&seedling_name("truck")==-1);
  std::array<CatalogRow,6> all{};all[0]={"stock","Stock","stock",0,1,{}};

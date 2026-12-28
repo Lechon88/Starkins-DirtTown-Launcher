@@ -496,7 +496,7 @@ bool chain_clear(uintptr_t site,uint32_t body,uint64_t machine){
 // Persist ownership in the native tree's existing variation seed. A keyed
 // coordinate/species checksum distinguishes our own plantings after reload;
 // no game-owned native tree from the original map is explicitly enrolled.
-// Coordinates snap to centimetres before placement to survive float roundtrip.
+// Coordinates snap to decimetres before placement to survive float roundtrip.
 uint32_t plant_seed(uint32_t species,double x,double z){
  uint32_t ix=uint32_t(int64_t(std::llround(x*10))),iz=uint32_t(int64_t(std::llround(z*10)));
  uint32_t h=ix*0x9e3779b9u^iz*0x85ebca6bu^species*0x27d4eb2du^0x474b71bdu;
@@ -507,7 +507,9 @@ bool tagged_tree(uint32_t species,uint32_t seed,double x,double z){
  return species<128&&std::isfinite(x)&&std::isfinite(z)&&std::abs(x)<1e7&&std::abs(z)<1e7&&
         (seed&0xfff00000u)==0x47500000u&&seed==plant_seed(species,x,z);
 }
-float growth_height(float current,float reference){return std::min(reference,current+.25f);}
+constexpr float GROW_STEP=.025f;
+constexpr ULONGLONG GROW_INTERVAL=400,GROW_BUDGET=100;
+float growth_height(float current,float reference){return std::min(reference,current+GROW_STEP);}
 struct GrowthClock{uint32_t seed,species;float x,z;ULONGLONG next=0;};
 std::vector<GrowthClock> clocks;
 ULONGLONG plantAt=0,growAt=0;
@@ -574,7 +576,7 @@ void plant_requested(uintptr_t site,const Physics& physics,const List& machines,
   List after{};bool missing=read(site+0x15760,after)&&after.data&&after.count<=4096;
   if(missing)for(uint64_t j=0;j<after.count;j++){uintptr_t v=0;if(!read(after.data+j*8,v)||v==m){missing=false;break;}}
   if(missing){
-   clocks.push_back({r.seed,r.species,r.x,r.z,GetTickCount64()+4000});
+   clocks.push_back({r.seed,r.species,r.x,r.z,GetTickCount64()+GROW_INTERVAL});
    api->Log(ID,"GK_PLANT_OK %s; carrier consumed; automatic growth",def->name.c_str());
    test_message("GreenKeeper: Gepflanzt! Baum waechst von selbst.");
   }else{
@@ -596,9 +598,10 @@ bool resize_native(uintptr_t site,const List& trees,uint64_t index,const NativeP
 }
 void automatic_growth(uintptr_t site,const Physics& physics,const List& machines,const List& trees,const std::vector<NativeSpecies>& defs,ULONGLONG now){
  if(growthFailed||!growthLayout||!native_refresh||!original_rebuild||!trees.count)return;
- // At most one native collision rebuild per 400 ms globally. Rotate fairly
+ // At most one native collision rebuild per 100 ms globally. Rotate fairly
  // through the tree registry so multiple planted trees grow concurrently.
- for(uint64_t j=0;j<trees.count;j++){
+ const uint64_t budget=std::min<uint64_t>(trees.count,256);
+ for(uint64_t j=0;j<budget;j++){
   uint64_t i=(growCursor+j)%trees.count;uintptr_t obj=trees.data+i*TREE_STRIDE;
   uint32_t species=0,seed=0,id=INVALID;float scale=0;double p[3]{};
   if(!read(obj,species)||!read(obj+8,seed)||(seed&0xfff00000u)!=0x47500000u||
@@ -608,7 +611,7 @@ void automatic_growth(uintptr_t site,const Physics& physics,const List& machines
   float ref=reference_for(defs,species),h=ref*scale;
   if(ref<=0||h<1.8f||h>=ref-.001f)continue;
   auto it=std::find_if(clocks.begin(),clocks.end(),[&](const GrowthClock& c){return c.seed==seed&&c.species==species&&std::abs(c.x-p[0])<.05&&std::abs(c.z-p[2])<.05;});
-  if(it==clocks.end()){clocks.push_back({seed,species,t.x,t.z,now+4000});continue;}
+  if(it==clocks.end()){clocks.push_back({seed,species,t.x,t.z,now+GROW_INTERVAL});continue;}
   if(now<it->next)continue;
   uintptr_t body=body_for(physics,id);
   if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.8)){it->next=now+1000;continue;}
@@ -618,10 +621,12 @@ void automatic_growth(uintptr_t site,const Physics& physics,const List& machines
    growthFailed=true;api->Log(ID,"GK_AUTO_GROW_UNVERIFIED seed=%08x; stopped for current map",seed);
    test_message("GreenKeeper: Wachstum fuer diese Karte pausiert");return;
   }
-  it->next=now+4000;growCursor=i+1;
-  api->Log(ID,"GK_AUTO_GROW_OK seed=%08x height=%.2f/%.2f",seed,next*ref,ref);
+  it->next=now+GROW_INTERVAL;growCursor=i+1;
+  // Log milestones instead of every tiny collider rebuild.
+  if(int(h*2)!=int(next*ref*2)||next>=.9999f)api->Log(ID,"GK_AUTO_GROW_OK seed=%08x height=%.2f/%.2f",seed,next*ref,ref);
   return;
  }
+ growCursor=(growCursor+budget)%trees.count;
 }
 void native_test_tick(uintptr_t site){
  if(!site){testSite=testSystem=0;clocks.clear();plantAt=growAt=0;growCursor=0;growthFailed=plantFailed=false;return;}
@@ -639,7 +644,7 @@ void native_test_tick(uintptr_t site){
  if(now>=plantAt){plantAt=now+100;plant_requested(site,physics,machines,trees,defs);}
  // Native consumption may have changed both arrays; acquire them anew.
  if(now>=growAt){
-  growAt=now+400;
+  growAt=now+GROW_BUDGET;
   if(physics_at(site+0x4a40,physics)&&read(site+0x15760,machines)&&machines.data&&machines.count<=4096&&machines.capacity>=machines.count&&native_standing(site,trees))
    automatic_growth(site,physics,machines,trees,defs,now);
  }
@@ -683,7 +688,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.1.7 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.1.8 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
