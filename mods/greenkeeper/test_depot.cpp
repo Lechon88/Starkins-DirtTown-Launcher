@@ -14,6 +14,27 @@ static void mock_animation(uintptr_t walker,uintptr_t,float){
 }
 int main(){
  {
+  for(int k=0;k<PLANT_COUNT;k++){
+   assert(ornamental_scale(k,-1)==1.f&&ornamental_scale(k,NAN)==1.f);
+   float prev=1.f;
+   for(int t=0;t<=1201;t++){
+    float v=ornamental_scale(k,float(t));
+    assert(std::isfinite(v)&&v>=prev&&v<=rules[k].scale);prev=v;
+   }
+   assert(std::abs(prev-rules[k].scale)<.00001);
+  }
+  double y=0;float ground[5]={2,2.01f,2.02f,2.03f,2.04f};
+  assert(ornamental::stable_base(ground,y)&&std::abs(y-2.052)<.001);
+  ground[2]=1.7f;assert(!ornamental::stable_base(ground,y));
+  ground[2]=NAN;assert(!ornamental::stable_base(ground,y));
+  assert(scheduled_height(8.5f,14.f,8.f,16000)==8.f);
+  assert(scheduled_height(2.f,14.f,6.f,0)==growth_height(2.f,14.f,6.f));
+  assert(scheduled_height(2.f,14.f,6.f,5000)>growth_height(2.f,14.f,6.f));
+  assert(scheduled_height(2.f,14.f,6.f,999999)<2.06f);
+  assert(!std::strcmp(plant_feedback(PLANTED),"GreenKeeper: Gepflanzt! Waechst von selbst."));
+  std::cout<<"PASS 18 growth caps, uneven terrain and blocked drop guards, bounded tree scheduling\n";
+ }
+ {
   using namespace ornamental;
   std::vector<uint8_t> walker(0x2000),config(0x300);
   uintptr_t w=(uintptr_t)walker.data(),vt=0x10000,cfg=(uintptr_t)config.data();

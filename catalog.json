@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 78,
+  "revision": 79,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1058,10 +1058,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.3.2.zip",
-        "bytes": 1523960,
-        "sha256": "ad35868c67e46ad7d01bfcdbfce8e8c08ef37a1248328fb77218385322c2b7f5",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.2/Starkins_GreenKeeper_v0.3.2.zip"
+        "file": "Starkins_GreenKeeper_v0.3.3.zip",
+        "bytes": 1286246,
+        "sha256": "b999c57bee5d6ae7c166c9f79b61ddfddecf335d9bbb546d5dd16bd463687eff",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.3.3/Starkins_GreenKeeper_v0.3.3.zip"
       },
       "preview": {
         "file": "greenkeeper-v030.png",
@@ -1074,25 +1074,37 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/beech.mesh",
           "entry": "starkins_greenkeeper/beech.mesh",
-          "sha256": "342ca2eebd1e6b4e23d9d230a53d89b64b30b8d6337bff6927cf3969b798be2f"
+          "sha256": "3f69d8e2a6ec6a91ec73f0410ec95ed1ccf9ac6a18eee4cc91a8065b45750472",
+          "previous": [
+            "342ca2eebd1e6b4e23d9d230a53d89b64b30b8d6337bff6927cf3969b798be2f"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/beech.toml",
           "entry": "starkins_greenkeeper/beech.toml",
-          "sha256": "6dc3ac9fa1a605c3ff39a43e35451910b54af581c3b1914a6cdcf807f4f6d0c8"
+          "sha256": "c8d129680bfc3c2751d81880df42b70e2c20f13c4610c46ebb7a8571f87a90e1",
+          "previous": [
+            "6dc3ac9fa1a605c3ff39a43e35451910b54af581c3b1914a6cdcf807f4f6d0c8"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/beech_render.luau",
           "entry": "starkins_greenkeeper/beech_render.luau",
-          "sha256": "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          "sha256": "0ab31335a2b9142c02ee7f1b82e4c5cad86f4b2d8e4c894f9c7b1115134868d3",
+          "previous": [
+            "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/birch.mesh",
           "entry": "starkins_greenkeeper/birch.mesh",
-          "sha256": "c081d410a30f9123fea7392277a718e2dd45037cf55cb75ac82812b414afeb2b"
+          "sha256": "f1b605b7d7e656e6be80f284895d183bfac87e8ffc82a48c68cbb56a51478bb5",
+          "previous": [
+            "c081d410a30f9123fea7392277a718e2dd45037cf55cb75ac82812b414afeb2b"
+          ]
         },
         {
           "scope": "profile",
@@ -1104,8 +1116,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/cover.mesh",
           "entry": "starkins_greenkeeper/cover.mesh",
-          "sha256": "c3cfa57a121f66ba9ced938f78939fad730fe33705254f7c8b5c0c2204fa7698",
+          "sha256": "1ef8ed82b043ef26322c39485c766f2ff574e573bc32d56763819b9c5d828832",
           "previous": [
+            "c3cfa57a121f66ba9ced938f78939fad730fe33705254f7c8b5c0c2204fa7698",
             "78b4d133f0f40e98731c60dbe387270f9d547781947799c0d9920c06a75122c0"
           ]
         },
@@ -1113,8 +1126,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/cover.toml",
           "entry": "starkins_greenkeeper/cover.toml",
-          "sha256": "ec464f1a79d84431baf98f123c53121394f228a7880a9afa55adf65738f4d357",
+          "sha256": "6e364a68791cf143cb98f3c640dc925b1d6750fd2b7645e0891dbc048eb3f84b",
           "previous": [
+            "ec464f1a79d84431baf98f123c53121394f228a7880a9afa55adf65738f4d357",
             "35d0f1710080064dd219a5391fc5c42af7d5ed4f4980d67e4fd53647c3cb1a01"
           ]
         },
@@ -1122,8 +1136,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/cover_render.luau",
           "entry": "starkins_greenkeeper/cover_render.luau",
-          "sha256": "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
+          "sha256": "561d84cdd6b903b87676e98f991463ebaf6672023b194321966e431e39d1ac5c",
           "previous": [
+            "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
             "e48928d2810d4d09ca5fcbc4b98445441d1f844943865cfa60045d423f8b9d84"
           ]
         },
@@ -1131,26 +1146,36 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/fir.mesh",
           "entry": "starkins_greenkeeper/fir.mesh",
-          "sha256": "ee463ed490a0f9c4e5d82fdc1163327692be59255c055d971d87e161a6cfe517"
+          "sha256": "16cd4f08b5bfa9cfff58f2b8b3b57be32f7f370fc6a78be30278217326b2693f",
+          "previous": [
+            "ee463ed490a0f9c4e5d82fdc1163327692be59255c055d971d87e161a6cfe517"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/fir.toml",
           "entry": "starkins_greenkeeper/fir.toml",
-          "sha256": "50f0d375b782ffffdb3516f8284baab4f70278ad26e1db288ba8ee6909d8b063"
+          "sha256": "d4490080f991d572d3f9eb6fba19f4aca96318c92d6219f30186699c905ec139",
+          "previous": [
+            "50f0d375b782ffffdb3516f8284baab4f70278ad26e1db288ba8ee6909d8b063"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/fir_render.luau",
           "entry": "starkins_greenkeeper/fir_render.luau",
-          "sha256": "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          "sha256": "0ab31335a2b9142c02ee7f1b82e4c5cad86f4b2d8e4c894f9c7b1115134868d3",
+          "previous": [
+            "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_p.mesh",
           "entry": "starkins_greenkeeper/flower_p.mesh",
-          "sha256": "89ed63b5c54ecf4f6b38b97ef90031907b90f2ace11b828068e03d5969d4b0b9",
+          "sha256": "61811d3e356deeb724192e166305f6c6681fce243d654880029bb67385ad1b18",
           "previous": [
+            "89ed63b5c54ecf4f6b38b97ef90031907b90f2ace11b828068e03d5969d4b0b9",
             "5abcdb402cd8034b7c3c20ff150381b7688c32ca78e3305fc90861dde83832d0"
           ]
         },
@@ -1158,8 +1183,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_p.toml",
           "entry": "starkins_greenkeeper/flower_p.toml",
-          "sha256": "0bd8d26991081e1a9d5dc97b5cf18c13fde4cae8c922def0b794726ec108b623",
+          "sha256": "626258daa42d6e3541f0979cdf0fc5783f1e4e53159f5460b7f9379eb370d247",
           "previous": [
+            "0bd8d26991081e1a9d5dc97b5cf18c13fde4cae8c922def0b794726ec108b623",
             "775702f215cc6193871f50bce626022719c98129944cb937d550201440f4b978"
           ]
         },
@@ -1167,8 +1193,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_p_render.luau",
           "entry": "starkins_greenkeeper/flower_p_render.luau",
-          "sha256": "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
+          "sha256": "561d84cdd6b903b87676e98f991463ebaf6672023b194321966e431e39d1ac5c",
           "previous": [
+            "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
             "e48928d2810d4d09ca5fcbc4b98445441d1f844943865cfa60045d423f8b9d84"
           ]
         },
@@ -1176,8 +1203,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_r.mesh",
           "entry": "starkins_greenkeeper/flower_r.mesh",
-          "sha256": "a0d9547fa076a51b14a61977e12a7054f0ca51571ac445ca0a4e2e4135287194",
+          "sha256": "3e3a3c0dde8d60a41f5d99dc519701c61c5933ac1988f6204f3037785f14ad29",
           "previous": [
+            "a0d9547fa076a51b14a61977e12a7054f0ca51571ac445ca0a4e2e4135287194",
             "a65aba54ed70e9545f4a9ee18c69948ccf1c096dc0cbb531f5cdadabe9af4b45"
           ]
         },
@@ -1185,8 +1213,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_r.toml",
           "entry": "starkins_greenkeeper/flower_r.toml",
-          "sha256": "3d67bf3dda159f0f503d52935e112f7158f5a872b8098977cd2bff81ead75d5c",
+          "sha256": "868604ca89c394dc0a0e15fa1afdc8cc6d5f48272b33d93cecd91debf7ddab32",
           "previous": [
+            "3d67bf3dda159f0f503d52935e112f7158f5a872b8098977cd2bff81ead75d5c",
             "cac19a7d52d3311f73d66667b0a90eabc8e4ec1bd260b29dc179fa175801fd7b"
           ]
         },
@@ -1194,8 +1223,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_r_render.luau",
           "entry": "starkins_greenkeeper/flower_r_render.luau",
-          "sha256": "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
+          "sha256": "561d84cdd6b903b87676e98f991463ebaf6672023b194321966e431e39d1ac5c",
           "previous": [
+            "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
             "e48928d2810d4d09ca5fcbc4b98445441d1f844943865cfa60045d423f8b9d84"
           ]
         },
@@ -1203,8 +1233,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_w.mesh",
           "entry": "starkins_greenkeeper/flower_w.mesh",
-          "sha256": "6b180535b448b65dd28281021e2e749ecfa957942f5e06fa81f11ad5b86d34df",
+          "sha256": "44ddabe481cc2fd97e09e123cbcaa1f1bc8c0d942c8bf93713a8adc54d057261",
           "previous": [
+            "6b180535b448b65dd28281021e2e749ecfa957942f5e06fa81f11ad5b86d34df",
             "fdee1ffdb24ff563361c0b4b1b46d4aee07ac9b8ec5379dc09fef3bbf97dd46e"
           ]
         },
@@ -1212,8 +1243,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_w.toml",
           "entry": "starkins_greenkeeper/flower_w.toml",
-          "sha256": "94ea0628c5e386a33848626f9786cda62f1244145add65e96b89e4c7ccf8fbd9",
+          "sha256": "9956bce4f973323e03b54e859cd7a68306bcd3191fc1d2c90cb11eb222334ca9",
           "previous": [
+            "94ea0628c5e386a33848626f9786cda62f1244145add65e96b89e4c7ccf8fbd9",
             "e5221d2f3f13067b1298663a6d7e07b9284d24c9ddc22c14994ff97a519c410f"
           ]
         },
@@ -1221,8 +1253,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_w_render.luau",
           "entry": "starkins_greenkeeper/flower_w_render.luau",
-          "sha256": "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
+          "sha256": "561d84cdd6b903b87676e98f991463ebaf6672023b194321966e431e39d1ac5c",
           "previous": [
+            "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
             "e48928d2810d4d09ca5fcbc4b98445441d1f844943865cfa60045d423f8b9d84"
           ]
         },
@@ -1230,8 +1263,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_y.mesh",
           "entry": "starkins_greenkeeper/flower_y.mesh",
-          "sha256": "7ff120cf9064174d1dae7f472bb5a04352c88c9e8e3cc6c485bdfa224ebfc4e9",
+          "sha256": "438be500c23d2d89f7e6fc2746ee984f31dc7eb8a395f13a921e06dbd4a88453",
           "previous": [
+            "7ff120cf9064174d1dae7f472bb5a04352c88c9e8e3cc6c485bdfa224ebfc4e9",
             "1ab93d1fda9f31fc945b1213d385187f250b32150002ff1655eca9d8de0f6650"
           ]
         },
@@ -1239,8 +1273,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_y.toml",
           "entry": "starkins_greenkeeper/flower_y.toml",
-          "sha256": "812b7a9da77b77b1ccf199eda3380fb77b0cbe1ad39d466d1797dca9c5797338",
+          "sha256": "ba48cb28387677d8ae1128136ed2351197ec8cfc1411bcea5e9e9f0a1cef41c0",
           "previous": [
+            "812b7a9da77b77b1ccf199eda3380fb77b0cbe1ad39d466d1797dca9c5797338",
             "7b444351a7b6a2c5eac1e4635675a2af1bc21677e2aa50f058706f8a509d65ed"
           ]
         },
@@ -1248,8 +1283,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/flower_y_render.luau",
           "entry": "starkins_greenkeeper/flower_y_render.luau",
-          "sha256": "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
+          "sha256": "561d84cdd6b903b87676e98f991463ebaf6672023b194321966e431e39d1ac5c",
           "previous": [
+            "d5459bcf630d6b38a4451565a9dbec475183e80a15d562613663779d46cb9462",
             "e48928d2810d4d09ca5fcbc4b98445441d1f844943865cfa60045d423f8b9d84"
           ]
         },
@@ -1257,80 +1293,117 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/hedge2.mesh",
           "entry": "starkins_greenkeeper/hedge2.mesh",
-          "sha256": "808c1582b49b94044460be2e851eed15b241a8217b5a986822c28505cb8a6e2f"
+          "sha256": "a4135a2a105ee04baceebcaac964a8e201683946b9d5e88f2284c0f75394257e",
+          "previous": [
+            "808c1582b49b94044460be2e851eed15b241a8217b5a986822c28505cb8a6e2f"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/hedge2.toml",
           "entry": "starkins_greenkeeper/hedge2.toml",
-          "sha256": "318bca4964b4539fc6f19a8f6b4b0b97c67c778b8409a7cfdfe382f3abe444ed"
+          "sha256": "c31b5ee8e7a63e8fb01f225b1b65d0569a69a96868072b1de8bea275d3da1841",
+          "previous": [
+            "318bca4964b4539fc6f19a8f6b4b0b97c67c778b8409a7cfdfe382f3abe444ed"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/hedge2_render.luau",
           "entry": "starkins_greenkeeper/hedge2_render.luau",
-          "sha256": "e4e1d1d92c975796c4d4029d2f80804872c745816b98d0ece9fa4808db019007"
+          "sha256": "8ac7e0d0edbe54db6ae99067d45ca32b2c3bf8a0fb3f5abb6a7499997d9d0399",
+          "previous": [
+            "e4e1d1d92c975796c4d4029d2f80804872c745816b98d0ece9fa4808db019007"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/hedge4.mesh",
           "entry": "starkins_greenkeeper/hedge4.mesh",
-          "sha256": "e5ea266e033a942e536f0c9c59a9b7d6491cf4d5e0d6e11da7f4fd03d6665272"
+          "sha256": "a9b8011d9312ae098e671fecf020b9c0830bc39d9b9b883a8ad4c1c4a322e213",
+          "previous": [
+            "e5ea266e033a942e536f0c9c59a9b7d6491cf4d5e0d6e11da7f4fd03d6665272"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/hedge4.toml",
           "entry": "starkins_greenkeeper/hedge4.toml",
-          "sha256": "236f0c7f2059d28a132b9b709b5399417aaefb92cf3abc6842952bb7f1bbf807"
+          "sha256": "2b03dc2b8ad9a08e42bbc5a4417bdf7737d6324a5bbdfa0e4b0d0fb11d078131",
+          "previous": [
+            "236f0c7f2059d28a132b9b709b5399417aaefb92cf3abc6842952bb7f1bbf807"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/hedge4_render.luau",
           "entry": "starkins_greenkeeper/hedge4_render.luau",
-          "sha256": "e4e1d1d92c975796c4d4029d2f80804872c745816b98d0ece9fa4808db019007"
+          "sha256": "8ac7e0d0edbe54db6ae99067d45ca32b2c3bf8a0fb3f5abb6a7499997d9d0399",
+          "previous": [
+            "e4e1d1d92c975796c4d4029d2f80804872c745816b98d0ece9fa4808db019007"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/linden.mesh",
           "entry": "starkins_greenkeeper/linden.mesh",
-          "sha256": "7c13fc83677d5f77bd97d28d7210c870036da2e39bd514622e2bb38087d1cd9b"
+          "sha256": "6ed57e4a236b6090d35865644b230703023d217e79597bc7aa6f90042ce81838",
+          "previous": [
+            "7c13fc83677d5f77bd97d28d7210c870036da2e39bd514622e2bb38087d1cd9b"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/linden.toml",
           "entry": "starkins_greenkeeper/linden.toml",
-          "sha256": "30e01489f8e336fd76120602e9aeee934b168a7dd37b9225cb262f2cdd7168ef"
+          "sha256": "e8aa9a5501e6d1ef5380b7b1c935299ca213277e9d7e589a180598fee9b4cafa",
+          "previous": [
+            "30e01489f8e336fd76120602e9aeee934b168a7dd37b9225cb262f2cdd7168ef"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/linden_render.luau",
           "entry": "starkins_greenkeeper/linden_render.luau",
-          "sha256": "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          "sha256": "0ab31335a2b9142c02ee7f1b82e4c5cad86f4b2d8e4c894f9c7b1115134868d3",
+          "previous": [
+            "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/maple.mesh",
           "entry": "starkins_greenkeeper/maple.mesh",
-          "sha256": "83cdcb3d5796a26da87fb5eba763af40fcedd3883515dcc52ad6a07345b91bd2"
+          "sha256": "8e3bcf569e8bb00174db305fc4884b21c0277929a09f2aae290ce150b400f53f",
+          "previous": [
+            "83cdcb3d5796a26da87fb5eba763af40fcedd3883515dcc52ad6a07345b91bd2"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/maple.toml",
           "entry": "starkins_greenkeeper/maple.toml",
-          "sha256": "4f310e81cb67c654244df7812a8a9bd7b175398155ac3ee267ed1bc8c2e486e1"
+          "sha256": "0b1bd61715b527849fd6fd8935a6f8e5de13d0aeea7f9c65f4c69838ec72e134",
+          "previous": [
+            "4f310e81cb67c654244df7812a8a9bd7b175398155ac3ee267ed1bc8c2e486e1"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/maple_render.luau",
           "entry": "starkins_greenkeeper/maple_render.luau",
-          "sha256": "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          "sha256": "0ab31335a2b9142c02ee7f1b82e4c5cad86f4b2d8e4c894f9c7b1115134868d3",
+          "previous": [
+            "87fb1f00b4036d69477b22a3be5dc3029b4a1b439fe609a2b3017a7b81ad5770"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "cc6286ee5d636c828375fad5c057a25d1ec837dd973494ff3fc45af31b67ac50",
+          "sha256": "b7446685037351c9fdf6c8a510df7591f9583f7a451fe1b385c30073d97ddbe1",
           "previous": [
+            "cc6286ee5d636c828375fad5c057a25d1ec837dd973494ff3fc45af31b67ac50",
             "5ba774d7ae34bba9b6089705c265d19c0e766b5dfceaa79642e17e7f6d47a7de",
             "6ee7c9c61c2999966ee27fc35a5e4b636f79e1ce20bed10bc4feaf2045b89aed",
             "75b77146c9da1f8ea7983f7728c0c1e756ce59c5012b10323d93f5635a1619fa",
@@ -1351,8 +1424,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/oak.mesh",
           "entry": "starkins_greenkeeper/oak.mesh",
-          "sha256": "a83ff21640ea45e7013967c0d12bf79fff5bdabb974cb808d683caf78bdf2ddf",
+          "sha256": "2f8d41faf987a188ce8effc03037176bdc2291ff50172dc1b71e939d457b6c97",
           "previous": [
+            "a83ff21640ea45e7013967c0d12bf79fff5bdabb974cb808d683caf78bdf2ddf",
             "606cbac9f118a39a331d4f575acb6c8d7206954e8555465541b84b44df209231"
           ]
         },
@@ -1394,14 +1468,18 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/ornamental_step.luau",
           "entry": "starkins_greenkeeper/ornamental_step.luau",
-          "sha256": "3634ba7605176af5ac84992f03dbbe8854d1d28ff9d5b786761890eca0a97398"
+          "sha256": "b7b582f96c2d35e1f4bfbebc20e0af70e5e9cd17c508b699c6e9d5062ef825eb",
+          "previous": [
+            "3634ba7605176af5ac84992f03dbbe8854d1d28ff9d5b786761890eca0a97398"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_fl.mesh",
           "entry": "starkins_greenkeeper/pallet_fl.mesh",
-          "sha256": "750f1bc1160383d309887fcd2d368339688bff7e21c5efeb86c03546b625fe17",
+          "sha256": "bb68f4f18411e80e544e111333d5b89612cc47986fe86500a78aee32e13141ea",
           "previous": [
+            "750f1bc1160383d309887fcd2d368339688bff7e21c5efeb86c03546b625fe17",
             "83827aca386eb208416add6c984fa31caacd1bed63c5f61b5cb76f3427948d25"
           ]
         },
@@ -1409,20 +1487,27 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_fl.toml",
           "entry": "starkins_greenkeeper/pallet_fl.toml",
-          "sha256": "d842b29c8cc3ddf2b6a63a4c1cd8275181ad6dbc420fe266c1e041465c0ddd44"
+          "sha256": "23036ae4477f97c88ab7cfb0fe90e673f62fd73f518ec636403a7584cf433cb3",
+          "previous": [
+            "d842b29c8cc3ddf2b6a63a4c1cd8275181ad6dbc420fe266c1e041465c0ddd44"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_fl_render.luau",
           "entry": "starkins_greenkeeper/pallet_fl_render.luau",
-          "sha256": "4e6f1093b2c6e325e64b09505182c2f8d42249bdf9f890c78446c5da2432c630"
+          "sha256": "2bef95cc08defa25329415c102bf4237853a1e62dc5b7aa0cbdd1765bbae7400",
+          "previous": [
+            "4e6f1093b2c6e325e64b09505182c2f8d42249bdf9f890c78446c5da2432c630"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_gc.mesh",
           "entry": "starkins_greenkeeper/pallet_gc.mesh",
-          "sha256": "51c8d35f688a6ef07fc6e761642a5077cfb4610e787ed732ad11ab84707b7f7e",
+          "sha256": "78625ee8a579d556949b386b870b00c490fa06c243d83e38570d5113a6d2ed39",
           "previous": [
+            "51c8d35f688a6ef07fc6e761642a5077cfb4610e787ed732ad11ab84707b7f7e",
             "6b183b4158a1cedcd8a9cf7e2db4851766f66906c7fb4052f5ea57aeae17d27d"
           ]
         },
@@ -1430,25 +1515,37 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_gc.toml",
           "entry": "starkins_greenkeeper/pallet_gc.toml",
-          "sha256": "25038d8a8172072210f97b68885af041f330ef064fbe437b3cb027c3ba677c0f"
+          "sha256": "15c2ea8229358f3a53c8f2ee8ffae88112b639da725a00c76b4615117be30674",
+          "previous": [
+            "25038d8a8172072210f97b68885af041f330ef064fbe437b3cb027c3ba677c0f"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_gc_render.luau",
           "entry": "starkins_greenkeeper/pallet_gc_render.luau",
-          "sha256": "4e6f1093b2c6e325e64b09505182c2f8d42249bdf9f890c78446c5da2432c630"
+          "sha256": "2bef95cc08defa25329415c102bf4237853a1e62dc5b7aa0cbdd1765bbae7400",
+          "previous": [
+            "4e6f1093b2c6e325e64b09505182c2f8d42249bdf9f890c78446c5da2432c630"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pallet_step.luau",
           "entry": "starkins_greenkeeper/pallet_step.luau",
-          "sha256": "cf7164263d213da93440d82f0d8d6549d5d3243a815075b71ee4971c2d1190e2"
+          "sha256": "c91fecc1b6a156ef575b46383b24710c3e51cfc6f8c0afe43b047630a9f2e79e",
+          "previous": [
+            "cf7164263d213da93440d82f0d8d6549d5d3243a815075b71ee4971c2d1190e2"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/pine.mesh",
           "entry": "starkins_greenkeeper/pine.mesh",
-          "sha256": "36048226fa186a8df123eee6f143616484f4c167d8537dc43bd412592c49f203"
+          "sha256": "af14e5619a75c33495f8baecb6512592482152f3a56b7a83f5daa2c63350fd38",
+          "previous": [
+            "36048226fa186a8df123eee6f143616484f4c167d8537dc43bd412592c49f203"
+          ]
         },
         {
           "scope": "profile",
@@ -1460,44 +1557,63 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/shrub_l.mesh",
           "entry": "starkins_greenkeeper/shrub_l.mesh",
-          "sha256": "9ef5f09870afb90de2c001487d51ffaf49275d1577261716b9aa1e6a87fe1889"
+          "sha256": "be8ffcde4e3f8f51b6bbc624b89188092d47b55d3fcc10b05e919c90d268151c",
+          "previous": [
+            "9ef5f09870afb90de2c001487d51ffaf49275d1577261716b9aa1e6a87fe1889"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/shrub_l.toml",
           "entry": "starkins_greenkeeper/shrub_l.toml",
-          "sha256": "e075fc335edf182ce6324db7c86aa4fd0d5f845407c371ea559001e99f6278d1"
+          "sha256": "cc16ce55230e27d53a81491330e7977715eede910615520d327ccc9da16ae0e4",
+          "previous": [
+            "e075fc335edf182ce6324db7c86aa4fd0d5f845407c371ea559001e99f6278d1"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/shrub_l_render.luau",
           "entry": "starkins_greenkeeper/shrub_l_render.luau",
-          "sha256": "1403f97886c7ed0fdb49129aeb2b62f361f54f704fd6e1f58bcefdbe17131775"
+          "sha256": "df046e8c16575048614c345f3d74fd759f560ed06271a5bcdcac32fc3b8f2ff5",
+          "previous": [
+            "1403f97886c7ed0fdb49129aeb2b62f361f54f704fd6e1f58bcefdbe17131775"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/shrub_s.mesh",
           "entry": "starkins_greenkeeper/shrub_s.mesh",
-          "sha256": "c9656d7d13aa3a5dd32bc0fe55ba301524ddf79beef71eb95cac0594b5fa28b4"
+          "sha256": "f253f3c8a575aadd8c3ebba7c1c5bd6fd1574dbc8c7d0a74842e1f6466e00492",
+          "previous": [
+            "c9656d7d13aa3a5dd32bc0fe55ba301524ddf79beef71eb95cac0594b5fa28b4"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/shrub_s.toml",
           "entry": "starkins_greenkeeper/shrub_s.toml",
-          "sha256": "c67694f263816bd2dbc8802cc22dc041dc2bf38d5ad9de69b78f8994e235a3cf"
+          "sha256": "886be2e74fa6adf8f2ecdd6990a826150801d103a309fde6c1d5b5666ad77cde",
+          "previous": [
+            "c67694f263816bd2dbc8802cc22dc041dc2bf38d5ad9de69b78f8994e235a3cf"
+          ]
         },
         {
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/shrub_s_render.luau",
           "entry": "starkins_greenkeeper/shrub_s_render.luau",
-          "sha256": "1403f97886c7ed0fdb49129aeb2b62f361f54f704fd6e1f58bcefdbe17131775"
+          "sha256": "df046e8c16575048614c345f3d74fd759f560ed06271a5bcdcac32fc3b8f2ff5",
+          "previous": [
+            "1403f97886c7ed0fdb49129aeb2b62f361f54f704fd6e1f58bcefdbe17131775"
+          ]
         },
         {
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "8ae300a959a2b40191e3bf78266daad4ee088fc6971860a94b49efd220477a7f",
+          "sha256": "92567f5f32d195b348861b7be83121e02beda56a98e0fa8b6f1c99710d00b35a",
           "previous": [
+            "8ae300a959a2b40191e3bf78266daad4ee088fc6971860a94b49efd220477a7f",
             "7c657ccf3db1c96d8b81ac66c522cf13c1948d90d3c8e43d790c5bb390338e31",
             "031a80f0a6d3e8e6a1d5f73b19dae144e9ee6c670fa3432f0c8f19e1b1f2de74",
             "e7d553aa09f37680b1cc6d8e9ce24935f9e9e93230190a431dd81a6262063bb2",
@@ -1517,8 +1633,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "37042c7c955957bef7d5d92177140034b9cb2580803337ba6ecf30e4b114010b",
+          "sha256": "78b8939f17f16fa7b8612f2f63aa9a465fcc783e42b6b4a07953224f3457f708",
           "previous": [
+            "37042c7c955957bef7d5d92177140034b9cb2580803337ba6ecf30e4b114010b",
             "319bae53e722c10688d39ff26a9487a6e1be3b19472a2d3dcc39df9c13bc2402",
             "eedc51efef3a4bb207ffa05fbb5867490c9dc0bf164aac0e7b8b66b9ef4ec132",
             "14b9a84dd0626a9f738f957e509b7a05948e68d962d854283ddb8ec2d4e322b2",
@@ -1536,11 +1653,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
-      "description": "Sieben Baumarten, Sträucher, Hecken und Pflanzenpaletten. Einzelne Blumen wachsen zu üppigen Gruppen aus bis zu sechs Blüten; automatisches Wachstum in rund 20 Minuten.",
-      "notes": "TEST 0.3.2: Größere Blumentöpfe und Bodendecker; bis zu sechs Triebe erscheinen innerhalb von 16 Minuten, volle Größe nach 20 Minuten. Fehler beim Tragen behoben: Spielerposition statt Maschinenwurzel, kontinuierliche Bewegung und natives Abstellen am Boden. Native Stein-Trageanimation testweise als Armhaltung eingebunden. F an Palette entnimmt einen Topf (6 je Palette). Alt+E trägt/stellt ab; F pflanzt. Alle 18 Artikel unter Anbaugeräte. Bäume, Sträucher, Hecken und Paletten mit Kette transportierbar. Depotlimit 128 unverändert. Eiche/Birke/Kiefer native Bäume, übrige Pflanzen eigene Modelle. Multiplayer hostautorisiert, gleiche Version erforderlich. Trageanimation und Mehrspielerbetrieb bitte auf einer Testkarte prüfen.",
+      "description": "Sieben Baumarten, zwei Sträucher, Hecken in 2 und 4 m sowie Paletten mit je sechs Pflanzen. Vier Blütenformen und Bodendecker wachsen nach dem Einpflanzen zu kleinen Gruppen heran.",
+      "notes": "TEST 0.3.3 • Alle 18 Modelle überarbeitet. Unterschiedliche Kronen und Rinden, Ahorn in Kupferrot, Strauch mit Beeren, Terrakottatöpfe und neue Blüten. Alle Artikel unter Anbaugeräte. Bäume, Sträucher, Hecken und Paletten am Kran transportieren, abstellen und abhängen. F pflanzt oder entnimmt einen Topf. Alt+E zum Tragen und Abstellen auf freiem, ebenem Boden. Paletten zeigen den Restbestand. F an eingepflanzten Zierpflanzen zeigt den Fortschritt. Bis zu sechs Triebe, volle Größe nach rund 20 Minuten. Eiche, Birke und Kiefer verwenden nach dem Pflanzen die Originalbäume. Depotlimit 128. Multiplayer im Test, gleiche Version auf allen PCs empfohlen.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

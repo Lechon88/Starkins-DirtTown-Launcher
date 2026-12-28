@@ -9,7 +9,7 @@ struct NStr{const char* p;uint64_t n;char buf[16];};
 struct Carry{uintptr_t walker=0,machine=0;uint32_t body=INVALID;char name[128]{};ULONGLONG started=0;};
 std::vector<Carry> held;
 uintptr_t carrySite=0,carrySystem=0;
-ULONGLONG growAt=0;
+ULONGLONG growAt=0,nextHint=0;
 bool motion_ok=false;
 bool check_layout(){
  const unsigned char spawn[]={0x53,0x48,0x83,0xec,0x40,0x49,0x89,0xca,0x49,0x89,0xd3,0x4c,0x89,0xc3};
@@ -60,6 +60,34 @@ bool ground_point(uintptr_t site,const double player[3],float yaw,bool lifted,do
  out[1]=lifted?std::max(double(y)+.73,player[1]-.12):double(y)+.025;
  return valid_world_pos(out);
 }
+// Sample the actual pot base, not only the centre. Wait for a safe spot
+// rather than placing an upright pot through a pallet or on a sharp ledge.
+bool stable_base(const float heights[5],double& y){
+ float low=heights[0],high=heights[0];
+ for(int i=0;i<5;i++){
+  const float h=heights[i];
+  if(!std::isfinite(h)||std::abs(h)>100000)return false;
+  low=std::min(low,h);high=std::max(high,h);
+ }
+ if(high-low>.135f)return false;
+ y=double(high)+.012;return true;
+}
+bool clear_drop(uintptr_t site,const List& list,uintptr_t pot,double target[3]){
+ if(!ground_height||!valid_world_pos(target)||!inside_terrain(site,target[0],target[2],.30))return false;
+ float x=float(target[0]),z=float(target[2]);
+ float h[]={ground_height(site,x,z),ground_height(site,x-.14f,z-.14f),ground_height(site,x+.14f,z-.14f),
+            ground_height(site,x-.14f,z+.14f),ground_height(site,x+.14f,z+.14f)};
+ if(!stable_base(h,target[1]))return false;
+ for(uint64_t j=0;j<list.count;j++){
+  uintptr_t m=0;double p[3]{};
+  if(!read(list.data+j*8,m)||m==pot)continue;
+  const int k=seedling_kind(m);
+  if(k<0||!root_pos(m,p)||std::abs(p[1]-target[1])>.55)continue;
+  const double d=std::hypot(p[0]-target[0],p[2]-target[2]);
+  if(d<(is_pallet(k)?.87:is_pot(k)?.31:.46))return false;
+ }
+ return true;
+}
 bool still_carried(const Physics& ph,const List& machines,const Carry& c){
  char name[128]{};Anchor a{};
  return present(machines,c.walker)&&present(machines,c.machine)&&is_pot(seedling_kind(c.machine))&&
@@ -81,7 +109,7 @@ bool put_down(uintptr_t site,const Physics& ph,const List& list,Carry& c,const d
  return true;
 }
 uint32_t begin_carry(uintptr_t site,const Physics& ph,const List& machines,uintptr_t m,uintptr_t walker,const double player[3],int session){
- if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;}
+ if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;growAt=nextHint=0;}
  if(held_by(walker)!=held.end()||held.size()>=MAX_CARRY)return ONE_POT;
  if(is_held(m)||!can_move(site,m,session))return NO_AUTHORITY;
  float state=0,age=0;Anchor a{};double target[3]{};
@@ -96,7 +124,8 @@ uint32_t carry_action(uintptr_t site,const Physics& ph,const List& machines,uint
  if(h!=held.end()){
   double target[3]{};
   if(!still_carried(ph,machines,*h)){held.erase(h);return NO_TARGET;}
-  if(!ground_point(site,player,yaw_for(walker),false,target)||!put_down(site,ph,machines,*h,target,yaw_for(walker),session))return BAD_GROUND;
+  if(!ground_point(site,player,yaw_for(walker),false,target)||!clear_drop(site,machines,h->machine,target))return DROP_BLOCKED;
+  if(!put_down(site,ph,machines,*h,target,yaw_for(walker),session))return BAD_GROUND;
   held.erase(h);return POT_DROPPED;
  }
  PlantTarget t{};if(!find_target(site,machines,player,t,wanted,true))return NO_TARGET;
@@ -166,13 +195,20 @@ void grow(uintptr_t site,const List& machines,ULONGLONG now,int session){
   set_state(addr,std::min(1200.f,age+1.f));
  }
 }
+bool stock_label(uintptr_t machine,int kind,char* label,size_t capacity){
+ if(!is_pallet(kind))return false;
+ float state=0,age=0;if(!age_values(machine,state,age))return false;
+ int used=used_count(age);if(used<0)return false;
+ std::snprintf(label,capacity,"%s | %d / %d",kind==PALLET_FIRST?"Blumen":"Bodendecker",PALLET_CAPACITY-used,PALLET_CAPACITY);
+ return true;
+}
 void carry_tick(uintptr_t site){
- if(!site){held.clear();carrySite=carrySystem=0;growAt=0;return;}
+ if(!site){held.clear();carrySite=carrySystem=0;growAt=nextHint=0;return;}
  int player=-1,session=api->Session(&player);
  if(!world_owner(session,player)){held.clear();carrySite=0;return;}
  Physics ph{};List machines{};
  if(!physics_at(site+0x4a40,ph)||!machines_at(site,machines))return;
- if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;}
+ if(site!=carrySite||ph.system!=carrySystem){held.clear();carrySite=site;carrySystem=ph.system;growAt=nextHint=0;}
  for(auto i=held.begin();i!=held.end();){
   double playerPos[3]{},target[3]{};
   if(!still_carried(ph,machines,*i)||!can_move(site,i->machine,session)){
@@ -191,11 +227,29 @@ void carry_tick(uintptr_t site){
   test_message(plant_feedback(carry_action(site,ph,machines,walker,p,session)));
   if(!machines_at(site,machines))return;
  }
+ if(!api->Card)return;
+ MLCard card{};card.title="GREENKEEPER";
+ char carryKey[32]="ALT+E",stock[64]{};
+ if(held_by(walker)!=held.end()){
+  if(api->KeyName)api->KeyName(ID,"carry_pot",carryKey,sizeof carryKey);
+  card.state="Pflanze getragen";card.keys=1;card.key[0]=carryKey;card.what[0]="Abstellen";
+  card.hint="Abstellen, dann F zum Einpflanzen";api->Card(&card);return;
+ }
+ // HUD persists between ticks. Scan idle surroundings ten times per second.
+ auto now=GetTickCount64();if(!key&&now<nextHint)return;nextHint=now+100;
  nearby={};
- if(api->Card&&(held_by(walker)!=held.end()||find_target(site,machines,p,nearby,nullptr,true))){
-  bool holding=held_by(walker)!=held.end();MLCard card{};card.title="GREENKEEPER";
-  card.state=holding?"Pflanze getragen":"Pflanztopf";card.keys=1;card.key[0]="ALT+E";card.what[0]=holding?"Abstellen":"Aufnehmen";
-  card.hint=holding?"Abstellen, dann F":"F Einpflanzen";api->Card(&card);
+ if(!find_target(site,machines,p,nearby)||std::hypot(p[0]-nearby.pos[0],p[2]-nearby.pos[2])>1.40)return;
+ int kind=seedling_kind(nearby.machine);
+ if(is_pot(kind)){
+  if(api->KeyName)api->KeyName(ID,"carry_pot",carryKey,sizeof carryKey);
+  card.state=seedlings[kind].name+sizeof("GREENKEEPER ")-1;card.keys=2;card.key[0]=carryKey;card.what[0]="Aufnehmen";
+  card.key[1]="F";card.what[1]="Einpflanzen";api->Card(&card);
+ }else if(stock_label(nearby.machine,kind,stock,sizeof stock)){
+  card.state=stock;float state=0,age=0;
+  if(age_values(nearby.machine,state,age)&&used_count(age)<PALLET_CAPACITY){
+   card.key[0]="F";card.what[0]="Pflanze entnehmen";card.keys=1;
+  }else card.hint="Palette leer";
+  api->Card(&card);
  }
 }
 // Native stone-holding arm pose: invoke the existing game skeleton routine at

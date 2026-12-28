@@ -19,122 +19,6 @@ def tri(p,a,b,c,col):
  for v in (a,b,c):geom[p].append((*v,*n,*col,255))
 def quad(p,a,b,c,d,col):tri(p,a,b,c,col);tri(p,a,c,d,col)
 rng=random.Random(274)
-bark=[(105,79,51),(93,70,44),(125,93,61),(77,60,44)]
-greens=[(60,112,41),(80,139,49),(100,151,53),(51,96,39),(122,159,61),(70,126,47)]
-def taper(p,a,b,r1,r2,n=10,palette=bark):
- d=norm(sub(b,a));u=norm(cross((0,1,0) if abs(d[1])<.97 else (1,0,0),d));v=cross(d,u)
- rows=[]
- for pt,r in ((a,r1),(b,r2)):
-  rows.append([add(pt,add(mul(u,r*math.cos(i*math.tau/n)),mul(v,r*math.sin(i*math.tau/n)))) for i in range(n)])
- for i in range(n):
-  j=(i+1)%n;c=palette[i%len(palette)]
-  quad(p,rows[0][i],rows[0][j],rows[1][j],rows[1][i],c)
-  tri(p,b,rows[1][i],rows[1][j],c)
-def cluster(p,at,scale,palette,detail=8):
- # Irregular layered lobes, angular foliage in the game's low-poly visual style.
- n=detail
- rx,ry,rz=scale
- bottom=add(at,(0,-ry,0));top=add(at,(0,ry,0))
- rows=[]
- for f,r in ((-.58,.74),(.02,1),(.62,.67)):
-  phase=rng.random()*.32
-  row=[]
-  for j in range(n):
-   a=j*math.tau/n+phase
-   k=r*rng.uniform(.85,1.14)
-   row.append(add(at,(rx*k*math.cos(a),ry*(f+rng.uniform(-.12,.12)),rz*k*math.sin(a))))
-  rows.append(row)
- for j in range(n):
-  k=(j+1)%n
-  tri(p,bottom,rows[0][j],rows[0][k],rng.choice(palette))
-  for i in range(2):
-   tri(p,rows[i][j],rows[i+1][j],rows[i+1][k],rng.choice(palette))
-   tri(p,rows[i][j],rows[i+1][k],rows[i][k],rng.choice(palette))
-  tri(p,rows[-1][j],top,rows[-1][k],rng.choice(palette))
-def eye(p,x):
- # Two rounded lifting loops at the burlap sling.
- for i in range(24):
-  a=i*math.tau/24;b=(i+1)*math.tau/24
-  q=(x+.055*math.cos(a),.28+.055*math.sin(a),0)
-  r=(x+.055*math.cos(b),.28+.055*math.sin(b),0)
-  taper(p,q,r,.009,.009,6,[(185,159,108)])
-def oak(p,stage,h,rad):
- # Oak trunk, spreading limbs and smaller twig groups; deterministic per stage.
- base=(0,.28,0)
- levels=[base,(.03*rad,.28+.26*h,.01*rad),(-.025*rad,.28+.48*h,.035*rad),(.05*rad,.28+.73*h,-.025*rad),(.04*rad,.28+.93*h,.01*rad)]
- for k,(a,b) in enumerate(zip(levels,levels[1:])):taper(p,a,b,rad*(1-k*.22),rad*(.78-k*.22),12)
- branches=[4,6,8,11][stage-1]
- spread=h*[.35,.37,.40,.44][stage-1]
- for i in range(branches):
-  t=i*2.39996323+.35
-  start=add(base,(0,h*(.42+.26*i/(branches-1)),0))
-  width=spread*(1-.38*i/(branches-1))*rng.uniform(.83,1.14)
-  d=(math.cos(t),0,math.sin(t))
-  elbow=add(start,(d[0]*width*.53,h*.12,d[2]*width*.53))
-  tip=add(start,(d[0]*width,h*.24,d[2]*width))
-  rr=rad*(.39-.13*i/branches)
-  taper(p,start,elbow,rr,rr*.6,9)
-  taper(p,elbow,tip,rr*.6,rr*.17,8)
-  for j in range(2+(stage>=3)):
-   a=t+(j-1)*.84
-   end=add(tip,(math.cos(a)*spread*.25,h*(.025+j*.045),math.sin(a)*spread*.25))
-   taper(p,tip,end,rr*.24,rr*.055,6)
-   for k in range(3+(stage>=3)*2):
-    sz=spread*rng.uniform(.23,.41)
-    at=add(end,(rng.uniform(-.19,.19)*spread,rng.uniform(-.11,.12)*h,rng.uniform(-.19,.19)*spread))
-    cluster(p,at,(sz,sz*rng.uniform(.70,.94),sz*rng.uniform(.78,1.1)),greens,8)
- for k in range(4+stage):
-  sz=spread*rng.uniform(.25,.42)
-  at=add(levels[-1],(rng.uniform(-.30,.30)*spread,rng.uniform(-.09,.04)*h,rng.uniform(-.30,.30)*spread))
-  cluster(p,at,(sz,sz*.78,sz*.91),greens,9)
-def birch(p):
- white=[(211,205,186),(232,225,209),(156,151,134),(202,193,171)]
- dark=[(62,58,50),(88,82,70)]
- base=(0,.28,0)
- levels=[base,(.012,.72,-.01),(-.035,1.1,.018),(.015,1.53,.031),(.02,1.91,.02)]
- for k,(a,b) in enumerate(zip(levels,levels[1:])):taper(p,a,b,.035-k*.006,.029-k*.006,11,white)
- for j,y in enumerate((.58,.85,1.19,1.46)):
-  angle=j*2.4;dx,dz=math.cos(angle),math.sin(angle)
-  a=(0,y,0);b=(dx*.31,y+.24,dz*.31);c=(dx*.52,y+.45,dz*.52)
-  taper(p,a,b,.014,.009,7,white);taper(p,b,c,.009,.004,7,white)
-  for t in range(3):
-   at=add(c,(rng.uniform(-.13,.13),rng.uniform(-.07,.15),rng.uniform(-.13,.13)))
-   cluster(p,at,(.19,.25,.19),[(90,137,49),(118,158,57),(72,113,39),(137,170,65)],9)
- for j in range(6):
-  y=.39+j*.215
-  ang=j*2.4
-  a=(.03*math.cos(ang),y,.03*math.sin(ang))
-  b=(.035*math.cos(ang+.55),y+.035,.035*math.sin(ang+.55))
-  taper(p,a,b,.005,.004,5,dark)
- cluster(p,(.02,1.81,.02),(.24,.26,.23),[(98,143,45),(117,156,53),(70,111,39)],9)
-def pine(p):
- trunk=[(102,79,56),(123,96,63),(87,68,46)]
- taper(p,(0,.28,0),(0,1.98,0),.044,.011,12,trunk)
- colors=[(39,81,48),(54,104,57),(66,119,63),(34,71,43),(83,130,68)]
- for j in range(6):
-  y=.68+j*.205;r=.53-j*.075
-  for k in range(5):
-   a=k*math.tau/5+j*.42
-   tip=(math.cos(a)*r,y+.12,math.sin(a)*r)
-   taper(p,(0,y,0),tip,.014,.004,6,trunk)
-   cluster(p,(tip[0]*.78,y+.075,tip[2]*.78),(r*.55,.16,r*.55),colors,8)
- cluster(p,(0,1.83,0),(.145,.26,.145),colors,8)
-def create_seedling(species):
- global parts,geom
- parts=[];geom=defaultdict(list)
- frame=part("frame")
- 
- root=part("oak_visual",frame)
- cluster(root,(0,.145,0),(.32,.147,.31),[(107,82,49),(128,99,62),(145,115,74),(88,68,46)],12)
- for i in range(9):
-  a=i*math.tau/9
-  pts=[(.25*math.cos(a),.05,.25*math.sin(a)),(.324*math.cos(a),.15,.314*math.sin(a)),(.26*math.cos(a),.235,.26*math.sin(a)),(.06*math.cos(a),.29,.06*math.sin(a))]
-  for q,r in zip(pts,pts[1:]):taper(root,q,r,.007,.006,5,[(177,148,101),(151,127,81)])
- eye(root,-.24);eye(root,.24)
- if species=="oak":oak(root,2,1.35,.044)
- elif species=="birch":birch(root)
- else:pine(root)
- mesh(species)
 def mesh(species):
  vertices=[];indices=[];groups=[]
  for pid in range(len(parts)):
@@ -153,127 +37,298 @@ def mesh(species):
  (OUT/(species+'.mesh')).write_bytes(buf)
  print(len(parts),'parts',len(indices)//3,'triangles',len(buf),'bytes')
  assert len(parts)>=1 and len(groups)>=1 and len(vertices)<100000
-for species in ("oak","birch","pine"):create_seedling(species)
-
 def box(p,at,size,col):
  x,y,z=at;w,h,d=(v/2 for v in size)
  pts=[(x+sx*w,y+sy*h,z+sz*d) for sx,sy,sz in ((-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1))]
  for a,b,c,d in ((0,3,2,1),(4,5,6,7),(0,4,7,3),(1,2,6,5),(3,7,6,2),(0,1,5,4)):quad(p,pts[a],pts[b],pts[c],pts[d],col)
-def ball(p,x=0,z=0,depth=.28,r=.31):
- cluster(p,(x,depth*.5,z),(r,depth*.5,r*.95),[(115,86,54),(147,116,76),(96,72,48),(131,100,66)],12)
-def tree_custom(p,k):
- pal={
- 'maple':[(64,114,42),(99,145,50),(125,162,69),(50,96,39),(79,131,45)],
- 'beech':[(69,111,46),(95,132,52),(50,88,40),(116,149,58)],
- 'linden':[(82,129,43),(118,155,62),(64,107,39),(141,169,66)],
- 'fir':[(34,80,54),(51,102,64),(66,119,70),(26,65,46)]
+# DIGM stores surface colour per vertex. Build coherent light/dark bands
+# along stems, below the crown and on the upper surface of individual leaves.
+def tint(c,q):
+ return tuple(max(0,min(255,round(v*q))) for v in c)
+def radial(a,r,y=0):
+ return (math.cos(a)*r,y,math.sin(a)*r)
+def fan(p,points,c):
+ for j in range(1,len(points)-1):tri(p,points[0],points[j],points[j+1],c)
+def branch(p,a,b,r1,r2,c,n=6,cap=False):
+ d=norm(sub(b,a));u=norm(cross((0,1,0) if abs(d[1])<.97 else (1,0,0),d));v=cross(d,u)
+ ring=[add(mul(u,math.cos(i*math.tau/n)),mul(v,math.sin(i*math.tau/n))) for i in range(n)]
+ lo=[add(a,mul(t,r1)) for t in ring];hi=[add(b,mul(t,r2)) for t in ring]
+ for i in range(n):
+  j=(i+1)%n
+  quad(p,lo[i],lo[j],hi[j],hi[i],tint(c,(1.03,.86,1.1,.95,1,.91,1.13)[i%7]))
+ if cap:
+  fan(p,hi,c);fan(p,lo[::-1],tint(c,.73))
+def crown(p,center,w,h,d,c,n=7,rough=.14):
+ # Two staggered rings: denser silhouette at a fraction of the former cost.
+ t=rng.random()*math.tau
+ def row(level,phase):
+  pts=[]
+  for j in range(n):
+   a=t+phase+j*math.tau/n
+   r=rng.uniform(1-rough,1+rough)
+   pts.append(add(center,(math.cos(a)*w*r,(level+rng.uniform(-.13,.13))*h,math.sin(a)*d*r)))
+  return pts
+ lo=row(-.36,0);hi=row(.48,math.pi/n)
+ up=add(center,(w*.08,h,0));down=add(center,(0,-h,0))
+ for j in range(n):
+  k=(j+1)%n
+  f=rng.uniform(.96,1.04)
+  tri(p,down,lo[j],lo[k],tint(c,.74*f))
+  tri(p,lo[j],hi[j],lo[k],tint(c,.91*f))
+  tri(p,lo[k],hi[j],hi[k],tint(c,1.04*f))
+  tri(p,hi[j],up,hi[k],tint(c,1.15*f))
+def blade(p,at,a,length,width,lift,c,arch=.012):
+ # Fold along a midrib to give individual leaves and petals a readable silhouette.
+ mid=add(at,radial(a,.52*length,.56*lift))
+ side=radial(a+math.pi/2,width)
+ top=add(mid,(0,arch,0));under=add(mid,(0,-arch*.52,0))
+ tip=add(at,radial(a,length,lift))
+ outline=[at,add(mid,side),tip,sub(mid,side)]
+ for i in range(4):
+  b=outline[i];e=outline[(i+1)%4]
+  tri(p,b,e,top,tint(c,(.89,1.1,1.03,.94)[i]))
+  tri(p,e,b,under,tint(c,.76))
+def loop(p,x):
+ # Circular sling with a binding at its foot. Center matches the recovery hook.
+ for i in range(14):
+  def pt(j):
+   a=j*math.tau/14
+   return (x+.052*math.cos(a),.28+.052*math.sin(a),0)
+  branch(p,pt(i),pt(i+1),.008,.008,(218,170,89),5)
+ branch(p,(x,.19,0),(x,.244,0),.014,.012,(130,91,49),6)
+def rootball(p,depth,r,x=0,wrap=True):
+ # Lathed hessian wrap, soil and retaining cords. The base is exactly y=0.
+ n=16 if wrap else 9
+ levels=[(0,.66),(.32,.94),(.58,1),(.89,.73),(.96,.41)]
+ def pt(a,j,s=0):
+  y,w=levels[j]
+  return (x+(r*w+s)*math.cos(a),y*depth,(r*w+s)*.94*math.sin(a))
+ rows=[[pt(math.tau*j/n,i) for j in range(n)] for i in range(5)]
+ for i in range(4):
+  for j in range(n):
+   k=(j+1)%n
+   col=tint([(117,80,48),(164,119,70),(182,139,92),(96,66,42)][i],(.93,1.02,1.07,.98)[j%4])
+   quad(p,rows[i][j],rows[i+1][j],rows[i+1][k],rows[i][k],col)
+ fan(p,rows[0],(95,65,41));fan(p,rows[4][::-1],(98,68,43))
+ if wrap:
+  for j in range(8):
+   a=j*math.tau/8
+   for i in range(4):
+    branch(p,pt(a,i,.003),pt(a,i+1,.003),.006,.006,(224,192,132),4)
+  for j in range(n):branch(p,pt(j*math.tau/n,2,.002),pt((j+1)*math.tau/n,2,.002),.007,.007,(119,86,52),4)
+def broadleaf(p,k,depth):
+ # Proportions, branch angles, bark and leaf tints are species-specific.
+ height,span,base,wood,leaf,aspect,tiers={
+  'oak':(1.76,.66,.30,(100,69,44),(79,137,52),.78,11),
+  'birch':(1.94,.39,.39,(222,220,199),(135,177,57),1.27,10),
+  'maple':(1.78,.60,.34,(114,77,49),(177,73,36),.90,11),
+  'beech':(1.90,.48,.28,(145,139,122),(60,122,57),1.33,12),
+  'linden':(1.85,.56,.27,(112,85,58),(112,153,51),1.03,12)
  }[k]
- ball(p);eye(p,-.24);eye(p,.24)
- if k=='fir':
-  taper(p,(0,.27,0),(0,2.04,0),.044,.008,10)
-  for level in range(7):
-   y=.43+level*.24;r=.58*(1-level/8)
-   for a in range(7):
-    angle=a*math.tau/7+.4*level
-    end=(r*math.cos(angle),y+.08,r*math.sin(angle))
-    taper(p,(0,y+.045,0),end,.013,.003,6)
-    cluster(p,(end[0]*.78,y+.13,end[2]*.78),(r*.52,.14,r*.50),pal,8)
-  cluster(p,(0,1.94,0),(.11,.23,.11),pal,8);return
- height={'maple':1.68,'beech':1.78,'linden':1.62}[k]
- trunk=[(102,79,56),(125,100,70),(79,65,47)] if k!='beech' else [(145,138,122),(121,115,106),(161,151,137)]
- taper(p,(0,.27,0),(0,.27+height,0),.045,.012,12,trunk)
- for j in range(9):
-  a=j*2.39996;frac=j/8
-  y=.27+height*(.35+.46*frac)
-  spread=(.67 if k=='maple' else .51 if k=='beech' else .58)*(1-.66*frac)
-  tip=(spread*math.cos(a),y+.24,spread*math.sin(a))
-  taper(p,(0,y,0),tip,.019*(1-.5*frac),.004,7,trunk)
-  for l in range(4):
-   at=add(tip,(rng.uniform(-.12,.12),rng.uniform(-.08,.14),rng.uniform(-.12,.12)))
-   sz=rng.uniform(.17,.28)
-   cluster(p,at,(sz,sz*(1.12 if k=='beech' else .74),sz*.95),pal,9)
- cluster(p,(0,.25+height,0),(.25,.26,.23),pal,9)
+ def trunk(t):return (.023*math.sin(t*7),depth+height*t,.018*math.sin(t*5))
+ def radius(t):return (.036 if k=='birch' else .05)*(1-.88*t)
+ below=(0,depth-.052,0)
+ for j in range(7):
+  b=trunk((j+1)/7)
+  branch(p,below,b,radius(j/7),radius((j+1)/7),wood,9)
+  below=b
+ for i in range(4):
+  branch(p,trunk(.09),add(trunk(0),radial(i*1.57,.108,-.036)),.023,.012,wood,5)
+ if k=='birch':
+  for j in range(16):
+   f=.033+.049*j;a=j*2.4;mid=trunk(f);r=radius(f)
+   branch(p,add(mid,radial(a-.67,r*.93)),add(mid,radial(a+.67,r*.93,.009)),.008,.004,(61,56,49),5)
+ for j in range(tiers):
+  f=j/(tiers-1);a=2.39996*j+.15
+  t=base+(.80-base)*f
+  radius1=span*(1-.63*f**1.7)*rng.uniform(.89,1.02)
+  if k=='oak':radius1*=.9+.20*math.sin(math.pi*f)
+  b=trunk(t);elbow=add(b,radial(a+.19,.46*radius1,height*(.095 if k=='oak' else .125)))
+  y=height*(.18+.055*(1-f))
+  tip=add(b,radial(a,radius1,y))
+  branch(p,b,elbow,.022-.009*f,.014-.005*f,wood)
+  branch(p,elbow,tip,.014-.005*f,.005,wood,5)
+  col=tint(leaf,.88+.19*f+rng.uniform(-.065,.07))
+  sz=(.16+span*.19)*(1-.23*f)
+  crown(p,tip,sz,sz*aspect,sz*.95,col,8)
+  for s in (-1,1):
+   pt=add(elbow,radial(a+s*.90,radius1*.45,height*(.067+.023*s)))
+   branch(p,elbow,pt,.011,.004,wood,5)
+   crown(p,pt,sz*.74,sz*.81*aspect,sz*.78,tint(col,1+s*.08),6)
+  # Small folded leaf sprays break up the outside edge.
+  at=add(tip,radial(a,sz*.78,sz*.26))
+  for s in range(-1,2):blade(p,at,a+s*.87,.102,.035,.038+.035*s,tint(col,1.20),.016)
+  if k=='birch':
+   pt=add(tip,radial(a,.074,-.20));branch(p,tip,pt,.005,.002,wood,4)
+   crown(p,pt,.091,.145,.096,tint(col,.96),5)
+ crown(p,trunk(.98),span*.51,.216*aspect,span*.52,tint(leaf,1.1),9)
+def conifer(p,k,depth):
+ fir=k=='fir'
+ wood=(102,73,47) if fir else (135,82,45)
+ green=(39,101,81) if fir else (71,121,62)
+ h=1.94 if fir else 1.98
+ branch(p,(0,depth-.04,0),(0,depth+h,0),.048,.008,wood,10)
+ for j in range(7 if fir else 5):
+  f=j/(7 if fir else 5);n=8 if fir else 6
+  y=depth+(.26+1.53*f if fir else .65+1.21*f)
+  r=(.61 if fir else .56)*(1-.84*f)
+  for i in range(n):
+   a=i*math.tau/n+.52*j;sz=r*rng.uniform(.90,1.09)
+   b=(0,y,0);t=add(b,radial(a,sz,(-.072 if fir else .09)*(1-f)))
+   col=tint(green,.81+.32*f+rng.uniform(-.07,.08))
+   branch(p,b,t,.012,.003,wood,4)
+   if fir:
+    blade(p,add(b,(0,.225-.07*f,0)),a,sz*1.12,sz*.40,-.26+.04*f,col,.074)
+    for s in (-1,1):blade(p,add(b,radial(a,.38*sz,.086)),a+s*.50,sz*.59,sz*.19,-.16,tint(col,1.08),.035)
+   else:
+    pt=add(b,radial(a,sz*.80,.122))
+    crown(p,pt,sz*.48,.139-.05*f,sz*.47,col,6,.22)
+    for s in (-1,1):blade(p,pt,a+s*.4,sz*.46,.058,.099,tint(col,1.12),.028)
+ for i in range(7):
+  blade(p,(0,depth+h+.07,0),i*.8976,.16,.069,-.33,tint(green,1.12),.052)
 def shrub(p,k):
- r=.40 if k=='shrub_s' else .58;h=.47 if k=='shrub_s' else .69
- ball(p,depth=.22,r=.28 if k=='shrub_s' else .33);eye(p,-.24);eye(p,.24)
- for j in range(10):
-  a=j*2.39996;d=r*rng.uniform(.45,.87);y=.22+h*rng.uniform(.55,1)
-  end=(d*math.cos(a),y,d*math.sin(a))
-  taper(p,(0,.22,0),end,.012,.003,6)
-  cluster(p,end,(r*.52,h*.46,r*.52),greens,8)
- cluster(p,(0,.22+h,0),(r*.65,h*.43,r*.65),greens,9)
+ small=k=='shrub_s'
+ r=.39 if small else .54;h=.47 if small else .70
+ col=(112,149,51) if small else (46,115,68)
+ for j in range(14):
+  a=j*2.39996;d=r*(.76 if j<9 else .36)
+  pt=add((0,.22,0),radial(a,d,h*rng.uniform(.52,.74) if j<9 else h*rng.uniform(.83,1.02)))
+  branch(p,(0,.19,0),pt,.014,.005,(103,73,51),5)
+  clr=tint(col,rng.uniform(.92,1.16))
+  crown(p,pt,r*.51,h*.45,r*.51,clr,7)
+  tip=add(pt,radial(a,r*.33,h*.24))
+  for i in range(3):blade(p,tip,a+(i-1)*1.24,.104,.04,.055+i*.024,tint(clr,1.16))
+  if not small and j%2==0:
+   for s in (-1,0,1):crown(p,add(tip,radial(a+s,.07,.042+.024*s)),.020,.024,.020,(193,57,38),5)
+ crown(p,(0,.22+h,0),r*.52,h*.33,r*.53,tint(col,1.17))
 def hedge(p,k):
  length=2 if k=='hedge2' else 4
  for j in range(int(length/.4)):
   x=-length/2+.2+j*.4
-  ball(p,x,depth=.19,r=.22)
-  taper(p,(x,.18,0),(x,.77,0),.024,.006,7)
-  for yy in (.35,.59,.78):
-   cluster(p,(x,yy,0),(.28,.22,.29),greens,8)
- for x in (-length/2+.19,length/2-.19):
-  # rounded crane lifting eyes at the rootball ends
-  eye(p,x)
-def bloom(p,k,x,y,z,height=1.0,angle=0):
- # One substantial flowering seedling, with distinctly shaped petals and leaves.
+  rootball(p,.19,.207,x,False)
+  branch(p,(x,.16,0),(x,.80,0),.025,.007,(101,65,39),6)
+  for i,y in enumerate((.34,.57,.785)):
+   col=tint((56,117,49),.79+i*.14+rng.uniform(-.04,.04))
+   crown(p,(x,y,0),.277,.21,.30,col,8,.08)
+   for s in (-1,1):
+    pt=(x+rng.uniform(-.135,.135),y+rng.uniform(-.037,.067),rng.uniform(.187,.224)*s)
+    crown(p,pt,rng.uniform(.133,.182),rng.uniform(.101,.158),.113,tint(col,rng.uniform(.98,1.17)),5)
+    blade(p,add(pt,(0,.05,.077*s)),s*1.5,.063,.029,.068,tint(col,1.27))
+def planter(p,x,y,z):
+ terracotta=(171,82,50)
+ branch(p,(x,y,z),(x,y+.153,z),.106,.14,terracotta,14,True)
+ branch(p,(x,y+.14,z),(x,y+.176,z),.15,.151,(204,109,66),14)
+ branch(p,(x,y+.175,z),(x,y+.181,z),.151,.136,(232,145,86),14)
+ branch(p,(x,y+.164,z),(x,y+.178,z),.137,.137,(83,54,38),14,True)
+ for j in range(7):
+  pt=add((x,y+.179,z),radial(j*2.39996,.056+j*.011))
+  crown(p,pt,.013,.008,.011,(133,94,58),4)
+def cupped_petal(p,at,a,l,w,lift,c):
+ # Cupped petals with a broad lip, a raised centre and a darker reverse.
+ def pt(r,s,b):
+  return add(add(at,radial(a,r*l,lift*r+b)),radial(a+math.pi/2,s*w))
+ ring=[at,pt(.58,1,.004),pt(.89,.82,.004),pt(1,0,.002),pt(.89,-.82,.004),pt(.58,-1,.004)]
+ upper=pt(.54,0,.013);lower=pt(.54,0,-.004)
+ for j in range(6):
+  b=ring[j];e=ring[(j+1)%6]
+  tri(p,b,e,upper,tint(c,(.8,.89,1.04,1.08,.94,.87)[j]))
+  tri(p,e,b,lower,tint(c,.73))
+def bloom(p,k,x,y,z,height=1.,angle=0):
+ base=(x,y-.024,z)
  if k=='cover':
-  for j in range(10):
-   t=j*2.39996+angle;d=rng.uniform(.018,.12)
-   pt=(x+d*math.cos(t),y+.08*height+rng.uniform(-.015,.035),z+d*math.sin(t))
-   cluster(p,pt,(.087,.043,.061),[(49,98,43),(78,131,48),(111,153,63)],8)
+  # Two layers of variegated foliage. The outer rosettes overlap as they grow.
+  for i in range(14):
+   a=angle+i*2.39996
+   h=.068+.012*(i%4) if i<9 else .131+.019*(i%3)
+   l=(.166 if i<9 else .093)*height
+   leaf=tint((62,125,72) if i<9 else (102,159,73),rng.uniform(.9,1.08))
+   blade(p,base,a,l,.049,h,leaf,.026)
+   blade(p,add(base,(0,.004,0)),a,l*.92,.012,h+.002,(170,197,90),.028)
+  for t in range(3):
+   pt=add(base,radial(angle+2.09*t,.062,height*.15))
+   branch(p,base,pt,.004,.002,(95,131,46),4)
+   for j in range(4):blade(p,pt,j*math.pi/2,.021,.010,.008,(247,235,199),.005)
   return
- pal={'flower_r':[(181,46,54),(221,64,69),(238,91,89)],'flower_y':[(224,161,29),(248,208,54),(255,224,90)],'flower_w':[(225,223,199),(249,246,225),(204,212,190)],'flower_p':[(123,64,168),(161,92,196),(196,124,212)]}[k]
- h=y+.305*height;xx=x+.025*math.cos(angle);zz=z+.025*math.sin(angle)
- taper(p,(x,y,z),(xx,h,zz),.010,.005,8,[(62,123,53),(79,139,51)])
- for i in range(3):
-  a=angle+i*2.39996;yy=y+height*(.085+.059*i)
-  pt=(x+.071*math.cos(a),yy,z+.071*math.sin(a))
-  taper(p,(x,yy-.025,z),pt,.004,.002,6,[(65,111,43)])
-  cluster(p,pt,(.058,.023,.043),greens,8)
- for i in range(5):
-  a=angle+i*math.tau/5
-  cluster(p,(xx+.047*math.cos(a),h,zz+.047*math.sin(a)),(.048,.019,.048),pal,9)
- cluster(p,(xx,h+.013,zz),(.029,.020,.029),[(238,185,46),(197,136,35),(244,208,94)],10)
-def flowers(p,k,x=0,y=0,z=0):
- soil=[(83,65,47),(112,83,56),(134,99,66)]
- potcol=[(82,78,67),(98,92,77),(65,63,54),(111,104,89)]
- taper(p,(x,y,z),(x,y+.175,z),.113,.150,16,potcol)
- cluster(p,(x,y+.177,z),(.142,.017,.142),soil,12)
- bloom(p,k,x,y+.183,z,1.0,.4)
+ # Different silhouettes all the way down to the calyx and seed head.
+ count,petal,width,rise,palette,stem={
+  'flower_r':(7,.096,.043,.053,[(210,38,40),(236,59,39),(190,28,44)],.322),
+  'flower_y':(13,.103,.021,.009,[(252,183,25),(250,204,44),(234,151,15)],.368),
+  'flower_w':(12,.090,.019,.018,[(247,245,229),(228,232,218),(255,253,237)],.306),
+  'flower_p':(8,.078,.031,.066,[(124,65,180),(160,86,206),(183,106,210)],.338)
+ }[k]
+ joint=add(base,radial(angle-.46,.024,height*stem*.54))
+ at=add(base,radial(angle,.041,height*stem+.02))
+ branch(p,base,joint,.010,.007,(64,113,47),6)
+ branch(p,joint,at,.007,.005,(77,132,50),6)
+ for j in range(5):
+  start=add(base,mul(sub(joint,base),.22+j*.19))
+  a=angle+j*2.39996
+  blade(p,start,a,.119-.009*j,.035-.002*j,.038+.009*j,(68+7*j,125+9*j,47),.019)
+ for j in range(5):blade(p,add(at,(0,-.013,0)),angle+j*math.tau/5,.046,.017,.007,(74,129,48))
+ for i in range(count):
+  a=angle+i*math.tau/count
+  # The flower is pitched gently toward the outside of its clump.
+  lift=rise+.021*math.cos(a-angle)
+  if k in ('flower_r','flower_w'):
+   cupped_petal(p,at,a,petal*rng.uniform(.94,1.06),width*.91,lift,palette[i%3])
+  else:blade(p,at,a,petal*rng.uniform(.94,1.06),width,lift,palette[i%3],.013)
+  if k in ('flower_r','flower_p'):
+   if k=='flower_r':cupped_petal(p,add(at,(0,.006,0)),a+math.pi/count,petal*.69,width*.67,lift*1.03,tint(palette[i%3],1.13))
+   else:blade(p,add(at,(0,.006,0)),a+math.pi/count,petal*.69,width*.76,lift*1.07,tint(palette[i%3],1.13),.011)
+ center=(94,54,32) if k=='flower_y' else (61,38,54) if k=='flower_r' else (249,174,26)
+ crown(p,add(at,(0,.012,0)),.033,.021,.033,center,8,.04)
+ for j in range(6):
+  tip=add(at,radial(angle+j*math.tau/6,.021,.029))
+  branch(p,add(tip,(0,-.011,0)),tip,.005,.004,(226,145,24) if k=='flower_y' else (255,214,78),4,True)
 def pallet(frame,k):
- wood=[(148,106,65),(181,137,87),(126,89,54)]
+ wood=[(167,117,73),(194,146,91),(145,96,60)]
  for z in (-.31,0,.31):box(frame,(0,.035,z),(1.18,.07,.095),wood[0])
  for x in (-.47,0,.47):
   for z in (-.31,0,.31):box(frame,(x,.11,z),(.16,.12,.15),wood[2])
- for q in range(5):box(frame,(0,.20,-.35+q*.175),(1.20,.06,.145),wood[q%3])
+ for q in range(5):
+  z=-.35+q*.175
+  box(frame,(0,.20,z),(1.20,.06,.145),wood[q%3])
+  for x in (-.55,.55):branch(frame,(x,.23,z),(x,.233,z),.009,.009,(73,72,65),6,True)
+  for j in range(3):
+   x=rng.uniform(-.48,.48)
+   box(frame,(x,.2305,z+rng.uniform(-.058,.058)),(rng.uniform(.07,.22),.0014,.004),tint(wood[q%3],.77))
  for i in range(6):
   slot=part("slot"+str(i),frame)
   x=-.36+(i%3)*.36;z=-.20+(i//3)*.4
   sp=['flower_r','flower_y','flower_w','flower_p','flower_r','flower_y'][i] if k=='pallet_fl' else 'cover'
-  flowers(slot,sp,x,.23,z)
- # lifting strap eyes for the whole loaded pallet
- for x in (-.52,.52):eye(frame,x)
-def make_extra(spec):
+  planter(slot,x,.23,z);bloom(slot,sp,x,.41,z,1.,.51+i*2.4)
+ for x in (-.52,.52):loop(frame,x)
+def build(spec):
  global parts,geom
  k,label,cat,depth,scale,spacing=spec
+ # Per-model seeds guarantee edits to one plant never shuffle another's colours.
+ rng.seed('GK033_'+k)
  parts=[];geom=defaultdict(list);frame=part("frame")
  if cat=='pallet':pallet(frame,k)
  else:
   visual=part("oak_visual",frame)
-  if cat=='tree':tree_custom(visual,k)
-  elif cat=='shrub':shrub(visual,k)
-  elif cat=='hedge':hedge(visual,k)
-  elif cat=='pot':
-   flowers(visual,k)
-   # Five adjacent shoots emerge in succession from the planted rootball.
-   # All shoots are separate native sliding parts so they are absent in transit.
-   for i in range(5):
-    ang=i*math.tau/5+.54;radius=.245+.035*(i%2)
-    pp=part('bloom'+str(i+1),frame)
-    bloom(pp,k,radius*math.cos(ang),.185,radius*math.sin(ang),.82+.08*(i%3),ang)
+  if cat=='pot':
+   planter(visual,0,0,0);bloom(visual,k,0,.18,0,1.0,.41)
+   for j in range(5):
+    ang=j*2.39996+.54;r=.224+.026*(j%2)
+    if k=='cover':r=.178+.022*(j%2)
+    pp=part('bloom'+str(j+1),frame)
+    bloom(pp,k,r*math.cos(ang),.18,r*math.sin(ang),.76+.08*(j%3),ang)
+  else:
+   if cat=='hedge':hedge(visual,k)
+   else:
+    if cat=='native':depth=.29
+    rootball(visual,depth,.30 if cat=='shrub' else .32)
+    if cat=='shrub':shrub(visual,k)
+    elif k in ('fir','pine'):conifer(visual,k,depth)
+    else:broadleaf(visual,k,depth)
+   rig=visual if cat=='native' else part('slings',frame)
+   hook=tomllib.loads((OUT/(k+'.toml')).read_text('utf8'))['recovery']
+   for anchor in hook:loop(rig,anchor['at'][0])
  mesh(k)
-for spec in PLANTS[3:]:make_extra(spec)
-
+for spec in PLANTS:build(spec)
 for file in OUT.glob('*.toml'):tomllib.loads(file.read_text('utf8'))
-with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.2.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(ROOT/'Starkins_GreenKeeper_v0.3.3.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for folder in (OUT,ROOT/'starkins_greenkeeper_depot'):
-  for f in sorted(folder.iterdir()):z.write(f,folder.name+'/'+f.name)
+  for f in sorted(folder.iterdir()):
+   if f.is_file() and f.suffix in {'.toml','.mesh','.luau','.dll'}:z.write(f,folder.name+'/'+f.name)

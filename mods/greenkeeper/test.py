@@ -36,18 +36,18 @@ for name,label,category,depth,scale,spacing in PLANTS[3:]:
  b=(d/(name+'.mesh')).read_bytes()
  magic,version,n,g,v,i=struct.unpack_from('<4s5I',b)
  assert (magic,version)==(b'DIGM',2)
- assert n==(7 if category in ('pallet','pot') else 2)
+ assert n==(7 if category in ('pallet','pot') else 3)
  assert len(b)==24+n*64+g*20+v*28+i*4
  parts=[struct.unpack_from('<32si7f',b,24+64*j) for j in range(n)]
  names=[p[0].rstrip(b'\0').decode() for p in parts]
- assert names==(['frame']+['slot'+str(x) for x in range(6)] if category=='pallet' else ['frame','oak_visual']+(['bloom'+str(x) for x in range(1,6)] if category=='pot' else []))
+ assert names==(['frame']+['slot'+str(x) for x in range(6)] if category=='pallet' else ['frame','oak_visual']+(['bloom'+str(x) for x in range(1,6)] if category=='pot' else ['slings']))
  off=24+n*64
  index=struct.unpack_from(f'<{i}I',b,off+g*20+v*28)
  for j in range(g):
   pid,mat,start,count,base=struct.unpack_from('<5I',b,off+20*j)
   assert pid<n and count%3==0 and base+max(index[start:start+count])<v
  assert 1<=scale<=4 and spacing>=0
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.2.zip') as z:
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.3.zip') as z:
  assert z.testzip() is None
  assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.
@@ -65,7 +65,7 @@ local toast=""
 vector={create=function(x,y,z)return {x=x,y=y,z=z} end,dot=function(a,b)return a.x*b.x+a.y*b.y+a.z*b.z end}
 machine={
  value=function(k) return {get=function()return values[k] or 0 end,set=function(_,v)values[k]=v end} end,
- part=function(k)return {slide=function(_,v)parts[k]=v.y end}end,
+ part=function(k)return {slide=function(_,v)assert(v.x==0 and v.z==0 and v.y>=-8 and v.y<=0);parts[k]=v.y end}end,
  body=function()return {position=function()return position end,up=function()return up end,velocity=function()return velocity end}end,
  pressed=function(k)local v=pressed[k];pressed[k]=false;return v end,
  toast=function(s)toast=s end
@@ -104,7 +104,7 @@ finally:lua.lua_close(L)
 print('PASS mesh, TOML references and ZIP')
 
 for name,step_file,checks in [
- ('pallet_fl_render.luau','pallet_step.luau','run(1);assert(parts.slot0==0 and parts.slot5==0);press("plant");assert(get("planted")==2);values.gk_planted=0;values.gk_age=1;run(1);assert(parts.slot0<0 and parts.slot1==0);values.gk_age=6;run(1);assert(parts.slot5<0);press("plant");assert(get("planted")==0)'),
+ ('pallet_fl_render.luau','pallet_step.luau','run(1);assert(parts.slot0==0 and parts.slot5==0);press("plant");assert(get("planted")==2);values.gk_planted=0;values.gk_age=1;run(1);assert(parts.slot0<0 and parts.slot1==0);values.gk_age=6;run(1);assert(parts.slot5<0);press("plant");assert(get("planted")==0 and toast=="GreenKeeper: Palette leer")'),
  ('pallet_gc_render.luau','pallet_step.luau','values.gk_age=3;run(1);assert(parts.slot2<0 and parts.slot3==0)')]:
  L=lua.luaL_newstate();lua.luaL_openlibs(L)
  try:
@@ -117,15 +117,54 @@ print('PASS new plant variants, six individual pallet slots, empty pallet guard'
 for name in ('flower_r','flower_y','flower_w','flower_p','cover'):
  L=lua.luaL_newstate();lua.luaL_openlibs(L)
  try:
-  checks="""run(1);assert(parts.oak_visual==0 and parts.bloom1==-30 and parts.bloom5==-30)
-values.gk_planted=1;values.gk_age=0;run(1);assert(parts.oak_visual==-.19 and parts.bloom1==-30)
-values.gk_age=240;run(1);assert(parts.bloom1<-.19 and parts.bloom1>-.65 and parts.bloom2==-30)
-values.gk_age=420;run(1);assert(parts.bloom1==-.19 and parts.bloom2==-.19 and parts.bloom3==-30)
+  checks="""run(1);assert(parts.oak_visual==0 and parts.bloom1==-8 and parts.bloom5==-8)
+values.gk_planted=1;values.gk_age=0;run(1);assert(parts.oak_visual<0 and parts.oak_visual>-.19);run(9);assert(parts.oak_visual==-.19 and parts.bloom1==-8)
+values.gk_age=240;run(1);assert(parts.bloom1<-.19 and parts.bloom1>-.65 and parts.bloom2==-8)
+values.gk_age=420;run(1);assert(parts.bloom1==-.19 and parts.bloom2==-.19 and parts.bloom3==-8)
 values.gk_age=1200;run(1);for i=1,5 do assert(parts["bloom"..i]==-.19) end
 values.gk_age=99999;run(1);assert(parts.bloom5==-.19)
-values.gk_planted=0;run(1);assert(parts.bloom1==-30 and parts.bloom5==-30)"""
+values.gk_planted=0;run(1);assert(parts.bloom1==-8 and parts.bloom5==-8)"""
   src=mock+'\n'+(d/'ornamental_step.luau').read_text()+'\n'+(d/(name+'_render.luau')).read_text()+'\n'+checks
   status=lua.luaL_loadstring(L,src.encode()) or lua.lua_pcall(L,0,0,0)
   if status:raise RuntimeError(lua.lua_tolstring(L,-1,None).decode())
  finally:lua.lua_close(L)
 print('PASS: single potted plant, smooth sequential emergence to six fully grown shoots, bounded growth')
+# Check both initial load and live transitions across every custom plant.
+total_tri=total_bytes=0
+for name,label,category,depth,scale,spacing in PLANTS:
+ config=tomllib.loads((d/(name+'.toml')).read_text())
+ b=(d/(name+'.mesh')).read_bytes()
+ _,_,n,g,v,i=struct.unpack_from('<4s5I',b)
+ total_tri+=i//3;total_bytes+=len(b)
+ assert i%3==0 and v<100000
+ off=24+n*64
+ assert len({struct.unpack_from('<I',b,off+20*j)[0] for j in range(g)})==g
+ verts=list(struct.iter_unpack('<6f4B',b[off+20*g:off+20*g+28*v]))
+ assert all(all(math.isfinite(x) for x in vtx[:6]) and abs(sum(x*x for x in vtx[3:6])-1)<.00001 and vtx[9]==255 for vtx in verts)
+ assert len({vtx[6:9] for vtx in verts})>=25
+ if category in ('native','pallet'):continue
+ step=(d/config['scripts']['step']).read_text()
+ render=(d/config['scripts']['render']).read_text()
+ for reloaded in (True,False):
+  if reloaded:
+   checks='values.gk_planted=1;values.gk_age=601;run(1);'
+  else:
+   checks='run(1);assert(parts.oak_visual==0);press("plant");assert(get("planted")==2);values.gk_planted=1;values.gk_age=601;run(1);assert(parts.oak_visual<0 and parts.oak_visual>-'+str(depth)+');run(10);'
+  checks+='assert(math.abs(parts.oak_visual+'+str(depth)+')<0.00001);'
+  if category!='pot':checks+='assert(parts.slings==-8);'
+  checks+='''
+press("plant");assert(get("planted")==1 and toast=="GreenKeeper: Wachstum 50% | noch ca. 10 Min.")
+values.gk_age=1200;press("plant");assert(get("planted")==1 and toast=="GreenKeeper: Ausgewachsen")
+values.gk_planted=0;run(1);assert(parts.oak_visual==0)
+values.gk_planted=1;render();assert(parts.oak_visual<0)
+values.gk_age=0/0;render(.05)
+'''
+  src=mock+'\n'+step+'\n'+render+'\n'+checks
+  L=lua.luaL_newstate();lua.luaL_openlibs(L)
+  try:
+   status=lua.luaL_loadstring(L,src.encode()) or lua.lua_pcall(L,0,0,0)
+   if status:raise RuntimeError(name+': '+lua.lua_tolstring(L,-1,None).decode())
+  finally:lua.lua_close(L)
+print('PASS: 18 meshes, normals, gradients, growing/settled plants, HUD and reload')
+print('Geometry totals:',total_tri,'triangles,',total_bytes,'bytes')
+assert total_bytes<5412360 and total_tri<60000

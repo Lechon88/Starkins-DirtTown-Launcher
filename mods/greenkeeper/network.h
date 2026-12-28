@@ -290,7 +290,7 @@ void mirror_guest(uintptr_t site,const Physics& ph,const List& machines,const Li
   // Oversized legacy trees can still follow the host's corrective shrink.
   if(scale>t.scale&&scale*def->height<=mature_height(def->name,def->height)+.001f)continue;
   uintptr_t body=body_for(ph,id);
-  if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.2))continue;
+  if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.2,true))continue;
   if(!resize_native(site,trees,i,chosen,t.scale,id,p)){
    guest.failed=true;api->Log(ID,"GK_MP_RESIZE_UNVERIFIED; mirror paused");test_message("GreenKeeper: Synchronisierung pausiert, bitte neu beitreten");return;
   }
@@ -326,7 +326,7 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
    std::vector<PlantWire> v(h.count);if(h.count)memcpy(v.data(),b.data()+sizeof h,v.size()*sizeof(PlantWire));
    if(valid_plants(v)){guest.plant_seq=h.seq;apply_plants(site,machines,v);}
   }else if(h.kind==REPLY&&b.size()==sizeof h&&h.token==guest.token&&guest.pending_seq&&h.seq==guest.pending_seq){
-   guest.pending_seq=0;if(h.code==POT_TAKEN)guest.holding=true;else if(h.code==POT_DROPPED)guest.holding=false;test_message(plant_feedback(h.code));
+   guest.pending_seq=0;if(h.code==POT_TAKEN||h.code==ONE_POT||h.code==PUT_DOWN_FIRST)guest.holding=true;else if(h.code==POT_DROPPED||h.code==NO_TARGET)guest.holding=false;test_message(plant_feedback(h.code));
   }
  });
  bool online=host&&guest.token&&guest.last_state&&now-guest.last_state<3500;
@@ -345,6 +345,8 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
   MLCard card{};card.title="GREENKEEPER | MULTIPLAYER";
   card.state=guest.pending_seq?"Host verarbeitet Anfrage":!online?"Warte auf GreenKeeper-Host":guest.holding?"Pflanze getragen":"Mit Host verbunden";
   int k=found?seedling_kind(target.machine):-1;
+  char stock[64]{};
+  if(online&&!guest.holding&&!guest.pending_seq&&ornamental::stock_label(target.machine,k,stock,sizeof stock))card.state=stock;
   if(guest.holding){card.key[0]=carry_name;card.what[0]="Abstellen";card.keys=1;}
   else {card.key[0]=key_name;card.what[0]=is_pallet(k)?"Pflanze entnehmen":"Einpflanzen";card.keys=1;
    if(is_pot(k)){card.key[1]=carry_name;card.what[1]="Aufnehmen";card.keys=2;}}
@@ -354,6 +356,7 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
  if(guest.holding&&!carry){test_message(plant_feedback(PUT_DOWN_FIRST));return;}
  if(!online){test_message("GreenKeeper: Host braucht gleiche Mod-Version");return;}
  if(guest.pending_seq){test_message("GreenKeeper: Warte auf Host");return;}
+ if(guest.pending_at&&now-guest.pending_at<550){test_message("GreenKeeper: Bitte kurz warten");return;}
  if(!guest.holding&&!found)return;
  Request q{};q.h.kind=REQUEST;q.h.token=guest.token;q.h.seq=++guest.seq;q.h.code=carry?1:0;
  if(guest.holding)memcpy(q.name,guest.last_target,sizeof q.name);
@@ -363,4 +366,3 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
  else test_message("GreenKeeper: Steam-Nachricht nicht gesendet");
 }
 } // namespace gknet
-

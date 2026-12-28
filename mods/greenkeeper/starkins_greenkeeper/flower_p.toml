@@ -9,9 +9,9 @@ frames = [{ body = "frame", at = [0, 0, 0] }]
 name = "frame"
 part = "frame"
 mass = 6
-center_of_mass = [0, 0.10, 0]
+center_of_mass = [0, 0.055, 0]
 inertia_box = [0.15, 0.25, 0.15]
-damping = { linear = 0.8, angular = 1.4 }
+damping = { linear = 0.95, angular = 1.9 }
 friction = 0.95
 shape = [{ box = [0.145, 0.09, 0.145], at = [0, 0.09, 0], grains = false }]
 

@@ -35,14 +35,14 @@ label = "Einpflanzen"
 [[panel]]
 name = "tree"
 body = "frame"
-at = [0, 0.25, 0]
+at = [0, 0.48, 0]
 reach = 1.5
 reach_up = 1.6
 controls = ["plant"]
 
 [[recovery]]
 body = "frame"
-name = "Hebe-oese right"
+name = "Hebe-oese rechts"
 side = "right"
 at = [-0.24, 0.28, 0]
 through = [0, 0, 1]
@@ -51,10 +51,9 @@ drawn = false
 
 [[recovery]]
 body = "frame"
-name = "Hebe-oese left"
+name = "Hebe-oese links"
 side = "left"
 at = [0.24, 0.28, 0]
 through = [0, 0, 1]
 face = [0, 1, 0]
 drawn = false
-

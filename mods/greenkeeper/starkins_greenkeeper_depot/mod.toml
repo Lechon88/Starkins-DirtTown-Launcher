@@ -1,10 +1,10 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.3.2"
+version = "0.3.3"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 events = ["frame", "draw_item", "tick"]
-description = "Transportable seedlings, flower pallets, continuous pot carrying, native carry pose and expanding flower beds."
+description = "Nursery stock, seven tree species, hedges, shrubs, flowers and ground cover. Automatic growth, hand carrying and pallet stock."
 
 [[setting]]
 name = "plant_peer"

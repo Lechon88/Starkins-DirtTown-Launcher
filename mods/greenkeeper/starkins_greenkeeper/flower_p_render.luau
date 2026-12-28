@@ -1,21 +1,36 @@
 local planted=machine.value("gk_planted")
-local age=machine.value("gk_age")
 local plant=machine.part("oak_visual")
+local rest=vector.create(0,0,0)
+local hidden=vector.create(0,-8,0)
+local prev=nil
+local settle=0
+local function settleRoot(active,dt)
+ if prev==nil then settle=active and 1 or 0
+ elseif not active then settle=0
+ elseif type(dt)~="number" or dt~=dt or dt<=0 then settle=1
+ elseif settle<1 then
+  settle=math.min(1,settle+math.min(dt,0.15)*2.5)
+ end
+ prev=active
+ local f=settle*settle*(3-2*settle)
+ plant:slide(active and vector.create(0,-0.19*f,0) or rest)
+end
+local age=machine.value("gk_age")
 local shoots={machine.part("bloom1"),machine.part("bloom2"),machine.part("bloom3"),machine.part("bloom4"),machine.part("bloom5")}
 local starts={180,300,480,660,840}
+local rooted=vector.create(0,-0.19,0)
 function render(dt)
  local active=planted:get()==1
+ settleRoot(active,dt)
  local t=age:get()
- if t~=t then t=0 end
- plant:slide(vector.create(0,active and -0.19 or 0,0))
+ if t~=t or t<0 then t=0 end
  for i=1,5 do
-  local h=-30
+  local pose=hidden
   if active and t>=starts[i] then
-   local r=math.max(0,math.min(1,(t-starts[i])/120))
-   -- Ease in and out rather than jumping to the next visible shoot.
+   local r=math.min(1,(t-starts[i])/120)
    r=r*r*(3-2*r)
-   h=-0.19-(1-r)*0.46
+   pose=r>=1 and rooted or vector.create(0,-0.19-(1-r)*0.46,0)
   end
-  shoots[i]:slide(vector.create(0,h,0))
+  shoots[i]:slide(pose)
  end
 end

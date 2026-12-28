@@ -111,6 +111,9 @@ struct OakVisual{uintptr_t object;float scale;double pos[3];float pivot=.34f;boo
 SRWLOCK visualLock=SRWLOCK_INIT;
 std::vector<OakVisual> visuals;
 std::atomic<bool> drawReported{false};
+std::atomic<bool> haveVisuals{false};
+ULONGLONG nextVisual=0;
+uintptr_t visualSite=0;
 int seedling_name(const char* name){
  const char* n=name;if(!strncmp(n,"delivered_",10))n+=10;
  for(int k=0;k<PLANT_COUNT;k++){
@@ -150,7 +153,19 @@ bool age_values(uintptr_t m,float& planted,float& age,uintptr_t* stateAddress=nu
  }
  return found==3;
 }
+float ornamental_scale(int k,float age){
+ if(!custom_plant(k)||!std::isfinite(age))return 1.f;
+ const float x=std::clamp(age/1200.f,0.f,1.f);
+ // Blend linear and eased growth. Maintain visible progress early on.
+ const float t=x*(.6f+.4f*x*(3.f-2.f*x));
+ return std::clamp(1.f+(rules[k].scale-1.f)*t,1.f,rules[k].scale);
+}
 void collect_visuals(uintptr_t site){
+ // Age changes at most once per second. No need to traverse the whole site
+ // at display refresh rate. Rebuild immediately on site changes.
+ const auto now=GetTickCount64();
+ if(visualSite==site&&now<nextVisual)return;
+ visualSite=site;nextVisual=now+100;
  std::vector<OakVisual> next;
  List list{};
  if(site&&read(site+0x15760,list)&&list.data&&list.count<=4096&&list.capacity>=list.count){
@@ -161,7 +176,7 @@ void collect_visuals(uintptr_t site){
    if(kind<0||!age_values(m,planted,age))continue;
    if(kind==0)o.scale=tree_scale(planted,age);
    else if(custom_plant(kind)&&planted==1.f&&std::isfinite(age)){
-    o.scale=1.f+(rules[kind].scale-1.f)*std::clamp(age/1200.f,0.f,1.f);
+    o.scale=ornamental_scale(kind,age);
     o.pivot=rules[kind].depth;o.verticalOnly=rules[kind].category==HEDGE;
    }else continue;
    o.object=m;if(o.scale<=1.00001f)continue;
@@ -170,7 +185,8 @@ void collect_visuals(uintptr_t site){
    next.push_back(o);
   }
  }
- AcquireSRWLockExclusive(&visualLock);visuals.swap(next);ReleaseSRWLockExclusive(&visualLock);
+ std::sort(next.begin(),next.end(),[](const OakVisual& a,const OakVisual& b){return a.object<b.object;});
+ AcquireSRWLockExclusive(&visualLock);visuals.swap(next);haveVisuals.store(!visuals.empty());ReleaseSRWLockExclusive(&visualLock);
 }
 bool scale_draw(uint8_t* item,const OakVisual& v){
  if(!item||!std::isfinite(v.scale)||v.scale<=1||v.scale>4)return false;
@@ -191,9 +207,11 @@ bool scale_draw(uint8_t* item,const OakVisual& v){
  return true;
 }
 void draw_item(uintptr_t object,uint8_t* item){
+ if(!haveVisuals.load(std::memory_order_relaxed))return;
  OakVisual v{};bool found=false;
  AcquireSRWLockShared(&visualLock);
- for(auto& o:visuals)if(o.object==object){v=o;found=true;break;}
+ auto it=std::lower_bound(visuals.begin(),visuals.end(),object,[](const OakVisual& a,uintptr_t id){return a.object<id;});
+ if(it!=visuals.end()&&it->object==object){v=*it;found=true;}
  ReleaseSRWLockShared(&visualLock);
  if(found&&scale_draw(item,v)&&!drawReported.exchange(true))api->Log(ID,"GK growth draw active");
 }
@@ -375,13 +393,18 @@ bool clear_native_trees(const List& list,double x,double z,double radius){
  }
  return true;
 }
-bool clear_machines(const List& list,double x,double z,double radius){
+bool clear_machines(const List& list,double x,double z,double radius,bool growing=false){
  for(uint64_t i=0;i<list.count;i++){
   uintptr_t m=0,rec=0;uint64_t count=0;double pos[3]{};
   if(!read(list.data+i*8,m)||!m)continue;
   if(!read(m+0x1d80,rec)||!read(m+0x1d88,count)||!rec||!count||count>256)continue;
   if(!copy(rec+0x60,pos,sizeof pos)||!std::isfinite(pos[0])||!std::isfinite(pos[2]))continue;
-  double dx=x-pos[0],dz=z-pos[2];if(dx*dx+dz*dz<radius*radius)return false;
+  double dx=x-pos[0],dz=z-pos[2];const double d2=dx*dx+dz*dz;
+  if(d2>=radius*radius)continue;
+  // A planted flower bed outside the trunk footprint must not pause a tree forever.
+  float state=0,age=0;
+  if(growing&&d2>.45*.45&&is_pot(seedling_kind(m))&&age_values(m,state,age)&&state==1.f)continue;
+  return false;
  }
  return true;
 }
@@ -537,6 +560,14 @@ float growth_height(float current,float reference,float target){
  const float step=std::max(0.f,target-initial)*(float(GROW_INTERVAL)/float(GROW_DURATION));
  return std::min(target,current+step);
 }
+float scheduled_height(float current,float ref,float target,ULONGLONG late){
+ // One collider update per turn. Compensate for round-robin delays, but
+ // never jump a tree across a long pause, unloaded site or blocked area.
+ float one=growth_height(current,ref,target);
+ if(current>=target)return target;
+ float factor=1.f+float(std::min<ULONGLONG>(late,15000))/float(GROW_INTERVAL);
+ return std::min(target,current+(one-current)*factor);
+}
 struct GrowthClock{uint32_t seed,species;float x,z;ULONGLONG next=0;};
 std::vector<GrowthClock> clocks;
 ULONGLONG plantAt=0,growAt=0;
@@ -559,19 +590,20 @@ bool clear_other_machines(const List& list,uint64_t skip,uintptr_t player,double
 }
 bool set_state(uintptr_t addr,float value){return addr&&copyout(addr,&value,sizeof value);}
 // Host authority applies even if the request was issued on a guest.
-enum PlantResult:uint32_t { PLANTED=1, NO_TARGET, NO_AUTHORITY, NOT_UPRIGHT, TOO_FAR, BAD_GROUND, CHAIN_ATTACHED, OBSTRUCTED, NOT_READY, PLANT_ERROR, LIMIT_REACHED, POT_TAKEN, POT_DROPPED, PALLET_EMPTY, ONE_POT, PUT_DOWN_FIRST, POT_DEPOT, POT_NOT_REGISTERED, POT_SPAWN_REFUSED };
+enum PlantResult:uint32_t { PLANTED=1, NO_TARGET, NO_AUTHORITY, NOT_UPRIGHT, TOO_FAR, BAD_GROUND, CHAIN_ATTACHED, OBSTRUCTED, NOT_READY, PLANT_ERROR, LIMIT_REACHED, POT_TAKEN, POT_DROPPED, PALLET_EMPTY, ONE_POT, PUT_DOWN_FIRST, POT_DEPOT, POT_NOT_REGISTERED, POT_SPAWN_REFUSED, DROP_BLOCKED };
 const char* plant_feedback(uint32_t r){
  switch(r){
- case PLANTED:return "GreenKeeper: Gepflanzt! Baum waechst von selbst.";
- case NO_TARGET:return "GreenKeeper: Kein passender Setzling";
- case NO_AUTHORITY:return "GreenKeeper: Setzling absetzen, kurz warten";
- case NOT_UPRIGHT:return "GreenKeeper: Setzling aufrecht abstellen";
- case TOO_FAR:return "GreenKeeper: Zu Fuss neben Setzling stellen";
+ case PLANTED:return "GreenKeeper: Gepflanzt! Waechst von selbst.";
+ case NO_TARGET:return "GreenKeeper: Keine passende Pflanze";
+ case NO_AUTHORITY:return "GreenKeeper: Pflanze absetzen, kurz warten";
+ case NOT_UPRIGHT:return "GreenKeeper: Pflanze aufrecht abstellen";
+ case TOO_FAR:return "GreenKeeper: Zu Fuss neben Pflanze stellen";
  case BAD_GROUND:return "GreenKeeper: Wurzelballen auf freiem Boden absetzen";
  case CHAIN_ATTACHED:return "GreenKeeper: Erst Kette komplett abhaengen";
  case OBSTRUCTED:return "GreenKeeper: Pflanzstelle nicht frei";
  case NOT_READY:return "GreenKeeper: Baumart oder Host nicht bereit";
  case LIMIT_REACHED:return "GreenKeeper: Pflanzenlimit erreicht";
+ case DROP_BLOCKED:return "GreenKeeper: Abstellplatz belegt oder zu steil - Topf bleibt in der Hand";
  case POT_TAKEN:return "GreenKeeper: Pflanze aufgenommen - Alt+E abstellen";
  case POT_DROPPED:return "GreenKeeper: Abgestellt - F einpflanzen";
  case PALLET_EMPTY:return "GreenKeeper: Palette leer";
@@ -604,14 +636,17 @@ bool find_target(uintptr_t site,const List& list,const double player[3],PlantTar
  (void)site;
  for(uint64_t i=0;i<list.count;i++){
   uintptr_t m=0,rec=0;double pos[3]{};char name[128]{};
-  if(!read(list.data+i*8,m)||seedling_kind(m)<0||(potsOnly&&!is_pot(seedling_kind(m)))||!api->MachineName(m,name,sizeof name)||!memchr(name,0,sizeof name)||
-     (wanted&&strcmp(wanted,name))||!read(m+0x1d80,rec)||!rec||!copy(rec+0x60,pos,sizeof pos)||!valid_world_pos(pos))continue;
-  float placed=0,age=0;
-  if(!age_values(m,placed,age)||placed==3.f||(custom_plant(seedling_kind(m))&&placed==1.f))continue;
+  if(!read(list.data+i*8,m))continue;
+  int kind=seedling_kind(m);
+  if(kind<0||(potsOnly&&!is_pot(kind))||!read(m+0x1d80,rec)||!rec||!copy(rec+0x60,pos,sizeof pos)||!valid_world_pos(pos))continue;
   double d=std::hypot(player[0]-pos[0],player[2]-pos[2]);
   if(d>best||std::abs(player[1]-pos[1])>2.8)continue;
+  float placed=0,age=0;
+  if(!age_values(m,placed,age)||placed==3.f||(custom_plant(kind)&&placed==1.f))continue;
+  if(!api->MachineName(m,name,sizeof name)||!memchr(name,0,sizeof name)||(wanted&&strcmp(wanted,name)))continue;
   if(result.machine&&wanted)return false; // ambiguous identity, never consume
-  best=d;result.index=i;result.machine=m;memcpy(result.name,name,sizeof name);memcpy(result.pos,pos,sizeof pos);
+  if(!wanted)best=d;
+  result.index=i;result.machine=m;memcpy(result.name,name,sizeof name);memcpy(result.pos,pos,sizeof pos);
  }
  return result.machine!=0;
 }
@@ -737,10 +772,10 @@ void automatic_growth(uintptr_t site,const Physics& physics,const List& machines
   if(it==clocks.end()){clocks.push_back({seed,species,t.x,t.z,now+GROW_INTERVAL});continue;}
   if(now<it->next)continue;
   uintptr_t body=body_for(physics,id);
-  if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.8)){it->next=now+1000;continue;}
+  if(!body||!upright(body)||!clear_machines(machines,p[0],p[2],1.8,true)){it->next=now+1000;continue;}
   // Respect damage/felling and do not resurrect or grow a tilted tree.
   const bool correction=h>target;
-  const float next=std::min(target,growth_height(h,ref,target))/ref;
+  const float next=scheduled_height(h,ref,target,now-it->next)/ref;
   if(!std::isfinite(next)||next<=0||next>1.f||next*ref>target+.001f)continue;
   if(!resize_native(site,trees,i,t,next,id,p)){
    growthFailed=true;api->Log(ID,"GK_AUTO_GROW_UNVERIFIED seed=%08x; stopped for current map",seed);
@@ -838,7 +873,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.2 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.3 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;
