@@ -1,12 +1,27 @@
 name = "Starkins GreenKeeper - Depot"
-version = "0.1.5"
+version = "0.1.6"
 author = "Starkins"
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 events = ["frame", "draw_item", "tick"]
-description = "Oak depot, automatic world anchoring, visual growth and experimental native tree creation."
+description = "Native oak, birch and pine planting; legacy oak compatibility; experimental native growth test."
 
 [[setting]]
-name = "native_tree_test"
-default = "Alt+T"
-help = "Solo test: spawn one small native oak near a planted GreenKeeper tree, on clear ground."
+name = "plant_mode"
+default = "Alt+P"
+help = "Toggle native GreenKeeper planting mode on foot."
+
+[[setting]]
+name = "plant_species"
+default = "Alt+B"
+help = "Choose oak, birch or pine."
+
+[[setting]]
+name = "plant_confirm"
+default = "F"
+help = "Mark exact planting point, then step back 2.5 metres."
+
+[[setting]]
+name = "native_growth_test"
+default = "Alt+W"
+help = "One experimental increase from 2 to 3 metres on a freshly planted tree, from 2.3 to 4 metres away."

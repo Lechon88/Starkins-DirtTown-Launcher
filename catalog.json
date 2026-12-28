@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 69,
+  "revision": 70,
   "launcher": {
     "version": "2.0.0",
     "asset": {
@@ -1057,10 +1057,10 @@
     },
     {
       "asset": {
-        "file": "Starkins_GreenKeeper_v0.1.5.zip",
-        "bytes": 156114,
-        "sha256": "fcc4db4f5f6ddd4a2bd14529ee53cdc8d3c143e939df153d4f738e16d67dfd1f",
-        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.5/Starkins_GreenKeeper_v0.1.5.zip"
+        "file": "Starkins_GreenKeeper_v0.1.6.zip",
+        "bytes": 173052,
+        "sha256": "12e620ddf18c4c77909f07622a238b4bf2185aa14d31061ef6de61efcf6b91be",
+        "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/greenkeeper/v0.1.6/Starkins_GreenKeeper_v0.1.6.zip"
       },
       "preview": {
         "file": "greenkeeper_v012.png",
@@ -1073,8 +1073,9 @@
           "scope": "profile",
           "path": "mods/starkins_greenkeeper/mod.toml",
           "entry": "starkins_greenkeeper/mod.toml",
-          "sha256": "0eb18269cfb4e6a63b4dc5756f660e85497ce92e2b389bb91eab4e92b10b6aab",
+          "sha256": "aa2fa9f47468bb87b28c88349c4978df156f625fa77057f419a400a79427fcf4",
           "previous": [
+            "0eb18269cfb4e6a63b4dc5756f660e85497ce92e2b389bb91eab4e92b10b6aab",
             "2d770118537e1ab7a9b023d86df746d618093664ec8f1aaccdce289c9ac2f913",
             "6b56dc61fe47011e1edb8b1a98552994218bac1ad34a31870ec7a9755033a2cc",
             "34549db60d50807338b5dcbffe172c9613483c178fc68569be88d237ba5fde45",
@@ -1126,8 +1127,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/mod.toml",
           "entry": "starkins_greenkeeper_depot/mod.toml",
-          "sha256": "d6abd74567e6777729a753f01c898000860984107fb23d7f85bafd0f43b06bf7",
+          "sha256": "713961db1b94c345c7eec191afa87284ee05d2719f8d78968c332b708a4c4199",
           "previous": [
+            "d6abd74567e6777729a753f01c898000860984107fb23d7f85bafd0f43b06bf7",
             "636abec6a0c020166ad6c64572143e2d948f61be10aad8881f6feaaf9cc0033e",
             "a1aeb63995aa143a254903bc7dbb1a6fd32bdbdeec1b93204240e40d6df6632d",
             "ba8d073d2f61b00500a5f1c641044b79852460d04e101d87a68a6f75cf3161d1",
@@ -1138,8 +1140,9 @@
           "scope": "game",
           "path": "mods/starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
           "entry": "starkins_greenkeeper_depot/starkins_greenkeeper_depot.dll",
-          "sha256": "bb70b82b041326c918df7e844fda90115cd01b8858c86ae6c1b4dbf53da8e5df",
+          "sha256": "b5b3574d0a11e221a650be699acf6737a5aa3fedcbb4b34eaaaa3777518d80cc",
           "previous": [
+            "bb70b82b041326c918df7e844fda90115cd01b8858c86ae6c1b4dbf53da8e5df",
             "3e549319a317f80e7aaf20c6cc84b84321e2934f0f4ac725223e339f5e04c24e",
             "a4e45170ab918eb84c1b1ea9e76e3eafa5d5b7c1804128c1f76cc18f2b78eb82",
             "21855148ea0fe000d6f22fb77fd776992c09b07fb27314d68ee951afbecd5b9d",
@@ -1148,11 +1151,11 @@
         }
       ],
       "id": "greenkeeper",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "name": "GreenKeeper",
       "category": "GARTENBAU / TEST",
       "description": "Pflanze eine Eiche per Knopfdruck, gieße sie und beobachte ihr Wachstum. Ein einziges Baummodell wächst aus dem gepflanzten Setzling.",
-      "notes": "0.1.5: Experimenteller Originalbaum-Test: auf einer Testkarte im Einzelspieler einen GreenKeeper-Setzling mit F pflanzen, zu Fuss daneben stellen und Alt+T druecken. Native Eiche mit ca. 2 m Hoehe auf freier Flaeche 3 m hinter dem Setzling. Ein Test pro Kartenladung. Eigener Setzling und Wachstum bleiben erhalten; native Wachstumsanimation und Speicherung noch offen. Die native Erzeugung muss im Spiel getestet werden.",
+      "notes": "0.1.6: Original-Baeume Eiche, Birke und Kiefer im Einzelspieler. Alt+P Pflanzmodus, Alt+B Baumart, F Pflanzstelle markieren, 2.5 m zuruecktreten. Originalbaum ca. 2 m. Alt+W experimenteller einmaliger Groessentest (2 auf 3 m) an einem neu gepflanzten Baum, aus 2.3-4 m Entfernung. Bitte Testkarte benutzen. Automatisches Wachstum und Giessen fuer Originalbaeume noch offen; bisherige Setzlinge bleiben in alten Saves kompatibel.",
       "gameBuild": "27535554",
       "gameHash": "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c"
     }

@@ -2,7 +2,8 @@
 #include <cassert>
 #include <array>
 #include <iostream>
-static int adds=0,removes=0;
+static int adds=0,removes=0,rebuilds=0;
+static void mock_rebuild(uintptr_t,uintptr_t){++rebuilds;}
 static uintptr_t mock_add(uintptr_t,uint32_t id){++adds;return 0x1000+id;}
 static void mock_remove(uintptr_t,uintptr_t){++removes;}
 int main(){
@@ -66,6 +67,19 @@ int main(){
  assert(!clear_native_trees(List{(uintptr_t)live.data(),2,2},31,44,2));
  put(site,0x3a24,float(1));put(site,0x3a14,int32_t(100));put(site,0x3a18,int32_t(100));put(site,0x3a34,int32_t(0));put(site,0x3a38,int32_t(0));
  assert(inside_terrain((uintptr_t)site.data(),31,44,2));assert(!inside_terrain((uintptr_t)site.data(),99,44,2));
+ // Verify refresh hook changes only the explicitly selected object on this thread.
+ uintptr_t o=(uintptr_t)live.data()+TREE_STRIDE;NativePlant plant{request.species,request.seed,request.x,request.z};
+ float scale=0;uint32_t id=INVALID;double nativePos[3]{};
+ assert(native_identity(o,plant,scale,id,nativePos)&&id==15&&scale==request.scale);
+ assert(tree_pristine(o));
+ original_rebuild=mock_rebuild;resizingObject=o;resizingSite=123;resizingThread=GetCurrentThreadId();resizingScale=.1875f;
+ on_native_rebuild(124,o);assert(rebuilds==1&&!resizeApplied);assert(native_identity(o,plant,scale,id,nativePos)&&scale==request.scale);
+ on_native_rebuild(123,o);assert(rebuilds==2&&resizeApplied);assert(native_identity(o,plant,scale,id,nativePos)&&scale==.1875f);
+ resizingThread=0;resizeApplied=false;on_native_rebuild(123,o);assert(rebuilds==3&&!resizeApplied);
+ put(live,TREE_STRIDE+0xf4,float(.1));assert(!tree_pristine(o));
+ std::vector<NativeSpecies> types{{"pine",14,0},{"birch",11,1},{"oak",16,2}};
+ assert(named_species(types,0)->index==2&&named_species(types,1)->index==1&&named_species(types,2)->index==0&&named_species(types,3)==nullptr);
+ std::cout<<"PASS native species selection, object identity, pristine check, guarded resize hook\n";
  std::cout<<"PASS original tree request ABI, size, bounds, duplicate and postcondition checks\n";
  std::cout<<"PASS native species registry discovery: exact names, height reference and invalid layout guards\n";
  std::cout<<"PASS fixed constraint identity, duplicate guard, upright check and cleanup\n";
