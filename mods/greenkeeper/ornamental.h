@@ -310,7 +310,11 @@ std::vector<AnimTarget> animation_targets;
 struct LiftState{int32_t phase;float time;};
 bool lift_time(float start,float duration,ULONGLONG elapsed,float& t){
  if(!std::isfinite(start)||!std::isfinite(duration)||start<0||start>10||duration<=0||duration>10)return false;
- t=start+duration*std::clamp(float(elapsed)/300.f,0.f,1.f);return true;
+ // Phase 2 is the release blend: weight = 1 - smoothstep((time-start)/duration).
+ // Blend backwards once on pickup, then stay at full grip until the item is dropped.
+ const float blend=std::min(1.f,float(elapsed)/300.f);
+ t=start+duration*(1.f-blend);
+ return true;
 }
 void publish_animation(uintptr_t guestWalker){
  if(!original_animation)return;
@@ -333,12 +337,25 @@ void on_animation(uintptr_t walker,uintptr_t renderer,float dt){
  for(const auto& a:animation_targets)if(a.walker==walker){target=a;break;}
  ReleaseSRWLockShared(&anim_lock);
  uintptr_t vt=0,cfg=0;LiftState prior{};uint8_t arms=0;float start=0,duration=0,t=0;
+ const ULONGLONG elapsed=GetTickCount64()-target.started;
  if(!target.walker||!read(walker,vt)||vt!=target.vt||!read(walker+0x195c,prior)||prior.phase!=0||
-    !read(walker+0x15bd,arms)||arms!=0||!read(walker+0x17c0,cfg)||!cfg||
-    !read(cfg+0x1e0,start)||!read(cfg+0x1e8,duration)||!lift_time(start,duration,GetTickCount64()-target.started,t)){
+    !read(walker+0x15bd,arms)||arms!=0){
   original_animation(walker,renderer,dt);return;
  }
- LiftState temporary{2,t};uint8_t on=1;
+ // Once lifted, the normal carry flag alone holds both hands. Never leave
+ // the character in the release phase while walking or sawing.
+ uint8_t on=1;
+ if(elapsed>=300){
+  bool changed=copyout(walker+0x15bd,&on,1);
+  original_animation(walker,renderer,dt);
+  if(changed)copyout(walker+0x15bd,&arms,1);
+  return;
+ }
+ if(!read(walker+0x17c0,cfg)||!cfg||
+    !read(cfg+0x1e0,start)||!read(cfg+0x1e8,duration)||!lift_time(start,duration,elapsed,t)){
+  original_animation(walker,renderer,dt);return;
+ }
+ LiftState temporary{2,t};
  bool applied=copyout(walker+0x195c,&temporary,sizeof temporary);
  bool flag=applied&&copyout(walker+0x15bd,&on,1);
  if(!flag){copyout(walker+0x195c,&prior,sizeof prior);copyout(walker+0x15bd,&arms,1);}

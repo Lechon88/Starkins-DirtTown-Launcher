@@ -55,7 +55,7 @@ assert (magic,version,n,g)==(b"DIGM",2,1,1) and len(buf)==108+v*28+i*4
 assert struct.unpack_from("<32s",buf,24)[0].rstrip(b"\0")==b"frame"
 assert max(struct.unpack_from(f"<{i}I",buf,108+v*28))<v
 assert all(math.isfinite(x) for vertex in struct.iter_unpack("<6f4B",buf[108:108+v*28]) for x in vertex[:6])
-with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.5.zip') as z:
+with zipfile.ZipFile(root/'Starkins_GreenKeeper_v0.3.6.zip') as z:
  assert z.testzip() is None
  assert set(z.namelist())=={'starkins_greenkeeper/'+p.name for p in d.iterdir()} | {'starkins_greenkeeper_depot/'+p.name for p in (root/'starkins_greenkeeper_depot').iterdir()}
 # Actual script syntax and callbacks exercised in Lua 5.1 with the game API mocked.

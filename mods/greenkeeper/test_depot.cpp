@@ -6,10 +6,11 @@ static int adds=0,removes=0,rebuilds=0;
 static void mock_rebuild(uintptr_t,uintptr_t){++rebuilds;}
 static uintptr_t mock_add(uintptr_t,uint32_t id){++adds;return 0x1000+id;}
 static void mock_remove(uintptr_t,uintptr_t){++removes;}
-static bool pose_checked=false;
+static bool pose_checked=false,grip_checked=false;
 static void mock_animation(uintptr_t walker,uintptr_t,float){
  ornamental::LiftState state{};uint8_t arms=0;
  assert(read(walker+0x195c,state)&&read(walker+0x15bd,arms));
+ if(state.phase==0&&arms==1)grip_checked=true;
  if(state.phase==2&&arms==1){assert(state.time>=.2f&&state.time<=.7f);pose_checked=true;}
 }
 static int sampleKind=3;
@@ -61,7 +62,9 @@ static void sawTests(){
  put(obj,4,1.f);put(obj,8,uint32_t(88));put(obj,0xd0,1.);put(obj,0xe0,uint8_t(1));put(body,0x2c,1.f);
  Physics ph{};ph.rows=(uintptr_t)&bodyPtr;ph.count=1;
  MLApi fake{};fake.Session=sessionStub;api=&fake;
- std::vector<NativeSpecies> defs={{"pine",10,0}};
+ std::vector<uint8_t> species(SPECIES_STRIDE);
+ put(obj,0xc,int32_t(-1));put(species,0x34,.4f);
+ std::vector<NativeSpecies> defs={{"pine",10,0,(uintptr_t)species.data()}};
  fell=dropStub;erase=eraseStub;transform=poseStub;
  auto t=pick(ph,{},trees,defs,pos,0,{});assert(t.valid()&&!t.down);
  mode=1;assert(!perform(s,ph,{},trees,t,0));mode=0;
@@ -73,6 +76,25 @@ static void sawTests(){
  put(body,0x28,-.7071068f);put(body,0x2c,.7071068f);
  assert(!pick(ph,{},trees,defs,pos,0,t).valid());
  t=pick(ph,{},trees,defs,pos,0,{});assert(t.valid()&&t.down);
+ // Body at x=-3. Root and tip are on opposite sides of its local origin.
+ for(double x:{-8.,-6.,-3.,0.,2.}){
+  double nearLog[]={x,.91,0};
+  assert(pick(ph,{},trees,defs,nearLog,0,{}).same(t));
+ }
+ double atButt[]={-7.7,.91,0},beyond[]={-10.,.91,0},onTop[]={-6.,.91,1};
+ assert(!pick(ph,{},trees,defs,beyond,0,{}).valid());
+ assert(pick(ph,{},trees,defs,onTop,0,{}).same(t));
+ // A pine shedding its crown becomes a log, then a short surviving section.
+ float factors[]={.87f,.82f};put(species,0x108,List{(uintptr_t)factors,2,2});
+ put(obj,0xc,int32_t(1));put(obj,0xe1,uint8_t(1));put(obj,0xe8,1.f);
+ assert(pick(ph,{},trees,defs,atButt,0,{}).same(t));
+ put(obj,0xe8,.33f);
+ assert(pick(ph,{},trees,defs,atButt,0,{}).same(t));
+ assert(!pick(ph,{},trees,defs,pos,0,t).valid());
+ put(obj,0xe4,.54f);assert(!pick(ph,{},trees,defs,atButt,0,{}).valid());
+ put(obj,0xe8,1.f);assert(!pick(ph,{},trees,defs,atButt,0,{}).valid());
+ put(obj,0xc,int32_t(2));assert(!pick(ph,{},trees,defs,pos,0,{}).valid());
+ put(obj,0xc,int32_t(1));assert(pick(ph,{},trees,defs,pos,0,t).same(t));
  assert(perform(s,ph,{},trees,t,0)&&nativeRemovals==1);
  assert(!perform(s,ph,{},trees,t,0));
  fell=nullptr;erase=nullptr;transform=nullptr;api=nullptr;
@@ -162,15 +184,25 @@ int main(){
   auto write=[&](uintptr_t base,size_t off,const auto& val){assert(copyout(base+off,&val,sizeof val));};
   write(w,0,vt);write(w,0x17c0,cfg);write(cfg,0x1e0,.2f);write(cfg,0x1e8,.5f);
   original_animation=mock_animation;
-  animation_targets={{w,vt,GetTickCount64()-400}};
+  animation_targets={{w,vt,GetTickCount64()-90}};
   on_animation(w,0,0.016f);assert(pose_checked);
   LiftState restored{};uint8_t arms=1;
   assert(read(w+0x195c,restored)&&restored.phase==0&&restored.time==0&&read(w+0x15bd,arms)&&arms==0);
+  for(ULONGLONG age:{350ull,500ull,2000ull,60000ull}){
+   animation_targets={{w,vt,GetTickCount64()-age}};
+   publish_animation(w);
+   grip_checked=pose_checked=false;on_animation(w,0,.016f);
+   assert(grip_checked&&!pose_checked);
+   assert(read(w+0x195c,restored)&&restored.phase==0&&restored.time==0&&read(w+0x15bd,arms)&&!arms);
+  }
+  publish_animation(0);grip_checked=false;on_animation(w,0,.016f);assert(!grip_checked);
+  animation_targets={{w,vt,GetTickCount64()-1000}};
   // Real stone animation / non-idle gameplay takes priority.
   write(w,0x195c,LiftState{1,.1f});pose_checked=false;on_animation(w,0,.016f);
-  assert(!pose_checked&&read(w+0x195c,restored)&&restored.phase==1&&restored.time==.1f);
+  assert(!pose_checked&&!grip_checked&&read(w+0x195c,restored)&&restored.phase==1&&restored.time==.1f);
   float t=0;assert(lift_time(.2f,.5f,150,t)&&std::abs(t-.45f)<.00001f);
-  assert(lift_time(.2f,.5f,400,t)&&std::abs(t-.7f)<.00001f&&!lift_time(.2f,0,400,t));
+  assert(lift_time(.2f,.5f,0,t)&&std::abs(t-.7f)<.00001f);
+  assert(lift_time(.2f,.5f,400,t)&&std::abs(t-.2f)<.00001f&&!lift_time(.2f,0,400,t));
   animation_targets.clear();original_animation=nullptr;
   // Native walker has no machine root list. Resolve directly via its body ID.
   std::vector<uint8_t> body(0x100);std::array<uintptr_t,1> rows{(uintptr_t)body.data()};

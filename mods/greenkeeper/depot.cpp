@@ -338,7 +338,7 @@ bool anchor_layout(){
 // Discover the native definitions without modifying or copying assets.
 constexpr uintptr_t NATIVE_SPECIES=0x10828;
 constexpr size_t SPECIES_STRIDE=0x138;
-struct NativeSpecies { std::string name;float height=0;uint32_t index=0; };
+struct NativeSpecies { std::string name;float height=0;uint32_t index=0;uintptr_t row=0; };
 bool inspect_species(uintptr_t site,std::vector<NativeSpecies>& out){
  out.clear();List list{};
  if(!site||!read(site+NATIVE_SPECIES,list)||!list.data||list.count<1||list.count>128||
@@ -350,7 +350,7 @@ bool inspect_species(uintptr_t site,std::vector<NativeSpecies>& out){
      !std::isfinite(height)||height<.1f||height>150.f)return false;
   char buf[97]{};if(!copy(name,buf,size_t(len)))return false;
   for(size_t j=0;j<len;j++)if(static_cast<unsigned char>(buf[j])<32||buf[j]==127)return false;
-  NativeSpecies entry{std::string(buf,size_t(len)),height,uint32_t(i)};
+  NativeSpecies entry{std::string(buf,size_t(len)),height,uint32_t(i),row};
   for(auto& prev:candidates)if(prev.name==entry.name)return false;
   candidates.push_back(std::move(entry));
  }
@@ -903,7 +903,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.5 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.6 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

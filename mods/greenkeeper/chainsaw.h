@@ -55,22 +55,30 @@ struct Cut{
 Cut cut{};
 ornamental::Carry tool{};
 uintptr_t world=0,systemId=0;
-ULONGLONG nextHint=0;
+ULONGLONG nextHint=0,nextPreview=0;
+Target preview{};
+bool chained=false;
 bool busy(uintptr_t w){return w&&w==tool.walker;}
 bool tree_item(int k){return valid_kind(k)&&rules[k].category==TREE;}
-void reset(){tool={};cut={};nextHint=0;world=systemId=0;}
-bool aim(const double player[3],float yaw,const double base[3],const float up[3],double length,Target& t){
+void reset(){tool={};cut={};nextHint=nextPreview=0;preview={};chained=false;world=systemId=0;}
+bool aim(const double player[3],float yaw,const double base[3],const float up[3],double length,Target& t,double first=0){
  if(!valid_world_pos(base)||!valid_world_pos(player)||!std::isfinite(yaw)||!std::isfinite(length)||length<0||length>160)return false;
  double fx=sin(yaw),fz=cos(yaw),x=base[0]-player[0],z=base[2]-player[2],y=base[1]-player[1];
  if(t.down){
-  // Closest point on the moving trunk to the tip of the bar, not its old planting location.
-  double h=up[0]*up[0]+up[2]*up[2];
-  if(!std::isfinite(h)||h<.5||h>1.01)return false;
-  double along=std::clamp(((fx-x)*up[0]+(fz-z)*up[2])/h,0.,length);
+  // Project the bar tip onto the physical wood segment. On slopes, favour
+  // nearby wood at cutting height rather than an inaccessible point overhead.
+  const double h=up[0]*up[0]+up[2]*up[2];
+  if(!std::isfinite(h)||h<.40||h>1.01||!std::isfinite(up[1])||!std::isfinite(first))return false;
+  const double along=std::clamp(((fx-x)*up[0]+(fz-z)*up[2]-.25*(y+.6)*up[1])/
+                                 (h+.25*up[1]*up[1]),first,first+length);
   x+=along*up[0];y+=along*up[1];z+=along*up[2];
  }
  double front=x*fx+z*fz,side=x*fz-z*fx;
- if(!std::isfinite(y)||!std::isfinite(front)||fabs(y)>1.85||front<.06||fabs(side)>.79||x*x+z*z>1.75*1.75)return false;
+ if(!std::isfinite(y)||!std::isfinite(front)||fabs(y)>1.85)return false;
+ if(t.down){
+  // Include a log directly at the player's boots, but never behind them.
+  if(front<-.12||fabs(side)>1.08||x*x+z*z>2.05*2.05||y>.85)return false;
+ }else if(front<.06||fabs(side)>.79||x*x+z*z>1.75*1.75)return false;
  t.score=side*side*2+(front-.95)*(front-.95)+.025*y*y;return true;
 }
 bool clear_chain(uintptr_t site,const Target& t){
@@ -81,6 +89,26 @@ bool clear_chain(uintptr_t site,const Target& t){
   if(!read(e,type)||type>2||!read(e+0x30,id)||(type&&id==t.body))return false;
  }
  return true;
+}
+// A native transform is centred on the original tree, not on the
+// root or the remaining piece. Mirror the game's local log interval,
+// including model-specific length and the surviving fractions after a split.
+bool wood_span(uintptr_t o,const NativeSpecies& def,float scale,double& first,double& length){
+ int32_t variant=-1;uint8_t log=0;float depth=0,lo=0,hi=1;
+ if(!def.row||!read(o+0xc,variant)||!read(o+0xe1,log)||log>1||
+    !read(def.row+0x34,depth)||!std::isfinite(depth)||depth<0||depth>def.height)return false;
+ if(log&&(!read(o+0xe4,lo)||!read(o+0xe8,hi)||!std::isfinite(lo)||!std::isfinite(hi)||
+          lo<0||hi>1||hi<=lo))return false;
+ double h=def.height*scale,d=depth*scale,total=h+d,base=-d;
+ if(variant>=0){
+  List factors{};float k=0;
+  if(!read(def.row+0x108,factors)||!factors.data||factors.count>65536||factors.count>factors.capacity||
+     uint64_t(variant)>=factors.count||!read(factors.data+4*variant,k)||!std::isfinite(k)||k<=0||k>2)return false;
+  total=h*k;base=0;
+ }
+ first=base+lo*total-(h-d)*.5;
+ length=(hi-lo)*total;
+ return std::isfinite(first)&&std::isfinite(length)&&length>0&&length<=160;
 }
 bool native_target(const Physics& ph,const List& trees,const std::vector<NativeSpecies>& defs,
                    uint64_t i,const double p[3],float yaw,Target& t){
@@ -95,17 +123,17 @@ bool native_target(const Physics& ph,const List& trees,const std::vector<NativeS
  t.index=i;t.down=!standing;
  float vertical[]={0,1,0};
  if(standing)return aim(p,yaw,base,vertical,0,t);
- if(std::abs(up)>.65)return false;
- Transform tr{};
- if(transform(&tr,ph.wrapper,t.body)!=&tr)return false;
- return aim(p,yaw,tr.pos,tr.axis[1],defs[t.species].height*scale*.72,t);
+ if(std::abs(up)>.75)return false;
+ Transform tr{};double first=0,length=0;
+ if(transform(&tr,ph.wrapper,t.body)!=&tr||!wood_span(o,defs[t.species],scale,first,length))return false;
+ return aim(p,yaw,tr.pos,tr.axis[1],length,t,first);
 }
 bool mod_target(const Physics& ph,const List& list,uint64_t i,const double p[3],float yaw,Target& t){
  if(i>=list.count||!read(list.data+i*8,t.machine))return false;
  int k=seedling_kind(t.machine);Anchor a{};float planted=0,age=0,q[4]{};double up=0,base[3]{};
  if(!tree_item(k)||!age_values(t.machine,planted,age)||(planted!=1&&planted!=4)||!std::isfinite(age)||
     !root_body(t.machine,ph,a)||!ornamental::root_pos(t.machine,base)||!read_up(a.body,up)||!copy(a.body+0x20,q,sizeof q))return false;
- t.index=i;t.body=a.id;t.species=k;t.down=std::abs(up)<=.65;
+ t.index=i;t.body=a.id;t.species=k;t.down=std::abs(up)<=.75;
  if(!t.down&&up<.70)return false;
  float axis[]={2*(q[0]*q[1]-q[2]*q[3]),float(up),2*(q[1]*q[2]+q[0]*q[3])};
  return aim(p,yaw,base,axis,1.3*ornamental_scale(k,age),t);
@@ -146,7 +174,7 @@ bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees
     !root_body(t.machine,ph,a)||a.id!=t.body||!read_up(a.body,up)||!age_values(t.machine,placed,age,&state)||
     (placed!=1&&placed!=4)||!move||!remove_machine)return false;
  if(t.down){
-  if(std::abs(up)>.65)return false;
+  if(std::abs(up)>.75)return false;
   ornamental::forget_origin(t.machine);
   remove_machine(site,index);
   List after{};return ornamental::machines_at(site,after)&&!ornamental::present(after,t.machine);
@@ -259,13 +287,32 @@ void step(uintptr_t site,int session){
  }
  if(!ornamental::ground_point(site,p,yaw,true,destination)){cut.stop();return;}
  char label[112]="Bereit";const char* hint="Zu Fuss dicht vor den Stamm stellen";
- if(!pressed)cut={};
+ if(!pressed){
+  cut={};
+  if(now>=nextPreview){
+   List trees{};std::vector<NativeSpecies> defs{};
+   preview={};chained=false;
+   if(native_standing(site,trees)&&inspect_species(site,defs)){
+    // Avoid a full registry scan each frame, especially in dense forests.
+    nextPreview=now+std::clamp<ULONGLONG>(160+trees.count/8,160,900);
+    preview=pick(ph,list,trees,defs,p,yaw,{});
+    chained=preview.valid()&&!clear_chain(site,preview);
+   }
+  }
+  if(preview.valid()){
+   std::snprintf(label,sizeof label,"%s",preview.down?"Liegender Stamm | Entfernen":"Stehender Baum | Faellen");
+   hint=chained?"Erst Kette abhaengen":preview.down?"2,4 s halten - Stamm dauerhaft entfernen":"1,8 s halten - Baum faellen";
+  }
+ }
  else if(cut.release)hint="Saegetaste loslassen";
  else{
   List trees{};std::vector<NativeSpecies> defs{};
   if(!native_standing(site,trees)||!inspect_species(site,defs)){cut.stop();test_message("Baumliste nicht bereit");return;}
-  Target t=pick(ph,list,trees,defs,p,yaw,cut.lock);
+  // Never silently switch from a displayed log to a nearby standing tree.
+  Target t=pick(ph,list,trees,defs,p,yaw,cut.lock.valid()?cut.lock:preview);
+  nextPreview=0;preview={};
   if(!t.valid()||!clear_chain(site,t)){
+   api->Log(ID,"GK_SAW stop=%s locked=%d",t.valid()?"chain":"out_of_reach",int(cut.lock.valid()));
    test_message(t.valid()?"Erst Kette abhaengen":"Kein Stamm in Reichweite - neu ansetzen");cut.stop();
   }else if(cut.advance(t,now)){
    bool ok=perform(site,ph,list,trees,t,yaw);
