@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "asset": {
-    "file": "Starkins_DirtTown_v1.0.0.exe",
-    "bytes": 8057856,
-    "sha256": "f70387a74f9d3d1def3d6c25c1c7602b884e661482bb84df25f6545a0562174f",
-    "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/1.0.0/Starkins_DirtTown_v1.0.0.exe"
+    "file": "Starkins_DirtTown_v1.0.1.exe",
+    "bytes": 8192512,
+    "sha256": "3cce8a06461de1420e92dcda56d672ebbb363172e33b5a6773bafd3b438e1a7f",
+    "url": "https://raw.githubusercontent.com/Lechon88/Starkins-DirtTown-Launcher/main/packages/1.0.1/Starkins_DirtTown_v1.0.1.exe"
   }
 }

@@ -14,8 +14,8 @@ using System.Collections.Generic;
 [assembly: AssemblyTitle("Starkins – Dirt Town")]
 [assembly: AssemblyProduct("Starkins – Dirt Town")]
 [assembly: AssemblyCompany("Starkins")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace StarkinsLauncher {
 internal sealed partial class MainWindow : Form {
@@ -38,8 +38,9 @@ internal sealed partial class MainWindow : Form {
  protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);int on=1;try{DwmSetWindowAttribute(Handle,20,ref on,4);}catch{}}
  ToolTip tips=new ToolTip{AutoPopDelay=16000};
 
- Image machineImage,railImage,goldImage;
+ Image machineImage,railImage,goldImage,greenImage;
  Image catalogPreview;
+ readonly List<Image> rowPreviews=new List<Image>();
  static Font Ft(float size,bool bold=false){return new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);}
  static Panel P(Control parent,int x,int y,int w,int h,Color bg) {var p=new Panel{Location=new Point(x,y),Size=new Size(w,h),BackColor=bg};parent.Controls.Add(p);return p;}
  static Label L(Control parent,string text,int x,int y,int w,int h,float size,Color color,bool bold=false) {var l=new Label{Text=text,UseMnemonic=false,Font=Ft(size,bold),ForeColor=color,BackColor=Color.Transparent,Location=new Point(x,y),Size=new Size(w,h),TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true};parent.Controls.Add(l);return l;}
@@ -56,7 +57,7 @@ internal sealed partial class MainWindow : Form {
   AutoScroll=true;
   var area=Screen.FromPoint(Cursor.Position).WorkingArea;
   if(area.Width<Width||area.Height<Height)Size=new Size(Math.Min(Width,area.Width),Math.Min(Height,area.Height));
-  machineImage=AssetImage("ironworks-image");railImage=AssetImage("roadguard-image");goldImage=AssetImage("goldworks-image");logo=AssetImage("logo");
+  machineImage=AssetImage("ironworks-image");railImage=AssetImage("roadguard-image");goldImage=AssetImage("goldworks-image");greenImage=AssetImage("greenkeeper-image");logo=AssetImage("logo");
 
   side=P(this,0,0,1096,74,Side);
   Picture(side,logo,23,10,49,53);
@@ -93,7 +94,7 @@ internal sealed partial class MainWindow : Form {
  Image logo;
  bool checking;
  static Image AssetImage(string name){using(var s=new MemoryStream(Catalogs.Resource(name)))using(var i=Image.FromStream(s))return new Bitmap(i);}
- Image DefaultImage(Mod m){return m.id=="roadguard"?railImage:m.id=="goldworks"?goldImage:m.id=="ironworks-xl2"?machineImage:null;}
+ Image DefaultImage(Mod m){return m.id=="roadguard"?railImage:m.id=="goldworks"?goldImage:m.id=="ironworks-xl2"?machineImage:m.id=="greenkeeper"?greenImage:null;}
  static void Picture(Control p,Image i,int x,int y,int w,int h){p.Controls.Add(new PictureBox{Location=new Point(x,y),Size=new Size(w,h),Image=i,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent});}
  void Open(string uri){try{Process.Start(new ProcessStartInfo(uri){UseShellExecute=true});}catch(Exception e){Report(e.Message);}}
  void Report(string s){foot.Text=s;tips.SetToolTip(foot,s);}
@@ -108,7 +109,7 @@ internal sealed partial class MainWindow : Form {
   identity.Enabled=!busy;tabLine.Left=settingsPage?400:280;tabLine.Width=settingsPage?151:110;refresh.Enabled=!busy;play.Enabled=!busy&&gameHash!="";libraryButton.Enabled=!busy;settingsButton.Enabled=!busy;
  }
  string Status(Mod m){return Catalogs.Status(m,game,profiles,profile,gameHash);}
- void ClearPage(){if(catalogPreview!=null){catalogPreview.Dispose();catalogPreview=null;}foreach(var p in new[]{list,detail})if(p!=null){main.Controls.Remove(p);p.Dispose();}list=null;detail=null;action=null;toggleAction=null;}
+ void ClearPage(){if(catalogPreview!=null){catalogPreview.Dispose();catalogPreview=null;}foreach(var p in new[]{list,detail})if(p!=null){main.Controls.Remove(p);p.Dispose();}list=null;detail=null;action=null;toggleAction=null;foreach(var i in rowPreviews)i.Dispose();rowPreviews.Clear();}
  Image CachedPreview(Mod m){
   try{
    if(m.preview==null)return null;
@@ -137,7 +138,8 @@ internal sealed partial class MainWindow : Form {
    int wide=catalog.mods.Length>3?299:320;
    var p=P(scroll,0,y,wide,109,selected?Color.FromArgb(49,37,71):Card);
    P(p,0,0,4,109,selected?Gold:Card);
-   var pic=DefaultImage(m);
+   var pic=CachedPreview(m);
+   if(pic!=null)rowPreviews.Add(pic);else pic=DefaultImage(m);
    if(pic!=null)Picture(p,pic,15,29,94,50);
    L(p,m.name,120,14,wide-125,28,18,Ink,true);
    L(p,"v"+m.version+(m.id=="goldworks"&&m.category.Contains("WIP")?"   ·   Testversion":""),121,44,wide-125,19,13,Soft);
@@ -293,7 +295,7 @@ internal sealed partial class MainWindow : Form {
   }catch(Exception e){final=e.Message;}finally{busy=false;DrawPage();Progress(success?100:0,final);}
  }
  protected override void OnFormClosing(FormClosingEventArgs e){if(busy&&!checking){e.Cancel=true;return;}try{Catalogs.SaveSettings(root,new Preferences{game=game,profile=profile});}catch{}base.OnFormClosing(e);}
- protected override void Dispose(bool disposing){if(disposing){if(logo!=null)logo.Dispose();if(machineImage!=null)machineImage.Dispose();if(railImage!=null)railImage.Dispose();if(goldImage!=null)goldImage.Dispose();if(catalogPreview!=null)catalogPreview.Dispose();tips.Dispose();}base.Dispose(disposing);}
+ protected override void Dispose(bool disposing){if(disposing){if(logo!=null)logo.Dispose();if(machineImage!=null)machineImage.Dispose();if(railImage!=null)railImage.Dispose();if(goldImage!=null)goldImage.Dispose();if(greenImage!=null)greenImage.Dispose();if(catalogPreview!=null)catalogPreview.Dispose();foreach(var i in rowPreviews)i.Dispose();rowPreviews.Clear();tips.Dispose();}base.Dispose(disposing);}
 }
 internal static class Program {
  [STAThread] static int Main(string[] args){
