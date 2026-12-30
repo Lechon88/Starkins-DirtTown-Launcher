@@ -1,4 +1,4 @@
-# Starkins BF 150 · Testversion 0.1.0
+# Starkins BF 150 · Testversion 0.1.1
 
 Mobiles Vorratsförderband mit eigener Lkw-Rampe für Dirt Town. Die Rampe steht separat, damit der Lkw beim Kippen nicht auf den Stützen der Maschine steht. Das Band führt das Material ungetrennt nach vorne ab.
 

@@ -24,6 +24,9 @@ def mesh(name):
 manifest=read('mod.toml')
 assert len({m['id'] for m in manifest['item']})==2
 r,ramp=[read(m['file']) for m in manifest['item']]
+for seat in r["seat"]:
+ scale=seat.get("chase_distance_scale",1)
+ assert .2<=scale<=2, (seat["name"],"chase_distance_scale",scale)
 for model in (ramp,r):
  parts=mesh(model['model']['file'])
  for body in model['body']:

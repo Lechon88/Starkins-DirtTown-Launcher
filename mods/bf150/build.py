@@ -157,7 +157,7 @@ for i in [*range(13,21),*range(35,44),50,51]:
 for sec in ('seat','lamp'):
  for row in d[sec]:
   row['eye' if sec=='seat' else 'at'][2]+=dz
-d['seat'][0].update(chase_focus={'body':'frame','at':[0,2.4,1.3]},chase_distance_scale=2.15,chase_elevation_offset_deg=13)
+d['seat'][0].update(chase_focus={'body':'frame','at':[0,2.4,1.3]},chase_distance_scale=2.0)
 for typ in ('body','joint','ram'):
  d[typ]=[a for a in d[typ] if not a['name'].endswith(('winglift','swivel','lateral'))]
 for row in d['body'][1:]:
@@ -352,6 +352,6 @@ r=dict(name="STARKINS BF 150 - LKW RAMPE",model=dict(file="rampe.mesh",axes=["le
  body=[dict(name='frame',part='frame',mass=185000,center_of_mass=[0,1.05,3],inertia_box=[3.8,2.4,16],friction=1.5,damping=dict(linear=.5,angular=.85),shape=shapes)])
 write_mesh('rampe.mesh')
 emit('rampe.toml',toml(r))
-emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author='Starkins',version=1,
+emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=2,
  item=[dict(id='bf150',file='bf150.toml'),dict(id='bf150_rampe',file='rampe.toml')])))
 for n in ('step.luau','render.luau'):(OUT/n).write_bytes((ROOT/n).read_bytes())
