@@ -1,0 +1,12 @@
+name = "Starkins BF 150 - Rampenplatzierung"
+version = "0.1.4"
+author = "Starkins"
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+events = ["tick"]
+description = "Positioniert die BF 150 Lkw-Rampe hinter einer abgestuetzten Anlage. Solo und Host."
+
+[[setting]]
+name = "deploy_ramp"
+default = "Alt+R"
+help = "Nach dem Abstuetzen aussteigen, neben dem BF 150 Rampe platzieren."

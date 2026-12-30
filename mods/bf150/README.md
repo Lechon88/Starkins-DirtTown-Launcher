@@ -1,4 +1,4 @@
-# Starkins BF 150 · Testversion 0.1.3
+# Starkins BF 150 · Testversion 0.1.4
 
 Mobiles Vorratsförderband mit eigener Lkw-Rampe für Dirt Town. Die Rampe steht separat, damit der Lkw beim Kippen nicht auf den Stützen der Maschine steht. Das Band führt das Material ungetrennt nach vorne ab.
 
@@ -7,9 +7,9 @@ Mobiles Vorratsförderband mit eigener Lkw-Rampe für Dirt Town. Die Rampe steht
 ## Aufstellen
 
 1. Im Starkins Launcher unter Dirt Town die Updates prüfen und **Förderband BF 150** installieren. In Dirt Town unter MODS **STARKINS BF 150** aktivieren.
-2. Im Spawn-Menü unter **Anbaugeräte** nach **STARKINS BF 150 - LKW RAMPE** suchen und auf ebenem Grund platzieren. Die Rampe ist 32 m lang und 7,6 m breit. Das Eigengewicht beträgt 100 t (Spielobergrenze). Die Kupplungsaufnahme dient der nativen Einordnung als Anbaugerät. Die Rampe ist für den stationären Einsatz vorgesehen. Die letzten 8,5 m sind eben.
-3. **FOERDERBAND** separat spawnen und mit der Rückseite mittig ans hohe Rampenende fahren. Zwischen den Metallkanten etwa 20 cm Platz lassen. Der Ausleger zeigt von der Rampe weg.
-4. Anhalten und bei Bedarf mit **L** ausklappen. **J** drücken und im Sitz warten, bis die Stützen Bodenkontakt melden. **K** zeigt den Status. Bei Hubgrenze mit **J** einziehen und auf ebenerem Boden neu ansetzen.
+2. **FOERDERBAND** spawnen und an der gewünschten Stelle auf ebenem Grund positionieren. Hinter der Anlage 32 m Platz lassen.
+3. Anhalten und bei Bedarf mit **L** ausklappen. **J** drücken und warten, bis die Stützen Bodenkontakt melden. **K** zeigt den Status. Bei Hubgrenze mit **J** einziehen und auf ebenerem Boden neu ansetzen.
+4. Aussteigen, seitlich neben der Anlage stehen und **Alt+R** drücken. Die Rampe soll mit korrektem Abstand und gleicher Ausrichtung hinter der Anlage erscheinen. Eine freie Rampe in der Nähe kann erneut positioniert werden. Im Multiplayer führt der Host die Platzierung aus. Die Rampe kann weiterhin manuell unter Anbaugeräte gespawnt werden.
 5. Mit dem Lkw rückwärts entlang der Pfeile bis zum gelb-schwarzen Radanschlag fahren. Vor dem Kippen prüfen, dass die Mulde über den Bunkerrand reicht. Der Zulauf bleibt nach dem Aussteigen aktiv.
 6. Zum Zwischenspeichern mit **O** den Zulauf pausieren. Das Material auf dem Band läuft noch ab. Mit **O** wieder starten.
 
@@ -20,6 +20,7 @@ Mobiles Vorratsförderband mit eigener Lkw-Rampe für Dirt Town. Die Rampe steht
 | W / S, A / D | Fahren und lenken |
 | Leertaste | Feststellbremse |
 | J | Vier Stützen und automatische Förderung aktivieren. Zum Einziehen nach dem Bandnachlauf erneut drücken |
+| Alt+R | Nach dem Abstützen zu Fuß die Rampe aufstellen (Solo/Host) |
 | O | Zulauf an oder aus |
 | I | Bandtempo im Kreis von 100 über 125, 150, 50 und 75 Prozent |
 | ↑ / ↓ | Ausleger heben oder senken |
@@ -34,7 +35,12 @@ Modell, Steuerung und Paket wurden außerhalb des Spiels geprüft. Beladen, Entl
 
 ## Entwicklung
 
-Python 3.11 oder neuer. Vom Repository-Stamm aus starten. Der Generator verwendet die Kabine, das Fahrwerk, das Band und den Ton aus dem Starkins-Sortierer 1.0.2. Das fertige Paket funktioniert als eigene Mod ohne mitgelieferte DLL.
+Python 3.11 oder neuer. Vom Repository-Stamm aus starten. Der Generator verwendet die Kabine, das Fahrwerk, das Band und den Ton aus dem Starkins-Sortierer 1.0.2. Ab 0.1.4 verwendet die Rampenplatzierung den gleichen Mod Loader wie der Sortierer. Das Paket enthält den Loader und die Platzierungs-DLL. Es benötigt keine anderen Starkins-Mods. Die native Platzierung ist auf den Spielbuild 27535554 / 8bc760ee0dcf und Solo/Host begrenzt. Sie nutzt die Spawn- und Platzierungsfunktionen des Spiels. Die Geometrie, Paketprüfungen und Steuerung wurden außerhalb des Spiels geprüft; die native Platzierung und Synchronisierung brauchen einen Ingame-Test.
+
+    zig c++ -target x86_64-windows-gnu -std=c++20 -O2 -Wall -shared -s -o starkins_bf150_depot.dll mods/bf150/native/rampe.cpp
+    g++ -std=c++20 -O2 mods/bf150/native/test_layout.cpp -o test_layout
+    ./test_layout
+
 
     python mods/bf150/build.py packages/ironworks-xl2/v1.0.2/Starkins_Ironworks_XL2_v1.0.2.zip
     python -m pip install lupa

@@ -130,7 +130,7 @@ local function legs(dt)
     v.stability:set(stable)
     if stable>.52 and not on("ready") then
         set("ready",true)
-        machine.toast("BF 150 | Abgestuetzt | LKW kann abkippen")
+        machine.toast("BF 150 | Abgestuetzt | Aussteigen, Alt+R Rampe")
     end
     for _,f in ipairs(feet) do
         local speed=0
