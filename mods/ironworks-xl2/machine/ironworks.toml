@@ -235,6 +235,15 @@ name = "stability"
 [[value]]
 name = "fault"
 
+[[value]]
+name = "xl_blue"
+
+[[value]]
+name = "xl_yellow"
+
+[[value]]
+name = "xl_choice"
+
 [[control]]
 name = "sort"
 kind = "press"
@@ -289,7 +298,7 @@ label = "Transport / Arbeit"
 name = "elevate"
 kind = "axis"
 key = "Up / Down"
-label = "Eisenband heben / senken"
+label = "Gelbes Band heben / senken"
 ends = ["lower", "raise"]
 
 [[control]]
@@ -298,6 +307,24 @@ kind = "axis"
 key = "Right / Left"
 label = "Seitenband heben / senken"
 ends = ["lower", "raise"]
+
+[[control]]
+name = "pick_material"
+kind = "press"
+key = "U"
+label = "Material fuer Gelb wechseln"
+
+[[control]]
+name = "speed_main"
+kind = "press"
+key = "I"
+label = "Gelbes Band - Tempo"
+
+[[control]]
+name = "speed_side"
+kind = "press"
+key = "P"
+label = "Blaues Band - Tempo"
 
 [[seat]]
 name = "operator"
@@ -373,7 +400,7 @@ gain = 0.0250000
 name = "reject"
 body = "lateral"
 loop = "side"
-speed = 1.2800000
+speed = 1.9200000
 area = 0.2500000
 rider_lift = 0.0550000
 hood = { front = 0.4000000, foot = -0.1000000 }
@@ -383,7 +410,7 @@ drop = 0.2400000
 name = "iron"
 body = "front"
 loop = "main"
-speed = 1.3400000
+speed = 2.0100000
 area = 0.2500000
 rider_lift = 0.0550000
 hood = { front = 0.4000000, foot = -0.1000000 }

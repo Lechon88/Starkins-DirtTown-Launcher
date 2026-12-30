@@ -67,13 +67,18 @@ local function sound(dt)
     oil=oil+(demand-oil)*math.min(1,dt*9)
     valves:play(oil)
 end
+local yellowSpeed=machine.value("xl_yellow")
+local blueSpeed=machine.value("xl_blue")
+local speeds={1,1.25,1.5,.5,.75}
 local function animate(dt)
     local speed=screen:get()
     local shake=speed*flow:get()
     -- The rubber and side rails stay rigid. Only tread marks travel along
     -- their local tangent. The same clock drives both halves of the main boom.
-    advance=(advance+dt*speed*1.34)%.25
-    side=(side+dt*speed*1.28)%.25
+    local frontRate=speed*speeds[1+math.floor(yellowSpeed:get()+.5)%5]
+    local sideRate=speed*speeds[1+math.floor(blueSpeed:get()+.5)%5]
+    advance=(advance+dt*frontRate*1.34)%.25
+    side=(side+dt*sideRate*1.28)%.25
     local dz=(advance-.125)*.970295726
     local dy=(advance-.125)*.241921896
     local out=vector.create(0,dy,dz)
@@ -94,8 +99,8 @@ local function animate(dt)
     eccB:spin(-phase*360,x)
     for _,p in ipairs(drums) do p:spin(phase*60,x) end
     divider:spin(28*math.sin(theta/6)*shake,y)
-    feedA=(feedA+dt*speed*1.34)%.66
-    feedB=(feedB+dt*speed*1.28)%.66
+    feedA=(feedA+dt*frontRate*1.34)%.66
+    feedB=(feedB+dt*sideRate*1.28)%.66
     local offsetA=(feedA%.165)-.0825
     local offsetB=(feedB%.165)-.0825
     yellow:slide(vector.create(0,offsetA*.053412,offsetA*.998573))

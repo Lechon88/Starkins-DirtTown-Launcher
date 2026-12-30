@@ -1,0 +1,76 @@
+﻿STARKINS IRONWORKS XL 2 | 1.0.2
+Mobile Siebanlage mit klappbaren Austragsbändern
+
+Vor dem Einbau
+Dirt Town schließen und den Spielstand sichern. Im Starkins Launcher
+unter Dirt Town den Sortierer aktualisieren. Wegen des neuen Gelenks
+nach dem Update bei Bedarf eine neue Maschine platzieren.
+In einer gemeinsamen Partie alle Teilnehmer auf dieselbe Version bringen.
+
+Im Cockpit
+Der Fahrersitz startet direkt den Fahrmotor. Die Taste I entfällt.
+Die Meldung „Motor laeuft“ erscheint erst, wenn das Spiel den Motorlauf
+bestätigt. K zeigt den aktuellen Status. Ist beim Einsteigen bereits ein
+anderer Hinweis sichtbar, kurz warten und K drücken.
+
+Beim Aussteigen kann der Fahrmotor abschalten. Bereits laufende Bänder
+und das Sieb arbeiten unabhängig davon weiter. Zum Stoppen einsteigen
+und O drücken. Die Raupen bleiben bei leerem Fahrersitz gebremst.
+
+O       Sieb starten oder Zulauf stoppen und Bänder leerlaufen lassen
+U       Nächstes Material für Gelb auswählen, wenn die Bänder leer sind
+I       Geschwindigkeit des gelben Bands um eine Stufe ändern
+P       Geschwindigkeit des blauen Bands um eine Stufe ändern
+J       Vier Stützen ausfahren und nivellieren oder wieder einziehen
+L       Zwischen Arbeitsstellung und Transportstellung wechseln
+K       Motor und Betriebszustand prüfen. Bei Fehlern die Meldung notieren.
+WASD    Fahren und lenken
+Leertaste   Feststellbremse
+Pfeile hoch / runter    Höhe des gelben Hauptbands
+Pfeile rechts / links   Höhe des türkisfarbenen Restbands
+
+Zum Rangieren die Bänder mit O stoppen.
+Stützen mit J einziehen und die Bremse lösen. Ausgeklappt sind 55 %
+Fahrbefehl und 65 % Lenkbefehl verfügbar. Für die volle Fahrt mit L
+einklappen. Während des Klappens und des Bandnachlaufs ist die Fahrt gesperrt.
+Für die Verarbeitung auf festem Untergrund anhalten und mit L ausklappen.
+J zum Abstützen drücken und auf die Rückmeldung der Nivellierung warten.
+O startet die Bänder. Gelb fördert die Auswahl, Blau das restliche Material.
+Bei Hubgrenze mit J einziehen und die Anlage ebener aufstellen.
+
+Fahrerwechsel und Multiplayer
+Alle Teilnehmer installieren 1.0.2 im eigenen Profil. Der jeweilige Fahrer
+kann mit O beide Bänder schalten, auch während der Motor startet. Sobald
+die Bänder laufen, kann der Fahrer aussteigen. Ein weiterer Spieler kann
+dann einsteigen und mit O stoppen oder neu starten. K zeigt den Zustand.
+Die Maschine muss zum Start stillstehen, offen sein und unter 7 Grad
+Neigung haben. Die Materialsortierung bleibt beim Host.
+
+Neu in 1.0.2
+Die Anzeige im Cockpit zeigt das ausgewählte Material und beide Tempostufen.
+Die Auswahl richtet sich nach der Materialliste der Karte. Die vier
+Eisenerz-IDs zählen zusammen. Wähle mit U vor dem Start mit O.
+Vor dem Wechsel mit O stoppen und den Nachlauf abwarten. Die Geschwindigkeiten
+lassen sich jederzeit ändern. Die Reihenfolge ist 100, 125, 150, 50, 75 und
+wieder 100 Prozent. Auf 50 Prozent dauert der Nachlauf rund 16 Sekunden.
+Zum Starten ohne Wechsel kann O auch während des Nachlaufs gedrückt werden.
+
+Seit 1.0.1
+Im Stillstand mit laufendem Motor L drücken und im Sitz bleiben.
+Das blaue Band senkt sich zuerst ab, schwenkt um 90 Grad ein und
+klappt dann seitlich um 74 Grad hoch. Beim Ausklappen läuft die
+Bewegung rückwärts. Seitlich Platz lassen. K zeigt den Fortschritt.
+Vor dem Klappen können die Bänder noch gut acht Sekunden leer laufen.
+
+Motorgeräusch
+Aus der Aufnahme freesound_community-car-motor-revving-99317.mp3
+(Freesound Community) wurden zwei kurze, bearbeitete Schleifen für
+Standgas und Fahrt erstellt. Die Fahrschleife wurde in 1.0.1 neu geschnitten.
+Gas und Lenkung steuern den Übergang. Das Standgas bleibt unverändert.
+
+Technik
+Community Loader 4.0.8 für Dirt Town Steam Build 27535554.
+Die Sortier-DLL hat Version 0.3.0. Die Sortierung beim Host bleibt
+experimentell. Die Übergabeanimation erzeugt kein zusätzliches Material.
+Bodenverformung und einzelne Körner berechnet das Spiel. Verhalten unter
+Last, Sound und Mehrspielerbetrieb müssen noch im Spiel geprüft werden.

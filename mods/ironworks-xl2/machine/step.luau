@@ -1,6 +1,6 @@
 -- Ironworks XL 2. State carried by the machine, including the selected conveyor inclinations.
 local v = {}
-for _,k in ipairs({"ignition","sorting","propel","yawcmd","stopdrive","stowed","levelmode","screenrate","ready","alignment","drain","mainset","sideset","initialized","stability","fault"}) do
+for _,k in ipairs({"ignition","sorting","propel","yawcmd","stopdrive","stowed","levelmode","screenrate","ready","alignment","drain","mainset","sideset","initialized","stability","fault","xl_yellow","xl_blue","xl_choice"}) do
     v[k]=machine.value(k)
 end
 local base=machine.body("frame")
@@ -75,6 +75,27 @@ local function workAngle()
 end
 local function inTransport()
     return at("front",-11) and at("elbow",164) and at("lateral",-12) and at("swivel",90) and at("winglift",74)
+end
+-- Values default to zero on a new plant. Index zero is the original speed.
+local speeds={1,1.25,1.5,.5,.75}
+local function speed(k)
+    return speeds[1+math.floor(v[k]:get()+.5)%5]
+end
+local function changeSpeed(k,label)
+    v[k]:set((math.floor(v[k]:get()+.5)+1)%5)
+    machine.toast(string.format("%s | Tempo %.0f %%",label,100*speed(k)))
+end
+local function adjust()
+    if machine.pressed("pick_material") then
+        if on("sorting") then machine.toast("Mit O stoppen und Baender leerlaufen lassen")
+        elseif v.drain:get()>.001 then machine.toast("Materialwechsel nach Bandnachlauf")
+        else
+            -- Native sorter and cockpit index the same map-specific list.
+            v.xl_choice:set((math.floor(v.xl_choice:get()+.5)+1)%65536)
+        end
+    end
+    if machine.pressed("speed_main") then changeSpeed("xl_yellow","Gelb") end
+    if machine.pressed("speed_side") then changeSpeed("xl_blue","Blau") end
 end
 local function stopFeed()
     if on("sorting") then
@@ -194,7 +215,7 @@ local function describe()
         return machine.lever("park")>.5 and "Leertaste Bremse loesen | O Sieb | J Stuetzen" or "Rangiergang | O Sieb | J Stuetzen"
     end
     if not on("ready") then return string.format("%s | Nivellieren %.1f Grad",on("sorting") and "Baender EIN" or "Baender AUS",v.alignment:get()) end
-    return string.format("%s | Neigung %.1f | Eisen %.0f | Rest %.0f",on("sorting") and "Siebt" or "O Sieb an",v.alignment:get(),14+angle("front"),15+angle("lateral"))
+    return string.format("%s | Neigung %.1f | Gelb %.0f | Blau %.0f",on("sorting") and "Siebt" or "O Sieb an",v.alignment:get(),14+angle("front"),15+angle("lateral"))
 end
 local function restore(how)
     pending={}
@@ -258,11 +279,11 @@ local function drive(dt,status)
         if live and not announced then
             announced=true
             if not status and not request then
-                machine.toast("XL 2 v0.4.5 | Motor laeuft | O Sieb | K Status")
+                machine.toast("XL 2 v1.0.2 | U Material | I Gelb | P Blau | O Sieb")
             end
         elseif not live and seatTime>2 and not warned then
             warned=true
-            if not status then machine.toast("XL 2 v0.4.5 | Sitz erkannt | Fahrmotor AUS") end
+            if not status then machine.toast("XL 2 v1.0.2 | Sitz erkannt | Fahrmotor AUS") end
         end
     else
         seatTime=0
@@ -273,6 +294,7 @@ local function drive(dt,status)
     local a,b=machine.track_speed()
     local still=math.abs(a)<.09 and math.abs(b)<.09
     if occupied then
+        adjust()
         if machine.pressed("pack") then
             if still then
                 stopFeed()
@@ -315,9 +337,8 @@ local function drive(dt,status)
     local open=not on("stowed") and workAngle()
     local upright=levelingError()<7 and not on("fault")
     if request and on("sorting") then
-        set("sorting",false)
-        v.drain:set(0)
-        machine.toast("Baender AUS")
+        stopFeed()
+        machine.toast("Zulauf AUS | Baender laufen leer")
     elseif request then
         if on("stowed") or (not open and handoff<=0) then
             machine.toast("Erst mit L vollstaendig ausklappen")
@@ -328,7 +349,7 @@ local function drive(dt,status)
         else
             v.drain:set(0)
             set("sorting",true)
-            machine.toast(live and "Baender EIN | Gelb Eisen | Tuerkis Rest" or "Baender EIN nach Motorstart")
+            machine.toast(live and "Baender EIN | Gelb Auswahl | Blau Rest" or "Baender EIN nach Motorstart")
         end
     end
     if on("sorting") and (on("stowed") or not upright or (handoff<=0 and (not open or not still))) then
@@ -348,10 +369,15 @@ local function drive(dt,status)
     v.screenrate:set(rate)
     handoff=math.max(0,handoff-dt)
 
+    local blue,yellow=speed("xl_blue"),speed("xl_yellow")
+    -- Each belt's rated speed is 150%. Give run() a normalized command.
+    belts[1]:run(rate*blue/1.5)
+    belts[2]:run(rate*yellow/1.5)
     local feed=on("sorting") and rate or 0
-    for i=1,2 do belts[i]:run(rate) inlets[i]:run(feed) end
+    inlets[1]:run(feed*math.min(1,blue))
+    inlets[2]:run(feed*math.min(1,yellow))
     -- No shaker is installed: the only screen oscillation is cosmetic.
-    if run then v.drain:set(math.max(0,v.drain:get()-dt)) end
+    if run then v.drain:set(math.max(0,v.drain:get()-dt*rate*math.min(blue,yellow))) end
     stage="Fahrfreigabe"
     local road=on("stowed") and inTransport()
     local crawl=not on("stowed") and workAngle() and at("front",v.mainset:get()) and at("lateral",v.sideset:get())

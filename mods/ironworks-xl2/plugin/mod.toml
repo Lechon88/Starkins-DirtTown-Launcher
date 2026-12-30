@@ -1,0 +1,7 @@
+name = "Starkins Ironworks XL - Native Sorter"
+version = "0.3.0"
+author = "Starkins"
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+events = ["tick", "frame"]
+description = "Single-player and host-authoritative material routing for the independent Ironworks XL plant. Site material table, no stock screener needed."

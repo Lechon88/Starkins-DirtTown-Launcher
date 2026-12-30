@@ -2,7 +2,7 @@ format = 2
 id = "starkins_ironworks_xl2"
 name = "STARKINS IRONWORKS XL 2"
 author = "Starkins"
-version = 2
+version = 3
 
 [[item]]
 id = "ironworks_xl2"
