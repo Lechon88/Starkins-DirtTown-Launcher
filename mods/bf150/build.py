@@ -348,10 +348,18 @@ for sign in (-1,1):
 # Wheel stop at 45 cm from the outer edge. Keep the end clear of railings.
 solid((0,5.297,15.55),(3.514,.077,.128),GOLD)
 for i in range(-9,10):B((i*.36,5.3,15.55),(.091,.077,.129),INK)
-r=dict(name="STARKINS BF 150 - LKW RAMPE",model=dict(file="rampe.mesh",axes=["left","up","forward"]),
+# Native hook interface (same dimensions used by RoadGuard). It makes the
+# freestanding item discoverable in the attachment depot. Mount it to
+# the high-end crossmember, clear of the driving surface.
+hook=dict(bar=[0,0.81,15.78],ear_x=.216,seat_radius=.052)
+solid((0,.81,15.55),(3.40,.13,.115),STEEL,False)
+for x in (-.216,.216):
+ B((x,.81,15.68),(.062,.12,.15),GOLD)
+rod((-.30,.81,15.78),(.30,.81,15.78),.052,SIL,18)
+r=dict(name="STARKINS BF 150 - LKW RAMPE",model=dict(file="rampe.mesh",axes=["left","up","forward"]),hooks=hook,
  body=[dict(name='frame',part='frame',mass=100000,center_of_mass=[0,1.05,3],inertia_box=[3.8,2.4,16],friction=1.5,damping=dict(linear=.5,angular=.85),shape=shapes)])
 write_mesh('rampe.mesh')
 emit('rampe.toml',toml(r))
-emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=3,
+emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=4,
  item=[dict(id='bf150',file='bf150.toml'),dict(id='bf150_rampe',file='rampe.toml')])))
 for n in ('step.luau','render.luau'):(OUT/n).write_bytes((ROOT/n).read_bytes())

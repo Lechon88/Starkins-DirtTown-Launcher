@@ -24,6 +24,11 @@ def mesh(name):
 manifest=read('mod.toml')
 assert len({m['id'] for m in manifest['item']})==2
 r,ramp=[read(m['file']) for m in manifest['item']]
+# Use the same native attachment interface as RoadGuard. The
+# previous bare ramp body had no attachment interface.
+assert ramp["hooks"]["ear_x"]==.216 and ramp["hooks"]["seat_radius"]==.052
+assert len(ramp["hooks"]["bar"])==3
+assert any(m["id"]=="bf150_rampe" and m["file"]=="rampe.toml" for m in manifest["item"])
 for seat in r["seat"]:
  scale=seat.get("chase_distance_scale",1)
  assert .2<=scale<=2, (seat["name"],"chase_distance_scale",scale)
