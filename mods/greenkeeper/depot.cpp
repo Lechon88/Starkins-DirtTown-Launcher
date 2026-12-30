@@ -870,7 +870,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   carrierLayout=nativeCreationLayout&&carrier_layout();
   ornamental::motion_ok=carrierLayout&&ornamental::check_layout();
   ornamental::init_animation();
-  saw::init();
+  saw::init();gknet::bind_centre();
   if(carrierLayout){remove_machine=reinterpret_cast<RemoveMachineFn>(api->game+REMOVE_MACHINE);ground_height=reinterpret_cast<GroundFn>(api->game+GROUND);}
   if(nativeCreationLayout&&api->HookCall&&refresh_layout()){
    native_refresh=reinterpret_cast<RefreshFn>(api->game+NATIVE_REFRESH);
@@ -886,7 +886,7 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD why,LPVOID){
   }
   const int nativeTick=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&run_tick));
   api->Log(ID,"GK_NATIVE_TICK %d",nativeTick);
-  api->Log(ID,"GK_OAK_DEPOT 0.3.9 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
+  api->Log(ID,"GK_OAK_DEPOT 0.3.10 READY frame=%d growth_draw=%d anchor=%d species_probe=%d native_plant=%d auto_grow=%d",ok,draw,anchor,vegetationLayout?1:0,carrierLayout?1:0,growthLayout?1:0);
  }
  else api->Log(ID,"GK_OAK_DEPOT layout mismatch; disabled");
  return TRUE;

@@ -4,7 +4,7 @@ namespace gknet {
 constexpr int CHANNEL=42732, RELIABLE=8, CONNECTED=3;
 constexpr uintptr_t MAP_FIRST=0x2096350,MAP_COUNT=0x2096358,HOST_HINT=0x1d19980;
 constexpr uint32_t MAGIC=0x474b4e32;
-enum Kind:uint32_t {STATE=1,REQUEST=2,REPLY=3,HELLO=4,ORNAMENTALS=5,TOOL_INPUT=6,CREW=7};
+enum Kind:uint32_t {STATE=1,REQUEST=2,REPLY=3,HELLO=4,ORNAMENTALS=5,TOOL_INPUT=6,CREW=7,REMOVE_LOG=8,REMOVED_ACK=9};
 struct Identity {int32_t type,size;unsigned char data[128];};
 static_assert(sizeof(Identity)==136);
 struct MessageHead {void* data;int32_t size;uint32_t conn;Identity peer;};
@@ -34,7 +34,8 @@ struct Steam {
   if(ready)return true;
   auto dll=GetModuleHandleW(L"steam_api64.dll");if(!dll)return false;
   #define P(field,exported) field=reinterpret_cast<decltype(field)>(GetProcAddress(dll,exported))
-  P(sockets,"SteamAPI_SteamNetworkingSockets_SteamAPI_v012");
+  P(sockets,"SteamAPI_SteamNetworkingSockets_SteamAPI_v013");
+  if(!sockets)P(sockets,"SteamAPI_SteamNetworkingSockets_SteamAPI_v012");
   P(messages,"SteamAPI_SteamNetworkingMessages_SteamAPI_v002");
   P(info,"SteamAPI_ISteamNetworkingSockets_GetConnectionInfo");
   P(status,"SteamAPI_ISteamNetworkingSockets_GetConnectionRealTimeStatus");
@@ -43,20 +44,78 @@ struct Steam {
   P(send,"SteamAPI_ISteamNetworkingMessages_SendMessageToUser");
   P(receive,"SteamAPI_ISteamNetworkingMessages_ReceiveMessagesOnChannel");
   P(release,"SteamAPI_SteamNetworkingMessage_t_Release");
+  P(accept,"SteamAPI_ISteamNetworkingMessages_AcceptSessionWithUser");
+  P(user,"SteamAPI_SteamUser_v023");
+  if(!user)P(user,"SteamAPI_SteamUser_v022");
+  P(friends,"SteamAPI_SteamFriends_v018");
+  if(!friends)P(friends,"SteamAPI_SteamFriends_v017");
+  P(match,"SteamAPI_SteamMatchmaking_v009");
+  P(self,"SteamAPI_ISteamUser_GetSteamID");
+  P(playing,"SteamAPI_ISteamFriends_GetFriendGamePlayed");
+  P(members,"SteamAPI_ISteamMatchmaking_GetNumLobbyMembers");
+  P(owner,"SteamAPI_ISteamMatchmaking_GetLobbyOwner");
+  P(member,"SteamAPI_ISteamMatchmaking_GetLobbyMemberByIndex");
   #undef P
-  return ready=sockets&&messages&&info&&status&&set&&get&&send&&receive&&release;
+  return ready=messages&&set&&get&&send&&receive&&release;
  }
  uint64_t id(const Identity& ident) {
   return ident.type==16&&ident.size==8?get(&ident):0;
  }
- std::vector<GamePeer> peers(){
-  std::vector<GamePeer> out;if(!bind()||!api||!api->game)return out;
+ // Current Steam API builds export v013, older builds v012. Membership
+ // fallback is restricted to our own lobby and its verified owner.
+ Getter friends=nullptr,user=nullptr,match=nullptr;
+ uint64_t (*self)(void*)=nullptr;
+ bool (*playing)(void*,uint64_t,void*)=nullptr;
+ int (*members)(void*,uint64_t)=nullptr;
+ uint64_t (*owner)(void*,uint64_t)=nullptr;
+ uint64_t (*member)(void*,uint64_t,int)=nullptr;
+ bool (*accept)(void*,const Identity*)=nullptr;
+ uint64_t nextLobby=0;
+ std::vector<GamePeer> cached;
+ std::vector<GamePeer> lobby(bool hosting){
+  if(!friends||!user||!match||!self||!playing||!members||!owner||!member)return {};
+  auto now=GetTickCount64();
+  if(now<nextLobby)return cached;
+  nextLobby=now+1200;cached.clear();
+  auto f=friends(),u=user(),m=match();
+  if(!f||!u||!m)return {};
+  auto me=self(u);
+  struct Played {uint64_t game;uint32_t ip;uint16_t port,query;uint64_t lobby;};
+  Played game{};
+  if(!me||!playing(f,me,&game)||!game.lobby)return {};
+  auto host=owner(m,game.lobby);
+  int n=members(m,game.lobby);
+  if(!host||hosting!=(host==me)||n<2||n>64)return {};
+  bool present=false,found=false;
+  std::vector<GamePeer> out;
+  for(int i=0;i<n;++i){
+   auto id=member(m,game.lobby,i);
+   if(id==me)present=true;
+   if(id==host)found=true;
+   if(id&&id!=me&&(hosting||id==host))out.push_back({id,0});
+  }
+  if(present&&found)cached=out;
+  return cached;
+ }
+ std::vector<GamePeer> peers(bool hosting){
+  if(!bind())return {};
+  auto result=connections();
+  if(result.empty()||(!hosting&&result.size()>1)){
+   auto fallback=lobby(hosting);
+   if(!fallback.empty())result=std::move(fallback);
+  }
+  auto iface=messages();
+  if(accept&&iface)for(auto peer:result){Identity identity{};set(&identity,peer.id);accept(iface,&identity);}
+  return result;
+ }
+ std::vector<GamePeer> connections(){
+  std::vector<GamePeer> out;if(!sockets||!info||!status||!api||!api->game)return out;
   void* sock=sockets();if(!sock)return out;
   auto base=reinterpret_cast<uintptr_t>(api->game);
   uintptr_t next=0;uint64_t count=0;if(!read(base+MAP_COUNT,count)||count>64||!read(base+MAP_FIRST,next))return {};
   for(uint64_t i=0;i<count;++i){
    struct Raw {uintptr_t next;uint32_t conn;uint16_t flags;};
-   Raw row{};if(!next||!read(next,row)||!row.conn||row.next==next)return {};
+   Raw row{};if(!next||!read(next,row)||!row.conn||(i+1<count&&row.next==next))return {};
    next=row.next;
    // Official Steam exports write version-specific structs into aligned storage.
    // Their identity/state are the first documented members respectively.
@@ -66,13 +125,13 @@ struct Steam {
    Identity who{};memcpy(&who,storage,sizeof who);auto steamid=id(who);
    if(steamid&&std::none_of(out.begin(),out.end(),[&](const GamePeer& p){return p.id==steamid;}))out.push_back({steamid,row.conn});
   }
-  if(next)return {};
+  // Some builds end the counted list on a sentinel.
   return out;
  }
  bool put(uint64_t to,const void* bytes,size_t size){
   if(!ready||!to||!bytes||size>30000)return false;
   auto iface=messages();if(!iface)return false;Identity remote{};set(&remote,to);
-  return send(iface,&remote,bytes,static_cast<uint32_t>(size),RELIABLE,CHANNEL)==1;
+  return send(iface,&remote,bytes,static_cast<uint32_t>(size),RELIABLE|32,CHANNEL)==1;
  }
  template<class Fn>void poll(Fn fn){
   if(!ready)return;auto iface=messages();if(!iface)return;
@@ -92,11 +151,7 @@ struct Steam {
 Steam steam;
 enum Input:uint32_t {TAKE=1,IDLE,RUN,DROP};
 enum Result:uint32_t {OK=0,BUSY,LOST,BLOCKED,MISSED,CHAIN,FELLED,REMOVED,FAILED};
-struct Wood {
- char name[128]{};
- uint32_t species=0,seed=0,down=0;
- float x=0,z=0,lo=0,hi=1;
-};
+struct Removal {Header h{};Wood wood{};};
 struct Command {
  Header h{};
  double pos[3]{};
@@ -119,6 +174,7 @@ struct Operator {
  float yaw=0;
 };
 struct HostPeer {GamePeer game{};uint64_t token=0,last_seq=0,next_state=0,last_request=0,state_seq=0,plant_seq=0;
+ std::vector<Removal> outbox;uint64_t removal_seq=0,retry=0;
  Operator op{};
  uint64_t ack=0,crew_seq=0,event=0;
  uint32_t result=0,slot=0;
@@ -127,6 +183,7 @@ struct HostPeer {GamePeer game{};uint64_t token=0,last_seq=0,next_state=0,last_r
 };
 struct Observation{Tree tree;uint64_t since;};
 struct Guest {
+ Removal removal{};uint64_t removal_seq=0,retry=0,until=0;
  uint64_t host=0,token=0,seq=0,last_state=0,state_seq=0,next_hello=0,pending_seq=0,pending_at=0,first_state=0;
  std::vector<Tree> view;
  std::vector<Observation> waiting;
@@ -152,9 +209,10 @@ uint64_t new_token(){
 void reset_tools();
 void reset(uintptr_t site,uintptr_t physics,int new_role){
  if(site_id==site&&physics_id==physics&&role==new_role)return;
+ steam.nextLobby=0;steam.cached.clear();
  site_id=site;physics_id=physics;role=new_role;reset_tools();host_peers.clear();guest={};next_tick=0;
 }
-bool ok_header(const Header& h){return h.magic==MAGIC&&h.kind>=STATE&&h.kind<=CREW;}
+bool ok_header(const Header& h){return h.magic==MAGIC&&h.kind>=STATE&&h.kind<=REMOVED_ACK;}
 bool machine_list(uintptr_t site,List& list){
  return read(site+0x15760,list)&&list.data&&list.count<=4096&&list.capacity>=list.count;
 }
@@ -263,9 +321,9 @@ uint32_t process_remote(HostPeer& peer,uintptr_t site,const std::vector<NativeSp
  return plant_one(site,ph,machines,trees,defs,target.index,target.machine,player,walker,1,0);
 }
 void host_tick(uintptr_t site,const Physics& ph,const List& trees,const std::vector<NativeSpecies>& defs,uint64_t now){
- auto peers=steam.peers();
+ auto peers=steam.peers(true);
  host_peers.erase(std::remove_if(host_peers.begin(),host_peers.end(),[&](const HostPeer& h){
-  bool gone=std::none_of(peers.begin(),peers.end(),[&](const GamePeer& v){return v.id==h.game.id&&v.conn==h.game.conn;});
+  bool gone=std::none_of(peers.begin(),peers.end(),[&](const GamePeer& v){return v.id==h.game.id&&(!v.conn||!h.game.conn||v.conn==h.game.conn);});
   if(gone)release_pot(h.walker);
   return gone;
  }),host_peers.end());
@@ -278,6 +336,9 @@ void host_tick(uintptr_t site,const Physics& ph,const List& trees,const std::vec
   auto it=std::find_if(host_peers.begin(),host_peers.end(),[&](const HostPeer& h){return h.game.id==from;});
   if(it==host_peers.end()||b.size()<sizeof(Header))return;
   Header h{};memcpy(&h,b.data(),sizeof h);if(!ok_header(h))return;
+  if(h.kind==REMOVED_ACK&&b.size()==sizeof h&&h.token==it->token&&!it->outbox.empty()&&h.seq==it->outbox.front().h.seq){
+   it->outbox.erase(it->outbox.begin());it->retry=0;return;
+  }
   if(h.kind==HELLO&&b.size()==sizeof h){it->next_state=0;return;}
   if(h.kind==TOOL_INPUT&&b.size()==sizeof(Command)){
    Command c{};memcpy(&c,b.data(),sizeof c);
@@ -291,6 +352,7 @@ void host_tick(uintptr_t site,const Physics& ph,const List& trees,const std::vec
   if(result==PLANTED||result==POT_TAKEN||result==POT_DROPPED||result==POT_DEPOT){for(auto& p:host_peers)p.next_state=0;api->Log(ID,"GK_MP_REMOTE_ACTION %u",result);}
  });
  if(!host_peers.empty())broadcast(site,now);
+ for(auto& h:host_peers)flush_removals(h,now);
 }
 // Never append in a different index order or create a duplicate if the
 // vanilla network already propagated this record. Missing damaged trees
@@ -367,7 +429,7 @@ void mirror_guest(uintptr_t site,const Physics& ph,const List& machines,const Li
  guest.cursor=(guest.cursor+budget)%guest.view.size();
 }
 void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List& trees,const std::vector<NativeSpecies>& defs,uint64_t now){
- auto peers=steam.peers();uint64_t host=0;
+ auto peers=steam.peers(false);uint64_t host=0;
  if(peers.size()==1)host=peers[0].id;
  else if(!peers.empty()){
   uint64_t hint=0;if(read(reinterpret_cast<uintptr_t>(api->game)+HOST_HINT,hint)&&std::any_of(peers.begin(),peers.end(),[&](const GamePeer& p){return p.id==hint;}))host=hint;
@@ -379,6 +441,7 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
   Header h{};memcpy(&h,b.data(),sizeof h);if(!ok_header(h)||!h.token)return;
   if(h.kind==STATE&&h.count<=MP_TREE_LIMIT&&b.size()==sizeof h+h.count*sizeof(Tree)&&h.code==0&&h.seq){
    if(guest.token==h.token&&h.seq<=guest.state_seq)return;
+   if(guest.token&&guest.token!=h.token&&guest.updated&&now-guest.updated<=3500)return;
    std::vector<Tree> v(h.count);if(h.count)memcpy(v.data(),b.data()+sizeof h,v.size()*sizeof(Tree));
    if(!valid_snapshot(v))return;
    if(guest.token!=h.token){
@@ -389,7 +452,10 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
    guest.waiting.erase(std::remove_if(guest.waiting.begin(),guest.waiting.end(),[&](const Observation& a){
     return std::none_of(guest.view.begin(),guest.view.end(),[&](const Tree& t){return same_tree(a.tree,t);});
    }),guest.waiting.end());
-  }else if(h.kind==CREW&&h.token==guest.token){
+  }else if(h.kind==REMOVE_LOG&&h.token==guest.token&&b.size()==sizeof(Removal)){
+   Removal r{};memcpy(&r,b.data(),sizeof r);
+   if(receive_removal(r,now))confirm_removal(h.seq);
+  }else if(h.kind==CREW&&(!guest.token||h.token==guest.token||now-guest.updated>3500)){
    accept_crew(b,now);
   }else if(h.kind==ORNAMENTALS&&h.token==guest.token&&h.seq>guest.plant_seq&&h.code==0&&
             h.count<=ornamental::MAX_PLANTS&&b.size()==sizeof h+h.count*sizeof(PlantWire)){
@@ -399,9 +465,10 @@ void guest_tick(uintptr_t site,const Physics& ph,const List& machines,const List
    guest.pending_seq=0;if(h.code==POT_TAKEN)guest.holding=true;else if(h.code==POT_DROPPED||h.code==NO_TARGET)guest.holding=false;test_message(plant_feedback(h.code));
   }
  });
+ if(apply_removal(site,ph,machines,trees,now))return;
  bool online=host&&guest.token&&guest.last_state&&now-guest.last_state<3500;
  if(guest.updated&&now-guest.updated>1500){guest.equipped=guest.holding=guest.trigger=false;guest.crew.clear();}
- if(online)mirror_guest(site,ph,machines,trees,defs,now);
+ if(online&&!guest.removal.h.seq)mirror_guest(site,ph,machines,trees,defs,now);
  if(guest.pending_seq&&now-guest.pending_at>3500){guest.pending_seq=0;test_message("GreenKeeper: Keine Antwort vom Host");}
  // The native panel key belongs to a host-simulated item; guest uses the same
  // F key through the loader to reliably send its own planting request.

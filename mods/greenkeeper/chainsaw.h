@@ -1,5 +1,15 @@
 #pragma once
 // World mutations belong exclusively to the host. Indices and physics IDs stay local.
+namespace saw {struct Target;}
+namespace gknet {
+struct Wood {
+ char name[128]{};
+ uint32_t species=0,seed=0,down=0;
+ float x=0,z=0,lo=0,hi=1;
+};
+bool describe(const List&,const saw::Target&,Wood&);
+void removed(const Wood&);
+}
 namespace saw {
 using FellFn=void(*)(uintptr_t,uint64_t,const float*);
 using EraseFn=void(*)(uintptr_t,uint64_t);
@@ -165,6 +175,8 @@ Target pick(const Physics& ph,const List& list,const List& trees,const std::vect
 bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees,const Target& t,float yaw){
  int user=-1,session=api&&api->Session?api->Session(&user):-1;
  if(!world_owner(session,user)||!t.valid()||!std::isfinite(yaw)||!clear_chain(site,t))return false;
+ gknet::Wood wood{};
+ bool replicate=session==1&&t.down&&gknet::describe(trees,t,wood);
  alignas(16) float dir[]={std::sin(yaw),0,std::cos(yaw),0};
  if(!t.machine){
   List now{};uint32_t id=INVALID,seed=0,species=0;uint8_t standing=2;
@@ -175,7 +187,9 @@ bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees
   if(t.down){
    erase(site,t.index);
    // All subsequent operations must use a fresh list; entries following the removed tree shifted.
-   List after{};return native_standing(site,after)&&after.count+1==now.count;
+   List after{};bool ok=native_standing(site,after)&&after.count+1==now.count;
+   if(ok&&replicate)gknet::removed(wood);
+   return ok;
   }
   fell(site,t.index,dir);
   List after{};
@@ -191,7 +205,9 @@ bool perform(uintptr_t site,const Physics& ph,const List& list,const List& trees
   if(std::abs(up)>.75)return false;
   ornamental::forget_origin(t.machine);
   remove_machine(site,index);
-  List after{};return ornamental::machines_at(site,after)&&!ornamental::present(after,t.machine);
+  List after{};bool ok=ornamental::machines_at(site,after)&&!ornamental::present(after,t.machine);
+   if(ok&&replicate)gknet::removed(wood);
+   return ok;
  }
  if(up<.70)return false;
  // Start the fall away from the cutter. Rotate the actual single dynamic body

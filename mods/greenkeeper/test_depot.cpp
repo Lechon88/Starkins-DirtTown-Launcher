@@ -293,6 +293,9 @@ static void multiplayerTests(){
  put(woodBody,0x20,.7071068f);put(woodBody,0x2c,.7071068f);
  c.target.down=1;send(IDLE);for(int i=0;i<29;i++)send(RUN);
  assert(a.result==REMOVED&&nativeRemovals==removals+1);
+ assert(a.outbox.size()==1&&b.outbox.size()==1);
+ auto event=a.outbox.front();
+ assert(event.h.token==77&&b.outbox.front().h.token==78&&event.wood.seed==88&&event.wood.down);
  send(DROP);assert(!a.op.tool.machine&&!saw::busy(machines[1])&&placements==1);
  send(TAKE);assert(a.op.tool.machine);broadcast(s,now+751);assert(!a.op.tool.machine&&a.result==LOST);
  send(TAKE);assert(a.op.tool.machine);exerciseSimulator=1;send(IDLE);assert(!a.op.tool.machine);exerciseSimulator=0;
@@ -308,6 +311,36 @@ static void multiplayerTests(){
  memcpy(data.data(),&u,sizeof u);memcpy(data.data()+sizeof u,&act,sizeof act);
  assert(accept_crew(data,102)&&guest.holding&&!guest.equipped);
  data.pop_back();assert(!accept_crew(data,103));
+ // Crew alone opens the saw channel even when a tree snapshot was rejected.
+ guest={};guest.host=112;u.h.seq=3;u.h.count=0;u.h.token=77;
+ data.resize(sizeof u);memcpy(data.data(),&u,sizeof u);
+ assert(accept_crew(data,5100)&&guest.token==77&&!guest.last_state);
+ Physics ph{};assert(physics_at(s+0x4a40,ph));
+ static uintptr_t localWalker=0;localWalker=machines[1];put(site,0x15c14,int32_t(1));
+ fake.Controlled=[](uintptr_t){return localWalker;};
+ fake.PlayerPos=[](uintptr_t,double* xyz){xyz[0]=xyz[2]=0;xyz[1]=.92;return 1;};
+ fake.KeyPressed=[](const char*,const char* key){return int(!strcmp(key,"carry_saw"));};
+ fake.KeyHeld=[](const char*,const char*){return 0;};
+ static Command sent{};steam.ready=true;
+ steam.messages=[]()->void*{return (void*)1;};
+ steam.set=[](Identity*,uint64_t id){assert(id==112);};
+ steam.send=[](void*,const Identity*,const void* buf,uint32_t len,int flags,int channel){
+  assert(channel==CHANNEL&&(flags&RELIABLE)&&len==sizeof(Command));memcpy(&sent,buf,len);return 1;
+ };
+ guest_input(s,ph,list,1,5150);
+ assert(sent.h.kind==TOOL_INPUT&&sent.h.code==TAKE&&sent.slot==1&&sent.h.token==77&&guest.pending);
+ steam={};
+ auto wrong=event;wrong.h.token=78;assert(!receive_removal(wrong,5200)&&!guest.removal.h.seq);
+ wrong=event;wrong.wood.down=0;assert(!receive_removal(wrong,5200)&&!guest.removal.h.seq);
+ put(site,NATIVE_STANDING,trees);
+ assert(!receive_removal(event,5200)&&guest.removal.h.seq==1);
+ put(obj,0xe0,uint8_t(1));assert(!apply_removal(s,ph,list,trees,5200));
+ put(obj,0xe0,uint8_t(0));put(obj,8,uint32_t(87));assert(!apply_removal(s,ph,list,trees,5500));
+ put(obj,8,uint32_t(88));put(obj,0xe1,uint8_t(1));put(obj,0xe8,.5f);
+ assert(!apply_removal(s,ph,list,trees,5800));put(obj,0xe1,uint8_t(0));
+ assert(apply_removal(s,ph,list,trees,6100)&&guest.removal_seq==1);
+ assert(receive_removal(event,6200)&&!guest.removal.h.seq&&nativeRemovals==removals+2);
+ std::cout<<"PASS guest pickup without snapshot, per-peer remove, standing/seed/split checks, replay guard\n";
  reset(0,0,0);assert(!guest.equipped&&!guest.holding&&host_peers.empty());
  mpPlayer=0;api=nullptr;ground_height=nullptr;saw::move=nullptr;saw::fell=nullptr;saw::erase=nullptr;saw::transform=nullptr;
  std::cout<<"PASS simulated host + two guests: contested saw, identity, release, interruption, fell/log removal, drop, timeout, simulator change and crew acknowledgements\n";
