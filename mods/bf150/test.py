@@ -30,6 +30,7 @@ for seat in r["seat"]:
 for model in (ramp,r):
  parts=mesh(model['model']['file'])
  for body in model['body']:
+  if "mass" in body:assert 5<=body["mass"]<=100000, (model["name"],body["name"],"mass",body["mass"])
   assert body['part'] in parts and len(body.get('shape',[]))<=64
   for s in body.get('shape',[]):assert all(v>0 for v in s['box'])
  for joint in model.get('joint',[]):assert parts[joint['child']]==joint['parent']

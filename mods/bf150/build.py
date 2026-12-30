@@ -349,9 +349,9 @@ for sign in (-1,1):
 solid((0,5.297,15.55),(3.514,.077,.128),GOLD)
 for i in range(-9,10):B((i*.36,5.3,15.55),(.091,.077,.129),INK)
 r=dict(name="STARKINS BF 150 - LKW RAMPE",model=dict(file="rampe.mesh",axes=["left","up","forward"]),
- body=[dict(name='frame',part='frame',mass=185000,center_of_mass=[0,1.05,3],inertia_box=[3.8,2.4,16],friction=1.5,damping=dict(linear=.5,angular=.85),shape=shapes)])
+ body=[dict(name='frame',part='frame',mass=100000,center_of_mass=[0,1.05,3],inertia_box=[3.8,2.4,16],friction=1.5,damping=dict(linear=.5,angular=.85),shape=shapes)])
 write_mesh('rampe.mesh')
 emit('rampe.toml',toml(r))
-emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=2,
+emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=3,
  item=[dict(id='bf150',file='bf150.toml'),dict(id='bf150_rampe',file='rampe.toml')])))
 for n in ('step.luau','render.luau'):(OUT/n).write_bytes((ROOT/n).read_bytes())

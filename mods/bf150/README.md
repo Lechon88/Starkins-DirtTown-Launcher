@@ -1,4 +1,4 @@
-# Starkins BF 150 · Testversion 0.1.1
+# Starkins BF 150 · Testversion 0.1.2
 
 Mobiles Vorratsförderband mit eigener Lkw-Rampe für Dirt Town. Die Rampe steht separat, damit der Lkw beim Kippen nicht auf den Stützen der Maschine steht. Das Band führt das Material ungetrennt nach vorne ab.
 
@@ -7,7 +7,7 @@ Mobiles Vorratsförderband mit eigener Lkw-Rampe für Dirt Town. Die Rampe steht
 ## Aufstellen
 
 1. Im Starkins Launcher unter Dirt Town die Updates prüfen und **Förderband BF 150** installieren. In Dirt Town unter MODS **STARKINS BF 150** aktivieren.
-2. **LKW RAMPE** auf ebenem Grund platzieren. Die Rampe ist 32 m lang und 7,6 m breit. Die letzten 8,5 m sind eben.
+2. **LKW RAMPE** auf ebenem Grund platzieren. Die Rampe ist 32 m lang und 7,6 m breit. Das Eigengewicht beträgt 100 t (Spielobergrenze). Die letzten 8,5 m sind eben.
 3. **FOERDERBAND** separat spawnen und mit der Rückseite mittig ans hohe Rampenende fahren. Zwischen den Metallkanten etwa 20 cm Platz lassen. Der Ausleger zeigt von der Rampe weg.
 4. Anhalten und bei Bedarf mit **L** ausklappen. **J** drücken und im Sitz warten, bis die Stützen Bodenkontakt melden. **K** zeigt den Status. Bei Hubgrenze mit **J** einziehen und auf ebenerem Boden neu ansetzen.
 5. Mit dem Lkw rückwärts entlang der Pfeile bis zum gelb-schwarzen Radanschlag fahren. Vor dem Kippen prüfen, dass die Mulde über den Bunkerrand reicht. Der Zulauf bleibt nach dem Aussteigen aktiv.
