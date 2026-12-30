@@ -360,6 +360,6 @@ r=dict(name="STARKINS BF 150 - LKW RAMPE",model=dict(file="rampe.mesh",axes=["le
  body=[dict(name='frame',part='frame',mass=100000,center_of_mass=[0,1.05,3],inertia_box=[3.8,2.4,16],friction=1.5,damping=dict(linear=.5,angular=.85),shape=shapes)])
 write_mesh('rampe.mesh')
 emit('rampe.toml',toml(r))
-emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=5,
+emit('mod.toml',toml(dict(format=2,id='starkins_bf150',name='STARKINS BF 150',author="Starkins",version=6,
  item=[dict(id='bf150',file='bf150.toml'),dict(id='bf150_rampe',file='rampe.toml')])))
 for n in ('step.luau','render.luau'):(OUT/n).write_bytes((ROOT/n).read_bytes())

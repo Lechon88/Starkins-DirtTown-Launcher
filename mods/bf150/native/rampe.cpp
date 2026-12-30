@@ -10,6 +10,7 @@
 #include <array>
 #include <limits>
 #include <initializer_list>
+#include "migration.hpp"
 using namespace bf;
 namespace {
 constexpr char ID[]="starkins_bf150_depot",BUILD[]="8bc760ee0dcf",RAMP[]="bf150_rampe";
@@ -249,7 +250,14 @@ void deploy(uintptr_t site,Point player){
  api->Log(ID,"BF150_RAMP placed %s for %s at %.2f %.2f %.2f",done->name.c_str(),feeder.name.c_str(),target.p.x,target.p.y,target.p.z);
  toast("BF 150 | LKW-Rampe ausgerichtet");
 }
+void cleanup(uintptr_t){
+ static bool done=false;
+ if(done)return;
+ done=true;
+ bf::migration::run(api,ID);
+}
 void tick(uintptr_t site){
+ cleanup(site);
  if(!site)return;
  if(site!=lastSite){lastSite=site;links.clear();nextTry=0;}
  if(!api->KeyPressed(ID,"deploy_ramp"))return;
@@ -270,8 +278,9 @@ BOOL WINAPI DllMain(HINSTANCE dll,DWORD reason,LPVOID){
  if(reason!=DLL_PROCESS_ATTACH)return TRUE;
  DisableThreadLibraryCalls(dll);api=MLBind();
  if(!api||api->version<5||!api->Log||!api->game_id||strcmp(api->game_id,BUILD)||!api->Session||!api->Simulator||!api->Subscribe||!api->KeyPressed||!api->Controlled||!api->MachineName||!api->game)return TRUE;
+ api->Subscribe(ID,ML_FRAME,reinterpret_cast<void*>(&cleanup));
  if(!known()){api->Log(ID,"BF150_RAMP layout mismatch; disabled");return TRUE;}
  int tickOk=api->Subscribe(ID,ML_TICK,reinterpret_cast<void*>(&tick));
- api->Log(ID,"BF150_RAMP v0.1.4 loaded tick=%d",tickOk);
+ api->Log(ID,"BF150_RAMP v0.1.5 loaded tick=%d",tickOk);
  return TRUE;
 }
