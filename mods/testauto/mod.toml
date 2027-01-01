@@ -1,9 +1,0 @@
-format = 2
-id = "starkins_testauto"
-name = "STARKINS TEST-AUTO"
-author = "Starkins"
-version = 1
-
-[[item]]
-id = "testauto"
-file = "testauto.toml"
