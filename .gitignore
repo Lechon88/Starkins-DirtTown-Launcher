@@ -2,4 +2,3 @@ build/
 *.tmp
 .vs/
 __pycache__/
-mods/testauto/out/
